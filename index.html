@@ -279,6 +279,37 @@ tr.flash td{animation:fl 2s ease}
 .cmi{padding:8px 0;border-bottom:1px solid #f0f0f0;position:relative}
 .cmt{color:#999;font-size:11px;margin-left:6px}.cmx{margin:6px 0 0 4px;white-space:normal;line-height:1.45}
 .cmi .x{position:absolute;right:2px;top:8px;cursor:pointer;color:#bbb}.cmi .x:hover{color:#c0392b}
+
+/* ---------- v5: encabezados y editor de opciones tipo SeaTable ---------- */
+.grid th{color:#333;font-size:13px;border-right:1px solid #e9e9e9;padding:0 6px 0 10px}
+.th-in{gap:6px}
+.tic{color:#999}.tic svg *{fill:#999}.ti{color:#999}
+.th-caret{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;color:#999;font-size:0;border-radius:3px;flex:none}
+.th-caret:hover{background:#efefef;color:#555}
+.chev{display:block}
+.tab .cv{display:inline-flex;align-items:center;opacity:.8}
+.oppop{padding:0}
+.oped{width:360px;max-width:calc(100vw - 24px)}
+.ops{display:block;width:calc(100% - 24px);margin:12px;font:inherit;font-size:14px;border:1px solid #dcdcdc;border-radius:4px;padding:7px 10px;outline:none}
+.ops:focus{border-color:#3b8beb}
+.olist{max-height:min(46vh,380px);overflow:auto;padding:0 6px}
+.orow2{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:5px;min-height:36px}
+.orow2:hover{background:#f5f5f5}.orow2.dov{box-shadow:inset 0 2px 0 #3b8beb}.orow2.drg{opacity:.4}
+.orow2 .hdl{color:#b5b5b5;cursor:grab;font-size:14px;line-height:1}
+.orow2 .oname{flex:1;font-size:14px;color:#333;cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 0}
+.oname-ed{flex:1;font:inherit;font-size:14px;border:1px solid #3b8beb;border-radius:4px;padding:3px 6px;outline:none;min-width:0}
+.orow2 .tr,.ccrule .tr{color:#9a9a9a;cursor:pointer;padding:2px 4px;visibility:hidden;display:inline-flex}
+.orow2:hover .tr,.ccrule .tr{visibility:visible}.orow2 .tr:hover,.ccrule .tr:hover{color:#c0392b}
+.oadd{padding:10px 14px;font-size:14px;color:#555;cursor:pointer;border-top:1px solid #f0f0f0;margin-top:4px}
+.oadd span{font-size:16px;margin-right:4px}.oadd:hover{color:#3b8beb}
+.ofoot{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:8px 14px 10px;font-size:13px;color:#bbb}
+.ofoot .lk{color:#ff8000;cursor:pointer}.ofoot .lk:hover{text-decoration:underline}
+.qm{display:inline-flex;width:14px;height:14px;border-radius:50%;background:#bbb;color:#fff;font-size:10px;align-items:center;justify-content:center;cursor:help;margin-right:2px}
+.swb .chev{width:10px;height:10px}
+.ccrow{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.ccrule{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ccrule select,.ccrule input{font:inherit;border:1px solid #ccc;border-radius:4px;padding:4px 6px;height:28px;flex:1;min-width:0}
+.grid tfoot td.rn{font-size:11px;padding-left:6px;white-space:nowrap;overflow:hidden}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
 </style>
 </head>
@@ -356,7 +387,7 @@ const SV={
  auto:'<svg width="12" height="14" viewBox="0 0 12 16" fill="#8a8a8a"><rect x="1" y="1" width="2" height="9"/><path d="M0 12h4l-2 3.5z"/><rect x="7" y="1" width="2" height="14"/><path d="M6 2.5L8 0l2 2.5z"/></svg>',
  btn:'<svg width="12" height="14" viewBox="0 0 12 16" fill="#8a8a8a"><path d="M1 0l10 9.5-4.2.4 2.6 5-2 1-2.6-5L1 14z"/></svg>'};
 const TYPES={
- text:{n:'Texto',i:'<span class="ti" style="font-family:Georgia,serif">A</span>'},
+ text:{n:'Texto',i:'<span class="ti" style="font-weight:700;font-size:13px">A</span>'},
  longtext:{n:'Texto largo',i:'<span class="ti" style="font-size:11px">A≡</span>'},
  number:{n:'Número',i:'<span class="ti">#</span>'},
  collaborator:{n:'Colaborador',i:SV.users},
@@ -666,7 +697,7 @@ const TB={
 function render(){renderTop();renderToolbar();renderGrid();save()}
 function renderTop(){
   $('#baseTitle').innerHTML=esc(S.title)+' <span class="info"></span>';
-  $('#tabs').innerHTML=S.tables.map(t=>`<div class="tab ${t.id===S.activeTable?'active':''}" data-t="${t.id}">${esc(t.name)}${t.id===S.activeTable?' <span class="cv" data-tmenu="1">▼</span>':''}</div>`).join('');
+  $('#tabs').innerHTML=S.tables.map(t=>`<div class="tab ${t.id===S.activeTable?'active':''}" data-t="${t.id}">${esc(t.name)}${t.id===S.activeTable?' <span class="cv" data-tmenu="1">'+CHEV+'</span>':''}</div>`).join('');
   const a=$('#avatar');a.textContent=initials(ME);a.style.background=hue(ME);a.title='Usuario: '+ME;
   document.title=S.title}
 function renderToolbar(){
@@ -727,7 +758,7 @@ function renderGrid(){
   let h=`<table class="grid" id="grid"><colgroup><col style="width:72px">${cs.map(c=>`<col data-cw="${c.id}" style="width:${c.width||120}px">`).join('')}<col style="width:44px"><col style="width:400px"></colgroup>`;
   const allChk=rows.length&&rows.every(r=>checked.has(r.id));
   h+=`<thead><tr><th class="rn"><div class="hd"><input type="checkbox" id="chkAll" ${allChk?'checked':''}>${TB.lock}</div></th>`;
-  for(const c of cs)h+=`<th data-hc="${c.id}"><div class="th-in">${ICON(c.type)}<span class="th-name" title="${esc(c.desc||c.name)}">${esc(c.name)}</span>${c.desc?`<span class="dsc" title="${esc(c.desc)}">ⓘ</span>`:''}${c.perm&&c.perm.length?`<span class="dsc" title="Editan: ${esc(c.perm.join(', '))}">🔒\uFE0E</span>`:''}<span class="th-caret" data-cmenu="${c.id}">▼</span></div><div class="rz" data-rz="${c.id}"></div></th>`;
+  for(const c of cs)h+=`<th data-hc="${c.id}"><div class="th-in">${ICON(c.type)}<span class="th-name" title="${esc(c.desc||c.name)}">${esc(c.name)}</span>${c.desc?`<span class="dsc" title="${esc(c.desc)}">ⓘ</span>`:''}${c.perm&&c.perm.length?`<span class="dsc" title="Editan: ${esc(c.perm.join(', '))}">🔒\uFE0E</span>`:''}<span class="th-caret" data-cmenu="${c.id}" title="Opciones de columna">${CHEV}</span></div><div class="rz" data-rz="${c.id}"></div></th>`;
   h+=`<th class="addcol" id="addCol" title="Agregar columna">+</th><th style="border-right:none"></th></tr></thead><tbody>`;
   const flat=[];let idx=0,lastG=Symbol();const gcol=v.groupBy&&col(v.groupBy);
   const gkey=r=>{const x=val(r,gcol);return Array.isArray(x)?x.join('|'):String(x??'')};
@@ -1498,6 +1529,77 @@ function colorPanel(anchor){
   box.addEventListener('dragover',e=>{const r=e.target.closest('.rrule');if(r&&dragI!=null){e.preventDefault();box.querySelectorAll('.rrule').forEach(x=>x.classList.remove('dov'));r.classList.add('dov')}});
   box.addEventListener('drop',e=>{const r=e.target.closest('.rrule');if(!r||dragI==null)return;e.preventDefault();const to=+r.dataset.i,a=V().rowRules;const [x]=a.splice(dragI,1);a.splice(to,0,x);dragI=null;editing=null;draw();upd()});
   box.addEventListener('dragend',()=>{dragI=null;box.querySelectorAll('.rrule').forEach(x=>x.classList.remove('dov','drg'))})}
+
+/* ============================================================
+   v5 — Editor de opciones y colores con la estética de SeaTable
+   ============================================================ */
+const CHEV='<svg class="chev" width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.6l3 3 3-3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TRASH='<svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor"><rect x="0.5" y="2" width="12" height="1.6" rx=".8"/><rect x="4.5" y="0" width="4" height="2"/><path d="M2 4.3h9l-.7 9H2.7z"/></svg>';
+function autoFg(bg){const h=String(bg||'#fff').replace('#','');const f=h.length===3?h.split('').map(x=>x+x).join(''):h;const [r,g,b]=[0,2,4].map(i=>parseInt(f.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  return (0.2126*r+0.7152*g+0.0722*b)>0.55?'#333333':'#ffffff'}
+function newOpt(c,name){const all=[...PAL[0],...PAL[1]];const bg=all[(c.options.length*5+3)%all.length];const o={id:uid(),name,bg,fg:autoFg(bg)};c.options.push(o);return o}
+function swatchHTML(color,attr){return `<span class="swb" ${attr} style="background:${esc(color||'#ffffff')};color:${autoFg(color||'#fff')==='#ffffff'?'rgba(255,255,255,.9)':'rgba(0,0,0,.55)'}">${CHEV}</span>`}
+
+/* ---- editor de opciones (selección única / múltiple) ---- */
+function optionsEditor(c){
+  if(!canEdit(c)){deny(c);return}
+  const th=document.querySelector(`th[data-hc="${c.id}"]`);
+  const d=openPop(th||$('#toolbar'),`<div class="oped"><input class="ops" placeholder="Opción de búsqueda"><div class="olist"></div>
+    <div class="oadd" data-add><span>+</span> Agregar opción</div>
+    <div class="ofoot"><span class="qm" title="Importar: pegá una opción por línea. Exportar: copia todas las opciones al portapapeles.">?</span><span class="lk" data-imp>Importar opciones</span><span class="sep">|</span><span class="lk" data-exp>Exportar opciones</span></div></div>`,null,'oppop');
+  const S_=d.querySelector('.ops'),L=d.querySelector('.olist');let editId=null,dragId=null;
+  const used=id=>T().rows.reduce((n,r)=>{const v=r.v[c.id];return n+(Array.isArray(v)?(v.includes(id)?1:0):(v===id?1:0))},0);
+  const commitOpts=()=>{save();renderGrid()};
+  const draw=()=>{const q=S_.value.trim().toLowerCase();const os=c.options.filter(o=>o.name.toLowerCase().includes(q));
+    L.innerHTML=os.map(o=>`<div class="orow2" data-id="${o.id}" draggable="${!q&&editId!==o.id}"><span class="hdl" title="Arrastrar para ordenar">⠿</span>${swatchHTML(o.bg,'data-sw')}
+      ${editId===o.id?`<input class="oname-ed" value="${esc(o.name)}">`:`<span class="oname" data-ed title="Clic para renombrar">${esc(o.name)}</span>`}
+      <span class="tr" data-del title="Borrar opción">${TRASH}</span></div>`).join('')||`<div class="muted" style="padding:8px 12px">${q?'Sin coincidencias':'Sin opciones'}</div>`;
+    const ed=L.querySelector('.oname-ed');if(ed){ed.focus();ed.select();
+      const fin=ok=>{if(editId===null)return;const o=c.options.find(x=>x.id===editId);editId=null;const v=ed.value.trim();
+        if(ok&&o&&v&&v!==o.name){if(c.options.some(x=>x!==o&&x.name.toLowerCase()===v.toLowerCase())){toast('Ya existe una opción con ese nombre')}else{snap();o.name=v;commitOpts()}}draw()};
+      ed.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};ed.onblur=()=>fin(true)}};
+  draw();S_.focus();S_.oninput=draw;S_.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')closePop()};
+  L.onclick=e=>{const row=e.target.closest('.orow2');if(!row)return;const o=c.options.find(x=>x.id===row.dataset.id);if(!o)return;
+    if(e.target.closest('[data-sw]'))pickColor(e.target.closest('[data-sw]'),o.bg,col_=>{snap();o.bg=col_;o.fg=autoFg(col_);commitOpts();draw()});
+    else if(e.target.closest('[data-ed]')){editId=o.id;draw()}
+    else if(e.target.closest('[data-del]')){const n=used(o.id);snap();c.options=c.options.filter(x=>x!==o);
+      T().rows.forEach(r=>{const v=r.v[c.id];if(Array.isArray(v)){const a=v.filter(x=>x!==o.id);r.v[c.id]=a.length?a:null}else if(v===o.id)r.v[c.id]=null});
+      commitOpts();draw();toast(`Opción «${o.name}» borrada${n?` (se vació en ${n} fila${n>1?'s':''})`:''} · Ctrl+Z para deshacer`)}};
+  d.querySelector('[data-add]').onclick=()=>{snap();let n=c.options.length+1,name='Opción '+n;while(c.options.some(o=>o.name===name))name='Opción '+(++n);const o=newOpt(c,name);S_.value='';editId=o.id;commitOpts();draw();L.scrollTop=1e6};
+  d.querySelector('[data-exp]').onclick=async()=>{const txt=c.options.map(o=>o.name).join('\n');try{await navigator.clipboard.writeText(txt);toast(`${c.options.length} opciones copiadas al portapapeles`)}catch(e){toast('No se pudo copiar')}};
+  d.querySelector('[data-imp]').onclick=async()=>{const t=await ask('Importar opciones (una por línea)','',true);if(!t)return;snap();let k=0;
+    t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(nm=>{if(!c.options.some(o=>o.name.toLowerCase()===nm.toLowerCase())){newOpt(c,nm);k++}});save();render();toast(`${k} opción(es) importada(s)`);optionsEditor(c)};
+  L.addEventListener('dragstart',e=>{const r=e.target.closest('.orow2');if(!r)return;dragId=r.dataset.id;e.dataTransfer.effectAllowed='move';r.classList.add('drg')});
+  L.addEventListener('dragover',e=>{const r=e.target.closest('.orow2');if(r&&dragId){e.preventDefault();L.querySelectorAll('.orow2').forEach(x=>x.classList.remove('dov'));r.classList.add('dov')}});
+  L.addEventListener('drop',e=>{const r=e.target.closest('.orow2');if(!r||!dragId)return;e.preventDefault();const a=c.options,from=a.findIndex(o=>o.id===dragId),to=a.findIndex(o=>o.id===r.dataset.id);
+    if(from>=0&&to>=0&&from!==to){snap();const [o]=a.splice(from,1);a.splice(to,0,o);commitOpts()}dragId=null;draw()});
+  L.addEventListener('dragend',()=>{dragId=null;L.querySelectorAll('.orow2').forEach(x=>x.classList.remove('dov','drg'))})}
+
+/* ---- celdas de color de columna con la misma paleta ---- */
+function cellColorDialog(c){
+  const k=fkind(c);const rules=clone(c.colorRules||[]);let cf=c.colorFilled||'',ce=c.colorEmpty||'';
+  modal(`<h3>Celdas de color de columna — ${esc(c.name)}</h3>
+   <div class="ccrow"><label><input type="checkbox" data-fe ${cf?'checked':''}> Color cuando tiene valor</label><span data-swf></span></div>
+   <div class="ccrow"><label><input type="checkbox" data-ee ${ce?'checked':''}> Color cuando está vacía</label><span data-swe></span></div>
+   <div class="lbl">Reglas (se aplica la primera que se cumpla)</div><div data-rules></div><div class="addr" data-add>+ Agregar regla</div>
+   <div style="font-size:12px;color:#888;margin-top:10px">El color de celda tiene prioridad sobre el color de fila.</div>
+   <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Guardar</button></div>`,(m,close)=>{
+    const R=m.querySelector('[data-rules]');
+    const sw=()=>{m.querySelector('[data-swf]').innerHTML=swatchHTML(cf||'#f0606f','data-pf');m.querySelector('[data-swe]').innerHTML=swatchHTML(ce||'#c4c4c4','data-pe')};sw();
+    const vin=f=>{if(['empty','notempty','checked','unchecked'].includes(f.op))return '';if(k==='select'||k==='multi')return `<select data-k="val"><option value="">—</option>${c.options.map(o=>`<option value="${o.id}" ${o.id===f.val?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`;
+      if(k==='date')return `<input type="date" data-k="val" value="${esc(f.val||'')}">`;return `<input type="text" data-k="val" value="${esc(f.val||'')}">`};
+    const draw=()=>{R.innerHTML=rules.map((f,i)=>`<div class="ccrule" data-i="${i}">${swatchHTML(f.color,'data-rs')}<select data-k="op">${OPS[k].map(([a,b])=>`<option value="${a}" ${a===f.op?'selected':''}>${b}</option>`).join('')}</select>${vin(f)}<span class="tr" data-del>${TRASH}</span></div>`).join('')};draw();
+    m.addEventListener('click',e=>{
+      if(e.target.closest('[data-pf]'))pickColor(e.target.closest('[data-pf]'),cf,x=>{cf=x;m.querySelector('[data-fe]').checked=true;sw()});
+      else if(e.target.closest('[data-pe]'))pickColor(e.target.closest('[data-pe]'),ce,x=>{ce=x;m.querySelector('[data-ee]').checked=true;sw()});
+      else if(e.target.closest('[data-rs]')){const i=+e.target.closest('.ccrule').dataset.i;pickColor(e.target.closest('[data-rs]'),rules[i].color,x=>{rules[i].color=x;draw()})}
+      else if(e.target.closest('[data-del]')){rules.splice(+e.target.closest('.ccrule').dataset.i,1);draw()}
+      else if(e.target.closest('[data-add]')){rules.push({op:OPS[k][0][0],val:'',color:'#fbd44a'});draw()}});
+    R.onchange=e=>{const row=e.target.closest('.ccrule');if(!row)return;const f=rules[+row.dataset.i];f[e.target.dataset.k]=e.target.value;if(e.target.dataset.k==='op')draw()};
+    R.oninput=e=>{const row=e.target.closest('.ccrule');if(row&&e.target.dataset.k==='val')rules[+row.dataset.i].val=e.target.value};
+    m.querySelector('[data-x]').onclick=close;
+    m.querySelector('[data-ok]').onclick=()=>{snap();c.colorFilled=m.querySelector('[data-fe]').checked?(cf||'#f0606f'):null;c.colorEmpty=m.querySelector('[data-ee]').checked?(ce||'#c4c4c4'):null;
+      c.colorRules=rules.map(f=>({...f,col:c.id}));close();render()}})}
 
 /* ---------- toolbar y barra superior ---------- */
 $('#toolbar').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;
