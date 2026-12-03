@@ -447,6 +447,40 @@ body.dark .lnk{color:#6fb3ff}
 body.dark .cmi{border-bottom-color:var(--bd)}
 body.dark ::-webkit-scrollbar{width:11px;height:11px}body.dark ::-webkit-scrollbar-track{background:var(--bg)}
 body.dark ::-webkit-scrollbar-thumb{background:#44474e;border-radius:6px;border:2px solid var(--bg)}body.dark ::-webkit-scrollbar-corner{background:var(--bg)}
+
+/* ---------- v10: menú lateral, favoritos, permisos ---------- */
+.hmenu{padding:6px 9px!important;position:relative}
+#drawerbg{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:3300}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(320px,88vw);background:#fff;z-index:3301;box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .18s ease;display:flex;flex-direction:column;overflow:auto}
+.drawer.open{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.drh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#7b2ff0;color:#fff;font-weight:700;font-size:15px}
+.drh .chx{cursor:pointer}
+.dru{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid #eee}
+.dru b{display:block;font-size:14px}.dru span{font-size:12px;color:#888}
+.drsec{padding:14px 18px 6px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#999}
+.dri{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;font-size:14px;color:#333}
+.dri svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dri:hover{background:#f4f0fe;color:#5a1fc4}
+.dri.red{color:#d9364a}.dri.red:hover{background:#fff1f2;color:#d9364a}
+.drhelp{padding:4px 18px 12px 48px}
+.chacts{display:flex;align-items:center;gap:14px}
+.chclr{font-size:12px;font-weight:500;cursor:pointer;opacity:.85;text-decoration:underline}
+.cht .chclr{color:#d9364a;margin-left:auto}
+.cht{display:flex;align-items:center;gap:8px}.chsub{color:#aaa;font-size:11px}
+.cmrow{display:flex;align-items:flex-end;gap:5px}.cm.me .cmrow{flex-direction:row}
+.fav{color:#c9c9c9;cursor:pointer;font-size:14px;line-height:1;user-select:none}
+.fav:hover{color:#f5a623}.fav.on{color:#f5a623}
+.favi{color:#f5a623}.fcnt{margin-left:auto;font-size:10px;color:#999}
+.cmctx{font-size:10px;color:#999;margin:2px 0}
+.psm{font-size:11px!important;padding:3px 8px!important;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt{border:1px solid #eee;border-radius:6px;padding:8px 10px;margin-bottom:8px}
+.pth{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ptc{display:flex;flex-wrap:wrap;gap:2px 4px}
+body.dark .drawer{background:var(--card);color:var(--tx)}body.dark .drh{background:var(--hd);border-bottom:2px solid var(--ac)}
+body.dark .dru{border-bottom-color:var(--bd)}body.dark .dri{color:var(--tx)}body.dark .dri:hover{background:var(--ac);color:#fff}
+body.dark .dri.red{color:#ff6b6b}body.dark .dri.red:hover{background:#b8323f;color:#fff}
+body.dark .pt{border-color:var(--bd)}body.dark .hmenu{background:var(--card);border:1px solid #44474e}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
 </style>
 </head>
@@ -457,10 +491,8 @@ body.dark ::-webkit-scrollbar-thumb{background:#44474e;border-radius:6px;border:
       <div class="title" id="baseTitle" title="Clic para renombrar"></div>
       <div class="rt">
         <span id="btnStats" class="hb" title="Estadísticas y gráficos"><svg width="14" height="14" viewBox="0 0 16 16" fill="#fff"><rect x="1" y="8" width="3.2" height="7" rx=".6"/><rect x="6.4" y="4" width="3.2" height="11" rx=".6"/><rect x="11.8" y="1" width="3.2" height="14" rx=".6"/></svg>Estadísticas</span>
-        <span id="btnChat" class="hb" title="Chat con usuarios conectados"><svg width="15" height="14" viewBox="0 0 16 15" fill="#fff"><path d="M2 1h12a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0114 11H7l-4 3.5V11H2A1.5 1.5 0 01.5 9.5v-7A1.5 1.5 0 012 1z"/></svg>Chat<b id="chatBadge" class="bdg"></b></span>
-        <span id="btnCall" class="hb hcall" title="Llamar a ingeniería"><svg width="12" height="15" viewBox="0 0 12 16" fill="#fff"><path d="M6 0a6 6 0 016 6c0 4.2-6 10-6 10S0 10.2 0 6a6 6 0 016-6z"/><circle cx="6" cy="6" r="2.2" fill="#7b2ff0"/></svg>Llamar a ingeniería</span>
         <span id="btnTheme" class="hb hth" title="Modo oscuro"></span>
-        <div class="avatar" id="avatar" title="Usuario"></div>
+        <span id="btnMenu" class="hb hmenu" title="Menú"><svg width="18" height="16" viewBox="0 0 18 16"><rect y="1" width="18" height="2.2" rx="1.1" fill="#fff"/><rect y="6.9" width="18" height="2.2" rx="1.1" fill="#fff"/><rect y="12.8" width="18" height="2.2" rx="1.1" fill="#fff"/></svg><b id="menuBadge" class="bdg"></b></span>
       </div>
     </div>
     <div class="row2">
@@ -826,7 +858,7 @@ function render(){renderTop();renderToolbar();renderGrid();save()}
 function renderTop(){
   {const tt=String(S.title),k=tt.indexOf(' - ');$('#baseTitle').innerHTML=(k>0?esc(tt.slice(0,k))+' - <span class="tacc">'+esc(tt.slice(k+3))+'</span>':esc(tt))+' <span class="info"></span>'}
   $('#tabs').innerHTML=S.tables.map(t=>`<div class="tab ${t.id===S.activeTable?'active':''}" data-t="${t.id}">${esc(t.name)}${t.id===S.activeTable?' <span class="cv" data-tmenu="1">'+CHEV+'</span>':''}</div>`).join('');
-  const a=$('#avatar');a.textContent=initials(ME);a.style.background=userColor(ME);a.style.color=autoFg(userColor(ME));a.title='Usuario: '+ME;
+  const a=$('#avatar')||document.createElement('div');a.textContent=initials(ME);a.style.background=userColor(ME);a.style.color=autoFg(userColor(ME));a.title='Usuario: '+ME;
   document.title=S.title}
 function renderToolbar(){
   const v=V(),nf=v.filters.length,ns=v.sorts.length,nh=v.hidden.length,gc=v.groupBy&&col(v.groupBy),rc=v.rowColor&&col(v.rowColor);
@@ -886,7 +918,7 @@ function renderGrid(){
   let h=`<table class="grid" id="grid"><colgroup><col style="width:72px">${cs.map(c=>`<col data-cw="${c.id}" style="width:${c.width||120}px">`).join('')}<col style="width:44px"><col style="width:400px"></colgroup>`;
   const allChk=rows.length&&rows.every(r=>checked.has(r.id));
   h+=`<thead><tr><th class="rn"><div class="hd"><input type="checkbox" id="chkAll" ${allChk?'checked':''}>${TB.lock}</div></th>`;
-  for(const c of cs)h+=`<th data-hc="${c.id}"><div class="th-in">${ICON(c.type)}<span class="th-name" title="${esc(c.desc||c.name)}">${esc(c.name)}</span>${c.desc?`<span class="dsc" title="${esc(c.desc)}">ⓘ</span>`:''}${c.perm&&c.perm.length?`<span class="dsc" title="Editan: ${esc(c.perm.join(', '))}">🔒\uFE0E</span>`:''}<span class="th-caret" data-cmenu="${c.id}" title="Opciones de columna">${CHEV}</span></div><div class="rz" data-rz="${c.id}"></div></th>`;
+  for(const c of cs)h+=`<th data-hc="${c.id}"><div class="th-in">${ICON(c.type)}<span class="th-name" title="${esc(c.desc||c.name)}">${esc(c.name)}</span>${c.desc?`<span class="dsc" title="${esc(c.desc)}">ⓘ</span>`:''}${(c.perm&&c.perm.length)||(USER&&!COMPUTED.has(c.type)&&!canEdit(c))?`<span class="dsc" title="${USER&&!canEdit(c)?'No podés editar esta columna':'Editan: '+esc((c.perm||[]).join(', '))}">🔒\uFE0E</span>`:''}<span class="th-caret" data-cmenu="${c.id}" title="Opciones de columna">${CHEV}</span></div><div class="rz" data-rz="${c.id}"></div></th>`;
   h+=`<th class="addcol" id="addCol" title="Agregar columna">+</th><th style="border-right:none"></th></tr></thead><tbody>`;
   const flat=[];let idx=0,lastG=Symbol();const gcol=v.groupBy&&col(v.groupBy);
   const gkey=r=>{const x=val(r,gcol);return Array.isArray(x)?x.join('|'):String(x??'')};
@@ -1084,7 +1116,7 @@ function recordModal(rid,isNew){
 const NEEDS_SETUP=new Set(['formula','linkformula','link','button']);
 function typeOptionsHTML(cur){return Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${k===cur?'selected':''}>${t.n}</option>`).join('')}
 function addColumnDialog(pos){
-  if(!canWrite()){deny();return}
+  if(!canCols()){deny();return}
   modal(`<h3>Nueva columna</h3><div class="lbl">Nombre</div><input class="minp" data-name placeholder="Nombre de la columna"><div class="lbl">Tipo</div><div class="tpick-inline"></div>
     <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Crear</button></div>`,(m,close)=>{
     let type='text';const box=m.querySelector('.tpick-inline');
@@ -1257,7 +1289,7 @@ function colMenu(anchor,c,at){
   if(!COMPUTED.has(c.type))it.push({label:mic('⚙︎')+'Fijar valor por defecto',fn:()=>defaultDialog(c)});
   if(it.length)it.push('-');
   const th=document.querySelector(`th[data-hc="${c.id}"]`)||anchor;
-  if(!canWrite()){menu(anchor,[{h:'Solo lectura'},{label:mic('⊘')+'Ocultar columna',fn:()=>{v.hidden.push(c.id);render()}},{label:mic('↑')+'Ordenar ascendente',fn:()=>{v.sorts=[{col:c.id,dir:'asc'}];render()}},{label:mic('↓')+'Ordenar descendente',fn:()=>{v.sorts=[{col:c.id,dir:'desc'}];render()}}],at);return}
+  if(!canCols()){menu(anchor,[{h:'Opciones de vista'},{label:mic('⊘')+'Ocultar columna',fn:()=>{v.hidden.push(c.id);render()}},{label:mic('↑')+'Ordenar ascendente',fn:()=>{v.sorts=[{col:c.id,dir:'asc'}];render()}},{label:mic('↓')+'Ordenar descendente',fn:()=>{v.sorts=[{col:c.id,dir:'desc'}];render()}}],at);return}
   if(!canEdit(c))it.length=0;
   it.push(
     {label:mic('✎')+'Renombrar columna',fn:async()=>{const n=await ask('Renombrar columna',c.name);if(n){snap();c.name=n;render()}}},
@@ -1421,7 +1453,7 @@ function applySel(scroll=true){
   const td=tdOf(sel.r,sel.c);if(td)td.classList.add('sel');
   const tl=tdOf(flat[R.r1],cs[R.c1].id),br=tdOf(flat[R.r2],cs[R.c2].id);
   if(box&&tl&&br){const a=relRect(tl),b=relRect(br);box.style.cssText=`display:block;left:${a.l-1}px;top:${a.t-1}px;width:${b.r-a.l+1}px;height:${b.b-a.t+1}px`;
-    document.getElementById('fillh').style.display=canWrite()?'block':'none'}
+    document.getElementById('fillh').style.display=canEditAny()?'block':'none'}
   if(scroll&&td)scrollIntoCell(td)}
 function scrollIntoCell(td){const w=$('#gridWrap'),tr=td.getBoundingClientRect(),wr=w.getBoundingClientRect();
   if(tr.top<wr.top+51)w.scrollTop-=wr.top+51-tr.top;else if(tr.bottom>wr.bottom-31)w.scrollTop+=tr.bottom-(wr.bottom-31);
@@ -1432,7 +1464,7 @@ function moveTo(ri,ci,extend){const {flat,cs}=VIS;if(!flat.length)return;ri=Math
 function selectAll(){const {flat,cs}=VIS;if(!flat.length||!cs.length)return;selA={r:flat[0],c:cs[0].id};sel={r:flat[flat.length-1],c:cs[cs.length-1].id};applySel(false)}
 function selectCols(c1,c2){const {flat}=VIS;if(!flat.length)return;selA={r:flat[0],c:c1};sel={r:flat[flat.length-1],c:c2};applySel(false)}
 function rangeCells(){const R=rangeIdx();if(!R)return [];const {flat,cs}=VIS,out=[];for(let i=R.r1;i<=R.r2;i++){const r=rowById(flat[i]);if(!r)continue;for(let j=R.c1;j<=R.c2;j++)out.push({r,c:cs[j],i,j})}return out}
-function clearRange(){if(!canWrite()){deny();return}const cells=rangeCells().filter(x=>!COMPUTED.has(x.c.type)&&canEdit(x.c)&&!isEmptyV(x.r.v[x.c.id]));if(!cells.length)return;
+function clearRange(){if(!canEditAny()){deny();return}const cells=rangeCells().filter(x=>!COMPUTED.has(x.c.type)&&canEdit(x.c)&&!isEmptyV(x.r.v[x.c.id]));if(!cells.length)return;
   snap();cells.forEach(x=>setCell(x.r,x.c.id,x.c.type==='checkbox'?false:null));save();renderGrid();if(cells.length>1)toast(`${cells.length} celdas borradas · Ctrl+Z para deshacer`)}
 
 /* ---- portapapeles ---- */
@@ -1448,7 +1480,7 @@ document.addEventListener('copy',e=>{if(!USER||!sel||e.target.closest('input,sel
 document.addEventListener('cut',e=>{if(!USER||!sel||e.target.closest('input,select,textarea')||document.querySelector('.mbg'))return;
   e.clipboardData.setData('text/plain',rangeTSV());e.preventDefault();clearRange()});
 document.addEventListener('paste',e=>{
-  if(!USER||!sel||e.target.closest('input,select,textarea')||document.querySelector('.mbg'))return;if(!canWrite()){deny();return}
+  if(!USER||!sel||e.target.closest('input,select,textarea')||document.querySelector('.mbg'))return;if(!canEditAny()){deny();return}
   const txt=e.clipboardData.getData('text/plain');if(!txt)return;e.preventDefault();
   const data=parseTSV(txt.replace(/\n$/,''));const R=rangeIdx();const {flat,cs}=VIS;snap();let created=0,n=0;
   const put=(r,c,s)=>{if(!c||!canEdit(c))return;const p=parseVal(c,s);if(p!==undefined){setCell(r,c.id,p);n++}};
@@ -1470,7 +1502,7 @@ function onDragMove(x,y){
     const R=drag.R;drag.to=i;const fb=document.getElementById('fillbox');const lo=Math.min(R.r1,i),hi=Math.max(R.r2,i);
     if(i>=R.r1&&i<=R.r2){fb.style.display='none';return}
     const a=relRect(tdOf(VIS.flat[lo],VIS.cs[R.c1].id)),b=relRect(tdOf(VIS.flat[hi],VIS.cs[R.c2].id));fb.style.cssText=`display:block;left:${a.l-1}px;top:${a.t-1}px;width:${b.r-a.l+1}px;height:${b.b-a.t+1}px`}
-  else if(drag.type==='colpre'){if(Math.abs(x-drag.x0)>5&&canWrite()){drag.type='col';const g=document.createElement('div');g.id='ghost';g.textContent=drag.c.name;document.body.appendChild(g);document.body.classList.add('dragging')}}
+  else if(drag.type==='colpre'){if(Math.abs(x-drag.x0)>5&&canCols()){drag.type='col';const g=document.createElement('div');g.id='ghost';g.textContent=drag.c.name;document.body.appendChild(g);document.body.classList.add('dragging')}}
   if(drag.type==='col'){const g=document.getElementById('ghost');g.style.left=(x+8)+'px';g.style.top=(y+8)+'px';
     const ths=[...document.querySelectorAll('#grid th[data-hc]')];let tgt=null,before=true;for(const th of ths){const r=th.getBoundingClientRect();if(x<r.left+r.width/2){tgt=th;break}}
     if(!tgt){tgt=ths[ths.length-1];before=false}drag.tgt=tgt.dataset.hc;drag.before=before;const rr=relRect(tgt),dl=document.getElementById('dropline');
@@ -1481,7 +1513,7 @@ function onDragMove(x,y){
     dl.style.cssText=`display:block;left:0;top:${(before?rr.t:rr.b)-1}px;height:3px;width:${document.getElementById('grid').offsetWidth}px`}}
 GW.addEventListener('mousedown',e=>{
   if(e.button!==0||!USER)return;const t=e.target;
-  if(t.id==='fillh'){e.preventDefault();e.stopPropagation();const R=rangeIdx();if(!R||!canWrite())return;drag={type:'fill',R,to:R.r2};document.body.classList.add('filling');if(!asRaf)asRaf=requestAnimationFrame(autoScrollLoop);return}
+  if(t.id==='fillh'){e.preventDefault();e.stopPropagation();const R=rangeIdx();if(!R||!canEditAny())return;drag={type:'fill',R,to:R.r2};document.body.classList.add('filling');if(!asRaf)asRaf=requestAnimationFrame(autoScrollLoop);return}
   if(t.closest('[data-rz]')||t.closest('.ed'))return;
   const th=t.closest('th[data-hc]');if(th){if(t.closest('[data-cmenu]'))return;e.preventDefault();drag={type:'colpre',c:col(th.dataset.hc),x0:e.clientX,shift:e.shiftKey};return}
   const hd=t.closest('.rdrag');if(hd){e.preventDefault();if(!canWrite()){deny();return}const v=V();
@@ -1780,54 +1812,133 @@ function statsModal(){
     draw();m.addEventListener('change',draw);m.querySelector('[data-ok]').onclick=close;
     m.querySelector('[data-csv]').onclick=async()=>{const txt=['Grupo\tRegistros\tSuma',...last.map(r=>r.join('\t'))].join('\n');try{await navigator.clipboard.writeText(txt);toast('Tabla copiada (pegala en Excel)')}catch(e){toast('No se pudo copiar')}}},true)}
 
-/* ---- chat ---- */
-let MSGS=[],chatOpen=false,chatConv='grupo';
-const LRK=()=>'dw_chat_read_'+BASE_ID;
+/* ---- chat v10: grupal efímero (solo conectados), privados, favoritos y vaciado ---- */
+let MSGS=[],chatOpen=false,chatConv='grupo',UP={fav:[],cut:{}};
+const LRK=()=>'dw_chat_read_'+BASE_ID+'_'+(USER?USER.u:'');
+const GLK=()=>'dw_gchat_'+BASE_ID+'_'+(USER?USER.u:'');
+const UPK=()=>'dw_upref_'+BASE_ID+'_'+(USER?USER.u:'');
 function readMap(){try{return JSON.parse(localStorage.getItem(LRK())||'{}')}catch(e){return {}}}
 function markRead(conv){const m=readMap();m[conv]=Date.now();try{localStorage.setItem(LRK(),JSON.stringify(m))}catch(e){}}
-const convOf=x=>x.to==='grupo'||x.to==='masivo'?x.to:(x.from===USER.u?x.to:x.from);
-const mineMsg=x=>USER&&(x.to==='grupo'||x.to==='masivo'||x.to===USER.u||x.from===USER.u);
-function unread(conv){const rm=readMap();return MSGS.filter(x=>mineMsg(x)&&x.from!==USER.u&&(!conv||convOf(x)===conv)&&new Date(x.t).getTime()>(rm[convOf(x)]||0)).length}
-function updateChatBadge(){const b=document.getElementById('chatBadge');if(!b||!USER)return;const n=unread();b.textContent=n>99?'99+':n||'';b.style.display=n?'inline-flex':'none'}
-function onMsg(m,fromRemote){if(MSGS.some(x=>x.id===m.id))return;MSGS.push(m);MSGS.sort((a,b)=>a.t<b.t?-1:1);if(MSGS.length>800)MSGS=MSGS.slice(-800);
+const convOf=x=>x.to==='grupo'?'grupo':(x.from===USER.u?x.to:x.from);
+const mineMsg=x=>!!USER&&x.to!=='masivo'&&(x.to==='grupo'||x.to===USER.u||x.from===USER.u);
+const cutOf=conv=>new Date((UP.cut||{})[conv]||0).getTime();
+const visibleMsg=x=>mineMsg(x)&&new Date(x.t).getTime()>cutOf(convOf(x));
+const isFav=id=>(UP.fav||[]).some(f=>f.id===id);
+function unread(conv){const rm=readMap();return MSGS.filter(x=>visibleMsg(x)&&x.from!==USER.u&&(!conv||convOf(x)===conv)&&new Date(x.t).getTime()>(rm[convOf(x)]||0)).length}
+function updateChatBadge(){if(!USER)return;const n=unread();['chatBadge','menuBadge'].forEach(id=>{const b=document.getElementById(id);if(b){b.textContent=n>99?'99+':n||'';b.style.display=n?'inline-flex':'none'}});
+  const d=document.querySelector('#drawer [data-a="chat"] .cbd');if(d){d.textContent=n||'';d.style.display=n?'':'none'}}
+/* preferencias del usuario (favoritos y vaciados): se guardan en Supabase para verlas en cualquier equipo */
+async function loadUP(){UP={fav:[],cut:{}};try{const l=JSON.parse(localStorage.getItem(UPK())||'null');if(l)UP=l}catch(e){}
+  if(SB&&USER){try{const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('id','upref:'+USER.u).maybeSingle();if(data&&data.data)UP=data.data}catch(e){}}
+  UP.fav=UP.fav||[];UP.cut=UP.cut||{};
+  try{const g=JSON.parse(localStorage.getItem(GLK())||'[]');g.forEach(m=>{if(!MSGS.some(x=>x.id===m.id))MSGS.push(m)});MSGS.sort((a,b)=>a.t<b.t?-1:1)}catch(e){}
+  updateChatBadge();if(chatOpen)drawChat()}
+async function saveUP(){try{localStorage.setItem(UPK(),JSON.stringify(UP))}catch(e){}
+  if(SB&&USER){try{await SB.from('planif_docs').upsert({base:BASE_ID,id:'upref:'+USER.u,kind:'upref',table_id:null,data:UP,updated_by:USER.u,updated_at:new Date().toISOString()},{onConflict:'base,id'})}catch(e){}}}
+function onUP(rec){if(USER&&rec.id==='upref:'+USER.u){UP=rec.data||{fav:[],cut:{}};UP.fav=UP.fav||[];UP.cut=UP.cut||{};updateChatBadge();if(chatOpen)drawChat()}}
+function saveGroupLocal(){try{localStorage.setItem(GLK(),JSON.stringify(MSGS.filter(x=>x.to==='grupo').slice(-300)))}catch(e){}}
+function onMsg(m,fromRemote){
+  if(!m||m.to==='masivo'||(m.to==='grupo'&&fromRemote==='db'))return;   // el grupal ya no se guarda en la base
+  if(MSGS.some(x=>x.id===m.id))return;MSGS.push(m);MSGS.sort((a,b)=>a.t<b.t?-1:1);if(MSGS.length>1000)MSGS=MSGS.slice(-1000);
+  if(m.to==='grupo')saveGroupLocal();
   if(!USER||!mineMsg(m))return;
-  if(fromRemote&&m.from!==USER.u){
-    if(m.to==='masivo')massPopup(m);
-    else if(!(chatOpen&&chatConv===convOf(m)))toast(`💬 ${nameOf(m.from)}${m.to==='grupo'?' (grupal)':''}: ${m.x.slice(0,60)}`);
-    beep(1)}
+  if(fromRemote&&m.from!==USER.u){if(!(chatOpen&&chatConv===convOf(m)))toast(`💬 ${nameOf(m.from)}${m.to==='grupo'?' (grupal)':''}: ${m.x.slice(0,60)}`);beep(1)}
   if(chatOpen){if(chatConv===convOf(m))markRead(chatConv);drawChat()}updateChatBadge()}
-function massPopup(m){modal(`<div class="mass"><div class="mic2">📢</div><div class="mt">Mensaje para todos de <b>${esc(nameOf(m.from))}</b></div><div class="mx">${esc(m.x).replace(/\n/g,'<br>')}</div><div class="mtime">${esc(fmtDate(m.t))}</div></div>
-  <div class="mbtns"><button class="btn pri" data-ok>Entendido</button></div>`,(mm,close)=>{mm.querySelector('[data-ok]').onclick=()=>{markRead('masivo');updateChatBadge();close()}})}
 async function sendMsg(to,x){x=x.trim();if(!x||!USER)return;const m={id:'msg_'+uid()+uid(),from:USER.u,to,x,t:new Date().toISOString()};
-  if(!SB){toast('El chat necesita la conexión en línea (Supabase)');return}
+  if(!SB||!CH){toast('El chat necesita la conexión en línea (Supabase)');return}
   onMsg(m,false);
+  if(to==='grupo'){CH.send({type:'broadcast',event:'gchat',payload:m});return}   // solo lo reciben los conectados ahora
   const {error}=await SB.from('planif_docs').insert({base:BASE_ID,id:m.id,kind:'msg',table_id:null,data:m,updated_by:USER.u});
   if(error){toast('No se pudo enviar el mensaje');MSGS=MSGS.filter(y=>y.id!==m.id);drawChat()}}
-function chatPanel(){
-  let P=document.getElementById('chatp');if(P){P.remove();chatOpen=false;return}
-  P=document.createElement('div');P.id='chatp';P.className='chatp';document.body.appendChild(P);chatOpen=true;markRead(chatConv);drawChat();updateChatBadge()}
-function drawChat(){const P=document.getElementById('chatp');if(!P)return;
+function toggleFav(id){const i=(UP.fav||[]).findIndex(f=>f.id===id);
+  if(i>=0)UP.fav.splice(i,1);else{const m=MSGS.find(x=>x.id===id);if(!m)return;UP.fav.push({id:m.id,from:m.from,to:m.to,x:m.x,t:m.t})}
+  saveUP();drawChat()}
+async function clearChats(all){
+  const convs=all?['grupo',...new Set(MSGS.filter(mineMsg).map(convOf))]:[chatConv];
+  if(!await confirmBox(all?'¿Vaciar <b>todos</b> los chats? Los mensajes favoritos se conservan.':'¿Vaciar este chat? Los mensajes favoritos se conservan.','Vaciar'))return;
+  const now=new Date().toISOString();convs.forEach(c=>{if(c!=='fav')UP.cut[c]=now});
+  if(all||chatConv==='grupo'){MSGS=MSGS.filter(x=>x.to!=='grupo');saveGroupLocal()}
+  await saveUP();toast(all?'Chats vaciados':'Chat vaciado');if(chatOpen)drawChat();updateChatBadge()}
+function chatPanel(){let P=document.getElementById('chatp');if(P){P.remove();chatOpen=false;return}
+  P=document.createElement('div');P.id='chatp';P.className='chatp';document.body.appendChild(P);chatOpen=true;if(chatConv!=='fav')markRead(chatConv);drawChat();updateChatBadge()}
+function msgHTML(x,inFav){const me=x.from===USER.u,f=isFav(x.id);
+  const ctx=inFav?`<div class="cmctx">${x.to==='grupo'?'Grupal':me?'Para '+esc(nameOf(x.to)):'Privado'}</div>`:'';
+  return `<div class="cm ${me?'me':''}">${me&&!inFav?'':`<div class="cmn">${av(nameOf(x.from))}</div>`}${ctx}<div class="cmrow"><div class="cmb2">${esc(x.x).replace(/\n/g,'<br>')}</div><span class="fav ${f?'on':''}" data-fav="${esc(x.id)}" title="${f?'Quitar de favoritos':'Marcar como favorito'}">★</span></div><div class="cmd">${esc(fmtDate(x.t))}</div></div>`}
+function drawChat(){const P=document.getElementById('chatp');if(!P||!USER)return;
   const on=onlineUsers().filter(x=>x.u!==USER.u);const onSet=new Set(on.map(x=>x.u));
-  const dmUsers=new Set(on.map(x=>x.u));MSGS.forEach(x=>{if(mineMsg(x)&&x.to!=='grupo'&&x.to!=='masivo')dmUsers.add(convOf(x))});
-  const conv=[{k:'grupo',l:'💬 Grupal'},{k:'masivo',l:'📢 Mensaje masivo'},...[...dmUsers].map(u=>({k:u,l:av(nameOf(u)),on:onSet.has(u)}))];
-  const list=MSGS.filter(x=>mineMsg(x)&&convOf(x)===chatConv).slice(-200);
-  const title=chatConv==='grupo'?'Chat grupal':chatConv==='masivo'?'Mensaje masivo (sin respuesta)':'Chat con '+esc(nameOf(chatConv));
+  const dm=new Set(on.map(x=>x.u));MSGS.forEach(x=>{if(visibleMsg(x)&&x.to!=='grupo')dm.add(convOf(x))});
+  const conv=[{k:'grupo',l:'💬 Grupal'},{k:'fav',l:'<span class="favi">★</span> Favoritos',n:(UP.fav||[]).length},...[...dm].map(u=>({k:u,l:av(nameOf(u)),on:onSet.has(u)}))];
+  if(!conv.some(c=>c.k===chatConv))chatConv='grupo';
+  const isF=chatConv==='fav';
+  const list=isF?[...(UP.fav||[])].sort((a,b)=>a.t<b.t?-1:1):MSGS.filter(x=>visibleMsg(x)&&convOf(x)===chatConv).slice(-300);
+  const title=chatConv==='grupo'?`Chat grupal <span class="chsub">· solo lo reciben los conectados (${on.length+1})</span>`:isF?'Mensajes favoritos <span class="chsub">· no se borran al vaciar</span>':'Chat con '+esc(nameOf(chatConv))+(onSet.has(chatConv)?'':' <span class="chsub">· desconectado</span>');
   const ta=P.querySelector('textarea'),draft=ta?ta.value:'';
-  P.innerHTML=`<div class="chh"><span>Chat</span><span class="chx" data-close title="Cerrar">✕</span></div><div class="chb">
-    <div class="chl">${conv.map(c=>{const n=unread(c.k);return `<div class="chc ${c.k===chatConv?'act':''}" data-k="${esc(c.k)}">${c.l}${c.on!==undefined?`<span class="odot ${c.on?'on':''}" title="${c.on?'Conectado':'Desconectado'}"></span>`:''}${n?`<b class="cbd">${n}</b>`:''}</div>`}).join('')}
-      <div class="chs">${on.length?'':'Nadie más conectado'}</div></div>
-    <div class="chm"><div class="cht">${title}</div><div class="chlog">${list.map(x=>`<div class="cm ${x.from===USER.u?'me':''}">${x.from===USER.u?'':`<div class="cmn">${av(nameOf(x.from))}</div>`}<div class="cmb2">${esc(x.x).replace(/\n/g,'<br>')}</div><div class="cmd">${esc(fmtDate(x.t))}</div></div>`).join('')||'<div class="muted" style="padding:20px;text-align:center">Sin mensajes</div>'}</div>
-      <div class="chi"><textarea rows="2" placeholder="${chatConv==='masivo'?'Aviso para todos (nadie puede responder)…':'Escribí un mensaje… (Enter envía)'}"></textarea><button class="btn pri" data-send>${chatConv==='masivo'?'Enviar a todos':'Enviar'}</button></div></div></div>`;
-  const log=P.querySelector('.chlog');log.scrollTop=1e6;const t2=P.querySelector('textarea');t2.value=draft;
+  P.innerHTML=`<div class="chh"><span>Chat</span><span class="chacts"><span class="chclr" data-clrall title="Vaciar todos los chats (los favoritos se conservan)">Vaciar todo</span><span class="chx" data-close title="Cerrar">✕</span></span></div><div class="chb">
+    <div class="chl">${conv.map(c=>{const n=c.k==='fav'?0:unread(c.k);return `<div class="chc ${c.k===chatConv?'act':''}" data-k="${esc(c.k)}">${c.l}${c.on!==undefined?`<span class="odot ${c.on?'on':''}" title="${c.on?'Conectado':'Desconectado'}"></span>`:''}${n?`<b class="cbd">${n}</b>`:''}${c.k==='fav'&&c.n?`<span class="fcnt">${c.n}</span>`:''}</div>`}).join('')}
+      <div class="chs">${on.length?on.length+' conectado(s)':'Nadie más conectado'}</div></div>
+    <div class="chm"><div class="cht"><span>${title}</span>${isF?'':`<span class="chclr" data-clr title="Vaciar este chat">Vaciar</span>`}</div>
+      <div class="chlog">${list.map(x=>msgHTML(x,isF)).join('')||`<div class="muted" style="padding:20px;text-align:center">${isF?'Tocá la ★ de un mensaje para guardarlo acá.':'Sin mensajes'}</div>`}</div>
+      ${isF?'':`<div class="chi"><textarea rows="2" placeholder="${chatConv==='grupo'?'Mensaje para los conectados ahora… (Enter envía)':'Escribí un mensaje… (Enter envía)'}"></textarea><button class="btn pri" data-send>Enviar</button></div>`}</div></div>`;
+  const log=P.querySelector('.chlog');log.scrollTop=1e6;const t2=P.querySelector('textarea');if(t2)t2.value=draft;
   P.querySelector('[data-close]').onclick=()=>{P.remove();chatOpen=false};
-  P.querySelectorAll('.chc').forEach(el=>el.onclick=()=>{chatConv=el.dataset.k;markRead(chatConv);drawChat();updateChatBadge();P.querySelector('textarea').focus()});
-  const send=()=>{const v=t2.value;if(!v.trim())return;t2.value='';sendMsg(chatConv,v)};
-  P.querySelector('[data-send]').onclick=send;t2.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}
+  P.querySelector('[data-clrall]').onclick=()=>clearChats(true);const cl=P.querySelector('[data-clr]');if(cl)cl.onclick=()=>clearChats(false);
+  P.querySelectorAll('.chc').forEach(el=>el.onclick=()=>{chatConv=el.dataset.k;if(chatConv!=='fav')markRead(chatConv);drawChat();updateChatBadge();const t=P.querySelector('textarea');t&&t.focus()});
+  log.onclick=e=>{const f=e.target.closest('[data-fav]');if(f)toggleFav(f.dataset.fav)};
+  if(t2){const send=()=>{const v=t2.value;if(!v.trim())return;t2.value='';sendMsg(chatConv,v)};
+    P.querySelector('[data-send]').onclick=send;t2.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}}
+
+/* ---- menú lateral (☰) ---- */
+function closeDrawer(){const D=document.getElementById('drawer'),B=document.getElementById('drawerbg');if(D){D.classList.remove('open');setTimeout(()=>D.remove(),180)}if(B)B.remove()}
+function drawer(){if(!USER)return;if(document.getElementById('drawer')){closeDrawer();return}
+  const bg=document.createElement('div');bg.id='drawerbg';bg.onclick=closeDrawer;document.body.appendChild(bg);
+  const D=document.createElement('div');D.id='drawer';D.className='drawer';document.body.appendChild(D);
+  const role={admin:'Administrador',editor:'Editor',lector:'Solo lectura'}[ROLE]||'';
+  const ic={adm:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/></svg>',out:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+    chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',help:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z"/><circle cx="12" cy="9" r="2.5"/></svg>'};
+  const draw=(helpOpen)=>{const on=onlineUsers().filter(x=>x.u!==USER.u);
+    D.innerHTML=`<div class="drh"><span>Menú</span><span class="chx" data-close>✕</span></div>
+    <div class="dru">${av(ME)}<div><b>${esc(USER.u)}</b><span>${role}</span></div></div>
+    <div class="drsec">Cuenta</div>
+    <div class="dri" data-a="admin">${ic.adm}Administrador</div>
+    <div class="dri" data-a="logout">${ic.out}Cerrar sesión</div>
+    <div class="drsec">Comunicación</div>
+    <div class="dri" data-a="chat">${ic.chat}Chat<b class="cbd" style="margin-left:auto"></b></div>
+    <div class="dri red" data-a="help">${ic.help}Necesito asistencia</div>
+    ${helpOpen?`<div class="drhelp"><div class="muted">Elegí a quién avisar. Su pantalla se oscurecerá con tu pedido.</div>${on.length?on.map(x=>`<div class="callu" data-u="${esc(x.u)}">${av(x.n||nameOf(x.u))}<span style="flex:1"></span><span class="callgo">Avisar</span></div>`).join(''):'<div class="muted">No hay otros usuarios conectados.</div>'}</div>`:''}`;
+    updateChatBadge()};
+  draw(false);requestAnimationFrame(()=>D.classList.add('open'));
+  D.onclick=e=>{if(e.target.closest('[data-close]')){closeDrawer();return}const u=e.target.closest('.callu');if(u){closeDrawer();sendAlert(u.dataset.u);return}
+    const it=e.target.closest('.dri');if(!it)return;const a=it.dataset.a;
+    if(a==='help'){notifyAsk();draw(!D.querySelector('.drhelp'));return}
+    closeDrawer();if(a==='admin')adminGate();else if(a==='logout')logout();else if(a==='chat'){if(!chatOpen)chatPanel()}}}
+
+/* ---- permisos por usuario (definidos en Administrador) ---- */
+function userAllows(c,t=T()){if(!USER||ROLE==='admin')return true;const ec=(USER.editCols||{})[t.id];if(ec==='*')return true;if(Array.isArray(ec))return ec.includes(c.id);return ROLE!=='lector'}
+function permSummary(u){const r=u.role||'editor';if(r==='admin')return 'Todo';const ec=u.editCols||{};const parts=[];
+  S.tables.forEach(t=>{const v=ec[t.id];if(v==='*')parts.push(t.name+': todas');else if(Array.isArray(v))parts.push(`${t.name}: ${v.length} col.`)});
+  if(r==='lector')return parts.length?'Edita '+parts.join(' · '):'Solo ver';
+  const lim=[];if(u.canRows===false)lim.push('sin filas');if(u.canCols===false)lim.push('sin columnas');return (parts.length?parts.join(' · '):'Todas las columnas')+(lim.length?' · '+lim.join(', '):'')}
+function permDialog(u,after){
+  const role=u.role||'editor';const ec=clone(u.editCols||{});
+  modal(`<h3>Permisos de ${esc(u.n||u.u||'usuario')}</h3>
+    <div class="muted" style="margin-bottom:8px">${role==='admin'?'El administrador puede modificar todo; estos ajustes no lo afectan.':role==='lector'?'Solo lectura: no agrega ni borra filas ni columnas. Marcá las columnas que <b>sí</b> puede editar.':'Editor: podés limitar qué columnas edita y qué acciones hace.'}</div>
+    ${role==='editor'?`<label class="cl" style="display:flex;margin:6px 0"><input type="checkbox" data-rows ${u.canRows!==false?'checked':''}> Puede agregar, duplicar y borrar filas</label><label class="cl" style="display:flex;margin:4px 0 12px"><input type="checkbox" data-cols ${u.canCols!==false?'checked':''}> Puede crear y modificar columnas</label>`:''}
+    ${S.tables.map(t=>{const cur=ec[t.id];const all=cur==='*'||(cur===undefined&&role!=='lector');const set=new Set(Array.isArray(cur)?cur:[]);const cols=t.columns.filter(c=>!COMPUTED.has(c.type));
+      return `<div class="pt" data-t="${t.id}"><div class="pth"><b>${esc(t.name)}</b><label class="cl"><input type="checkbox" data-all ${all?'checked':''}> Todas las columnas</label></div>
+       <div class="ptc">${cols.map(c=>`<label class="cl"><input type="checkbox" data-c="${c.id}" ${all||set.has(c.id)?'checked':''} ${all?'disabled':''}> ${esc(c.name)}</label>`).join('')}</div></div>`}).join('')}
+    <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Aplicar</button></div>`,(m,close)=>{
+    m.addEventListener('change',e=>{if(e.target.dataset.all!==undefined){const box=e.target.closest('.pt');box.querySelectorAll('[data-c]').forEach(x=>{x.disabled=e.target.checked;if(e.target.checked)x.checked=true})}});
+    m.querySelector('[data-x]').onclick=close;
+    m.querySelector('[data-ok]').onclick=()=>{const out={};
+      m.querySelectorAll('.pt').forEach(box=>{const tid=box.dataset.t;if(box.querySelector('[data-all]').checked){if(role!=='editor')out[tid]='*'}else out[tid]=[...box.querySelectorAll('[data-c]:checked')].map(x=>x.dataset.c)});
+      u.editCols=Object.keys(out).length?out:undefined;
+      if(role==='editor'){u.canRows=m.querySelector('[data-rows]').checked;u.canCols=m.querySelector('[data-cols]').checked}
+      close();after&&after()}})}
 
 /* ---- llamar a ingeniería ---- */
 function callPanel(anchor){
   const on=onlineUsers().filter(x=>x.u!==USER.u);
-  const d=openPop(anchor,`<div class="pbox" style="min-width:260px"><h4>Llamar a ingeniería</h4><div class="muted" style="margin-bottom:8px">Elegí a quién llamar. Su pantalla se oscurecerá con el aviso.</div>
+  const d=openPop(anchor,`<div class="pbox" style="min-width:260px"><h4>Necesito asistencia</h4><div class="muted" style="margin-bottom:8px">Elegí a quién llamar. Su pantalla se oscurecerá con el aviso.</div>
     ${on.length?on.map(x=>`<div class="callu" data-u="${esc(x.u)}">${av(x.n||nameOf(x.u))}<span style="flex:1"></span><span class="callgo">Llamar</span></div>`).join(''):'<div class="muted">No hay otros usuarios conectados en este momento.</div>'}</div>`);
   d.onclick=e=>{const el=e.target.closest('.callu');if(!el)return;closePop();sendAlert(el.dataset.u)}}
 function sendAlert(to){if(!SB||!CH){toast('El llamado necesita la conexión en línea (Supabase)');return}
@@ -1919,14 +2030,14 @@ $('#tabs').addEventListener('click',e=>{const tb=e.target.closest('.tab');if(!tb
 $('#tabs').addEventListener('dblclick',e=>{const tb=e.target.closest('.tab');if(tb&&tb.dataset.t===S.activeTable)tableMenu(tb)});
 $('#addTable').onclick=async()=>{if(!canWrite()){deny();return}const n=await ask('Nombre de la nueva tabla','Tabla '+(S.tables.length+1));if(!n)return;snap();
   const nt={id:uid(),name:n,columns:clone(T().columns),rows:[],views:[]};const v=clone(V());v.id=uid();v.name='VISTA '+n.toUpperCase();v.filters=[];nt.views.push(v);nt.activeView=v.id;S.tables.push(nt);S.activeTable=nt.id;render()};
-$('#baseTitle').onclick=async()=>{const n=await ask('Nombre de la base',S.title);if(n){snap();S.title=n;render()}};
+$('#baseTitle').title='';
 ($('#btnForm')||{}).onclick=()=>{const r=newRow();if(!r)return;render();recordModal(r.id,true)};
 $('#btnStats').onclick=e=>{const {rows}=VIS,cols=T().columns,c=cols.find(c=>c.type==='select'&&/estado/i.test(c.name))||cols.find(c=>c.type==='select');
   const cnt=cols.find(c=>c.type==='number'&&/cnt|cant/i.test(c.name));let h=`<div class="pbox" style="min-width:300px"><h4>Estadísticas de la vista (${rows.length} registros)</h4>`;
   if(c){h+=`<div class="lbl">Por ${esc(c.name)}</div>`;[...c.options,{id:null,name:'(vacío)',bg:'#eee',fg:'#666'}].forEach(o=>{const rs=rows.filter(r=>(r.v[c.id]??null)===o.id);if(!rs.length)return;
     const s=cnt?rs.reduce((a,r)=>a+(Number(r.v[cnt.id])||0),0):null;h+=`<div class="orow">${pill(o)}<span style="flex:1"></span><b>${rs.length}</b>${cnt?`<span style="color:#888;width:90px;text-align:right">${esc(cnt.name)}: ${fmtNum(s)}</span>`:''}</div>`})}
   openPop(e.currentTarget,h+'</div>')};
-$('#avatar').onclick=e=>menu(e.currentTarget,[{h:(USER?USER.u:'')+' · '+({admin:'Administrador',editor:'Editor',lector:'Solo lectura'}[ROLE]||'')},
+($('#avatar')||{}).onclick=e=>menu(e.currentTarget,[{h:(USER?USER.u:'')+' · '+({admin:'Administrador',editor:'Editor',lector:'Solo lectura'}[ROLE]||'')},
   {label:'👥 Colaboradores…',cls:canWrite()?'':'dis',fn:()=>editColumn({type:'collaborator'})},{label:'⚿ Modo administrador',fn:adminGate},'-',{label:'⏻ Cerrar sesión',cls:'red',fn:()=>logout()}]);
 ($('#btnHelp')||{}).onclick=()=>modal(`<h3>Atajos</h3><div style="line-height:1.9">
   <b>Clic</b> selecciona celda · <b>Doble clic / Enter / F2</b> edita · <b>Escribir</b> reemplaza el valor<br>
@@ -1984,9 +2095,11 @@ function sha256(ascii){ascii=unescape(encodeURIComponent(ascii));function rr(v,a
 const passHash=(u,p)=>sha256(String(u).trim().toLowerCase()+':'+p);
 
 /* --- permisos --- */
-const canWrite=()=>ROLE!=='lector';
-const canEdit=c=>canWrite()&&(!c||!c.perm||!c.perm.length||ROLE==='admin'||c.perm.includes(USER&&USER.u));
-function deny(c){toast(!canWrite()?'Tu usuario es de solo lectura':`No tenés permiso para editar «${c?c.name:''}»`)}
+const canWrite=()=>ROLE==='admin'||(ROLE==='editor'&&(!USER||USER.canRows!==false));
+const canCols=()=>ROLE==='admin'||(ROLE==='editor'&&(!USER||USER.canCols!==false));
+const canEdit=c=>ROLE==='admin'||(!c?canWrite():(userAllows(c)&&(!c.perm||!c.perm.length||c.perm.includes(USER&&USER.u))));
+const canEditAny=()=>ROLE==='admin'||canWrite()||VIS.cs.some(c=>canEdit(c));
+function deny(c){toast(c?`No tenés permiso para editar «${c.name}»`:'Tu usuario no tiene permiso para esta acción')}
 function syncCollabs(){const ns=(S.auth.users||[]).filter(u=>u.active!==false).map(u=>u.n||u.u);ns.forEach(n=>{if(!S.collaborators.includes(n))S.collaborators.push(n)})}
 
 /* --- sesión --- */
@@ -1995,10 +2108,10 @@ function getSession(){try{return JSON.parse(localStorage.getItem(SESS)||'null')}
 function setSession(s){try{s?localStorage.setItem(SESS,JSON.stringify(s)):localStorage.removeItem(SESS)}catch(e){}}
 function validSession(){const s=getSession();if(!s)return null;return (S.auth.users||[]).find(x=>x.u===s.u&&x.h===s.h&&x.active!==false)||null}
 let started=false;
-function startSession(u){USER=u;ROLE=u.role||'editor';ME=u.n||u.u;hideLogin();syncCollabs();migrateRules();render();setTimeout(updateChatBadge,100);setTimeout(openRowFromHash,60);
+function startSession(u){USER=u;ROLE=u.role||'editor';ME=u.n||u.u;hideLogin();syncCollabs();migrateRules();render();setTimeout(loadUP,50);setTimeout(openRowFromHash,60);
   if(!started){started=true;restoreUI();if(!SB&&window.claude&&claude.use){claude.use('artifact').then(a=>{ART=a;if(a)setSync('✓ Guardado en línea (página compartida)')}).catch(()=>{})}else if(!SB)setSync('Guardado local')}
   trackPresence();updateOnline()}
-function logout(msg){const cp=document.getElementById('chatp');if(cp){cp.remove();chatOpen=false}setSession(null);USER=null;ROLE='lector';ME='—';closePop();document.querySelectorAll('.mbg').forEach(m=>m.remove());untrackPresence();showLogin(msg)}
+function logout(msg){closeDrawer();const cp=document.getElementById('chatp');if(cp){cp.remove();chatOpen=false}setSession(null);USER=null;ROLE='lector';ME='—';closePop();document.querySelectorAll('.mbg').forEach(m=>m.remove());untrackPresence();showLogin(msg)}
 function checkSession(){if(!USER)return;const u=validSession();if(!u){logout('Tu usuario fue modificado o desactivado. Volvé a ingresar.');return}USER=u;ROLE=u.role||'editor';ME=u.n||u.u}
 function showLogin(msg){
   let L=document.getElementById('login');
@@ -2010,7 +2123,7 @@ function showLogin(msg){
     <label class="lf">Contraseña<input id="lgP" type="password" autocomplete="current-password"></label>
     <div class="lerr" id="lgErr">${esc(msg||'')}</div>
     <button class="btn pri lbtn" id="lgGo">Ingresar</button>
-    <div class="lfoot"><span class="addlink" id="lgAdm">Modo administrador</span><span id="lgNet">${SB?'● En línea':'Sin base en línea'}</span></div></div>`;
+    <div class="lfoot"><span class="addlink" id="lgAdm">Administrador</span><span id="lgNet">${SB?'● En línea':'Sin base en línea'}</span></div></div>`;
   L.style.display='flex';const U=L.querySelector('#lgU'),P=L.querySelector('#lgP'),E=L.querySelector('#lgErr');U.focus();
   const go=()=>{const un=U.value.trim().toLowerCase(),h=passHash(un,P.value);const u=(S.auth.users||[]).find(x=>x.u===un);
     if(!u||u.h!==h){E.textContent='Usuario o contraseña incorrectos';P.select();return}if(u.active===false){E.textContent='Usuario desactivado';return}
@@ -2023,7 +2136,7 @@ function hideLogin(){const L=document.getElementById('login');if(L)L.style.displ
 let adminOK=false;
 function adminGate(){
   if(adminOK){adminPanel();return}
-  modal(`<h3>Modo administrador</h3><div class="muted">Ingresá la clave de administrador.</div><input type="password" class="minp" data-p autocomplete="off"><div class="lerr" data-e></div>
+  modal(`<h3>Administrador</h3><div class="muted">Ingresá la clave de administrador.</div><input type="password" class="minp" data-p autocomplete="off"><div class="lerr" data-e></div>
     <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Entrar</button></div>`,(m,close)=>{
     const p=m.querySelector('[data-p]');p.focus();
     const ok=()=>{if(sha256(p.value)===ADMIN_HASH){adminOK=true;close();adminPanel()}else{m.querySelector('[data-e]').textContent='Clave incorrecta';p.select()}};
@@ -2031,10 +2144,11 @@ function adminGate(){
 function supaCfg(){let o={};try{o=JSON.parse(localStorage.getItem('dw_supa_cfg')||'{}')}catch(e){}return {url:(o.url||SUPA_URL).replace(/\/+$/,''),key:o.key||SUPA_KEY,local:!!o.url}}
 function adminPanel(){
   const work=clone(S.auth.users||[]).map(u=>({...u,_p:''}));const cfg=supaCfg();
-  modal(`<h3>Modo administrador</h3>
+  modal(`<h3>Administrador</h3>
+    <div class="adm-sec"><div class="adm-h">Planilla</div><label class="lf" style="margin:0">Título de la planilla<input type="text" data-title value="${esc(S.title)}" style="display:block;width:100%;margin-top:4px;font:inherit;padding:6px 8px;border:1px solid #ccc;border-radius:4px"></label></div>
     <div class="adm-sec"><div class="adm-h">Usuarios</div>
       <div class="muted">El usuario se escribe en minúsculas. Para cambiar una contraseña escribí la nueva; si lo dejás vacío se mantiene.</div>
-      <div class="scroll"><table class="utab"><thead><tr><th>Usuario</th><th>Nombre visible</th><th>Rol</th><th>Color</th><th>Activo</th><th>Contraseña</th><th>Conectado</th><th></th></tr></thead><tbody data-ul></tbody></table></div>
+      <div class="scroll"><table class="utab"><thead><tr><th>Usuario</th><th>Nombre visible</th><th>Rol</th><th>Color</th><th>Activo</th><th>Permisos</th><th>Contraseña</th><th>Conectado</th><th></th></tr></thead><tbody data-ul></tbody></table></div>
       <span class="addlink" data-add>+ Agregar usuario</span></div>
     <div class="adm-sec"><div class="adm-h">Conexión en línea (Supabase)</div>
       <div class="muted">Estado: <b data-st>${SB?'Conectado':'Sin conexión — los datos quedan en este navegador'}</b>. Con Supabase configurado, todos los usuarios ven los cambios al instante.</div>
@@ -2050,13 +2164,13 @@ function adminPanel(){
       <td><input type="text" data-k="u" value="${esc(u.u||'')}" ${u.h?'readonly title="El usuario no se puede renombrar; creá uno nuevo"':''} placeholder="usuario"></td>
       <td><input type="text" data-k="n" value="${esc(u.n||'')}" placeholder="Nombre"></td>
       <td><select data-k="role"><option value="admin" ${u.role==='admin'?'selected':''}>Administrador</option><option value="editor" ${!u.role||u.role==='editor'?'selected':''}>Editor</option><option value="lector" ${u.role==='lector'?'selected':''}>Solo lectura</option></select></td>
-      <td>${swatchHTML(u.color||userColor(u.n||u.u||'?'),'data-ucol')}</td><td style="text-align:center"><input type="checkbox" data-k="active" ${u.active!==false?'checked':''}></td>
+      <td>${swatchHTML(u.color||userColor(u.n||u.u||'?'),'data-ucol')}</td><td style="text-align:center"><input type="checkbox" data-k="active" ${u.active!==false?'checked':''}></td><td><button class="btn psm" data-perm title="Columnas y acciones permitidas">${esc(permSummary(u))}</button></td>
       <td><input type="password" data-k="_p" value="${esc(u._p)}" placeholder="${u.h?'sin cambios':'obligatoria'}" autocomplete="new-password"></td>
       <td style="text-align:center">${online.has(u.u)?'<span style="color:#1f9d55">●</span>':'<span style="color:#ccc">●</span>'}</td>
-      <td><span class="x" data-del title="Eliminar usuario">✕</span></td></tr>`).join('')||'<tr><td colspan="8" class="muted">Sin usuarios</td></tr>'};
+      <td><span class="x" data-del title="Eliminar usuario">✕</span></td></tr>`).join('')||'<tr><td colspan="9" class="muted">Sin usuarios</td></tr>'};
     draw();
     UL.oninput=UL.onchange=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const u=work[+tr.dataset.i],k=e.target.dataset.k;u[k]=k==='active'?e.target.checked:e.target.value};
-    UL.onclick=e=>{const uc=e.target.closest('[data-ucol]');if(uc){const u=work[+uc.closest('tr').dataset.i];pickColor(uc,u.color,x=>{u.color=x;draw()});return}if(e.target.dataset.del!==undefined){work.splice(+e.target.closest('tr').dataset.i,1);draw()}};
+    UL.onclick=e=>{const pb=e.target.closest('[data-perm]');if(pb){const u=work[+pb.closest('tr').dataset.i];permDialog(u,draw);return}const uc=e.target.closest('[data-ucol]');if(uc){const u=work[+uc.closest('tr').dataset.i];pickColor(uc,u.color,x=>{u.color=x;draw()});return}if(e.target.dataset.del!==undefined){work.splice(+e.target.closest('tr').dataset.i,1);draw()}};
     m.querySelector('[data-add]').onclick=()=>{work.push({u:'',n:'',role:'editor',active:true,_p:''});draw();const ins=UL.querySelectorAll('input[data-k=u]');ins[ins.length-1].focus()};
     m.querySelector('[data-sql]').onclick=async()=>{try{await navigator.clipboard.writeText(SQL_SETUP);toast('SQL copiado')}catch(e){const ta=m.querySelector('.sqlbox');ta.select();toast('Seleccionado: copialo con Ctrl+C')}};
     m.querySelector('[data-savecfg]').onclick=()=>{const url=m.querySelector('[data-url]').value.trim(),key=m.querySelector('[data-key]').value.trim();if(!url||!key){toast('Completá URL y anon key');return}
@@ -2069,9 +2183,9 @@ function adminPanel(){
         if(!/^[a-z0-9._-]{2,30}$/.test(un)){toast(`Usuario no válido: "${u.u}" (letras, números, . _ -)`);return}
         if(seen.has(un)){toast('Usuario repetido: '+un);return}seen.add(un);
         if(!u.h&&!u._p){toast('Falta la contraseña de '+un);return}
-        const nu={u:un,color:u.color||undefined,n:(u.n||'').trim()||un,role:u.role||'editor',active:u.active!==false,h:u._p?passHash(un,u._p):u.h};out.push(nu)}
+        const nu={u:un,color:u.color||undefined,editCols:u.editCols||undefined,canRows:u.canRows,canCols:u.canCols,n:(u.n||'').trim()||un,role:u.role||'editor',active:u.active!==false,h:u._p?passHash(un,u._p):u.h};out.push(nu)}
       if(!out.some(u=>u.role==='admin'&&u.active))toast('Aviso: no hay ningún usuario Administrador activo');
-      snap();S.auth={users:out};syncCollabs();
+      snap();{const nt=(m.querySelector('[data-title]').value||'').trim();if(nt)S.title=nt}S.auth={users:out};syncCollabs();
       if(USER){const me=out.find(x=>x.u===USER.u);if(me&&me.active)setSession({u:me.u,h:me.h})}
       save();close();toast('Usuarios guardados');
       if(USER)checkSession();if(USER)render();else showLogin()}},true)}
@@ -2099,25 +2213,25 @@ async function sbInit(cfg){
   await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js');
   SB=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:30}}});
   const docs=await fetchAll();
-  if(!docs.some(d=>d.id==='base')){SBREADY=true;await pushNow();MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data)}
+  if(!docs.some(d=>d.id==='base')){SBREADY=true;await pushNow();MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m.to!=='grupo'&&m.to!=='masivo')}
   else{const base=docs.find(d=>d.id==='base').data,users=docs.find(d=>d.id==='users');const prev=S;
     S={title:base.title,collaborators:base.collaborators||[],auth:users?users.data:{users:[]},activeTable:prev.activeTable,
       tables:(base.tables||[]).map(t=>{const lt=prev.tables.find(x=>x.id===t.id);return {...t,rows:[],activeView:lt&&t.views.some(v=>v.id===lt.activeView)?lt.activeView:(t.views[0]||{}).id}})};
     docs.filter(d=>d.kind==='row').forEach(d=>{const t=S.tables.find(x=>x.id===d.table_id);if(t)t.rows.push({id:d.id,v:d.data.v||{},m:d.data.m,_o:d.data.o??0})});
     S.tables.forEach(t=>t.rows.sort((a,b)=>a._o-b._o));if(!S.tables.some(t=>t.id===S.activeTable))S.activeTable=S.tables[0]&&S.tables[0].id;
-    docs.forEach(d=>{if(d.kind!=='msg')lastSent.set(d.id,canon({kind:d.kind,table_id:d.table_id||null,data:d.data}))});SBREADY=true}
-  MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).sort((a,b)=>a.t<b.t?-1:1).slice(-800);
+    docs.forEach(d=>{if(d.kind!=='msg'&&d.kind!=='upref')lastSent.set(d.id,canon({kind:d.kind,table_id:d.table_id||null,data:d.data}))});SBREADY=true}
+  MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m.to!=='grupo'&&m.to!=='masivo').sort((a,b)=>a.t<b.t?-1:1).slice(-800);
   if(!S.auth)S.auth={users:[]};if(!S.collaborators)S.collaborators=[];
   CH=SB.channel('planif-'+BASE_ID,{config:{presence:{key:'u'+Math.random().toString(36).slice(2,8)}}});
   CH.on('postgres_changes',{event:'*',schema:'public',table:'planif_docs'},p=>{try{applyRemote(p)}catch(e){console.error(e)}})
-    .on('presence',{event:'sync'},updateOnline).on('broadcast',{event:'alert'},m=>onAlert(m.payload)).on('broadcast',{event:'ack'},m=>onAck(m.payload))
+    .on('presence',{event:'sync'},updateOnline).on('broadcast',{event:'alert'},m=>onAlert(m.payload)).on('broadcast',{event:'gchat'},m=>onMsg(m.payload,true)).on('broadcast',{event:'ack'},m=>onAck(m.payload))
     .subscribe(st=>{if(st==='SUBSCRIBED'){subscribed=true;setSync('✓ Guardado automáticamente');trackPresence()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){subscribed=false;tracked=false;setSync('⚠ Reconectando…')}});
   window.addEventListener('online',()=>schedulePush());
   setSync('✓ En línea')}
 function applyRemote(p){
   if(p.eventType==='DELETE'){const o=p.old||{};if(o.base&&o.base!==BASE_ID)return;if(!lastSent.has(o.id))return;lastSent.delete(o.id);
     S.tables.forEach(t=>{const n=t.rows.length;t.rows=t.rows.filter(r=>r.id!==o.id);if(t.rows.length!==n)checked.delete(o.id)});scheduleRender();return}
-  const rec=p.new;if(!rec||rec.base!==BASE_ID)return;if(rec.kind==='msg'){onMsg(rec.data,true);return}const j=canon({kind:rec.kind,table_id:rec.table_id||null,data:rec.data});if(lastSent.get(rec.id)===j)return;lastSent.set(rec.id,j);
+  const rec=p.new;if(!rec||rec.base!==BASE_ID)return;if(rec.kind==='msg'){onMsg(rec.data,'db');return}if(rec.kind==='upref'){onUP(rec);return}const j=canon({kind:rec.kind,table_id:rec.table_id||null,data:rec.data});if(lastSent.get(rec.id)===j)return;lastSent.set(rec.id,j);
   if(rec.kind==='base'){const b=rec.data;S.title=b.title;S.collaborators=b.collaborators||[];const old=new Map(S.tables.map(t=>[t.id,t]));
     S.tables=(b.tables||[]).map(bt=>{const lt=old.get(bt.id);return {...bt,rows:lt?lt.rows:[],activeView:lt&&bt.views.some(v=>v.id===lt.activeView)?lt.activeView:(bt.views[0]||{}).id}});
     if(!S.tables.some(t=>t.id===S.activeTable))S.activeTable=S.tables[0]&&S.tables[0].id;migrateRules();scheduleRender(true)}
@@ -2148,7 +2262,7 @@ function updateOnline(){if(typeof chatOpen!=='undefined'&&chatOpen)drawChat();co
 function restoreUI(){try{const u=JSON.parse(sessionStorage.getItem(UIK)||'null');if(u){sessionStorage.removeItem(UIK);search=u.search||'';if(search){renderToolbar();renderGrid()}
   sel=u.sel;applySel(false);const w=document.getElementById('gridWrap');w.scrollTop=u.st||0;w.scrollLeft=u.sl||0}}catch(e){}}
 ($('#online')||{}).onclick=e=>{const us=onlineUsers();openPop(e.currentTarget,`<div class="pbox" style="min-width:240px"><h4>${SB?'Conectados ahora':'Sin conexión en línea'}</h4>${us.map(x=>`<div class="orow">${av(x.n||x.u)}<span style="color:#999">${esc(x.u)}</span></div>`).join('')||'<div class="muted">—</div>'}${SB?'':'<div class="muted">Configurá Supabase en el Modo administrador para trabajar varios a la vez.</div>'}</div>`)};
-$('#btnStats').onclick=()=>{if(USER)statsModal()};$('#btnChat').onclick=()=>{if(USER)chatPanel()};$('#btnCall').onclick=e=>{if(USER)callPanel(e.currentTarget)};
+$('#btnStats').onclick=()=>{if(USER)statsModal()};$('#btnMenu').onclick=()=>drawer();
 $('#btnTheme').onclick=toggleTheme;applyTheme();
 (async function boot(){
   const cfg=supaCfg();
