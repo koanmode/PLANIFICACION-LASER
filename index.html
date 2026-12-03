@@ -230,7 +230,7 @@ option{color:#212529;background:#fff}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bbb;margin-right:4px}.dot.on{background:#3ef08a;box-shadow:0 0 4px #3ef08a}
 
 /* ---------- v4: selección, arrastre, menús tipo SeaTable ---------- */
-#gwrap{position:relative;display:inline-block;min-width:100%;vertical-align:top}
+#gwrap{position:relative;display:inline-block;width:max-content;min-width:100%;vertical-align:top}
 #selbox{position:absolute;display:none;border:2px solid #3b8beb;z-index:1;pointer-events:none;box-sizing:border-box;border-radius:1px}
 #fillh{position:absolute;right:-5px;bottom:-5px;width:8px;height:8px;background:#3b8beb;border:1.5px solid #fff;pointer-events:auto;cursor:crosshair;border-radius:1px}
 #fillbox{position:absolute;display:none;border:1.5px dashed #3b8beb;z-index:1;pointer-events:none;box-sizing:border-box}
@@ -521,6 +521,23 @@ body.dark #rzline{background:var(--ac)}
 .albtn{margin-top:18px!important;font-size:13px!important;padding:10px 22px!important;border-radius:7px!important;letter-spacing:.5px}
 .ackic{width:56px!important;height:56px!important;font-size:30px!important;box-shadow:none!important}
 .pinb{filter:drop-shadow(0 0 12px rgba(255,90,106,.55))}
+
+/* ---------- v13 ---------- */
+:root{--neu-a:.45;--neu-a2:.18}
+.grid td.colored{border-bottom-color:rgba(0,0,0,.08)!important;color:#1e2024!important}
+body.dark .grid td.colored{border-bottom-color:rgba(0,0,0,.1)!important}
+.grid td.colored .pill{color:#1e2024!important}
+.pill{border-radius:4px!important}
+.pill.neu,td.colored .pill.neu{background:rgba(255,255,255,var(--neu-a))!important}
+.grid td:not(.colored) .pill.neu{background:rgba(127,127,127,var(--neu-a2))!important}
+.palop{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;opacity:.85}
+.palop input{width:90px;accent-color:#3b8beb}.palop b{font-weight:600;min-width:30px}
+.rspan{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;padding:2px 2px 10px;margin-bottom:6px;border-bottom:1px solid rgba(128,128,128,.25)}
+.rspan select{font:inherit;border:1px solid #ccc;border-radius:4px;padding:3px 6px;height:28px}
+.tab-add{background:rgba(255,255,255,.14)!important;color:#fff!important;border-radius:3px 3px 0 0!important;margin:0 0 0 4px!important;height:21px!important;width:26px!important;align-self:flex-end}
+.tab-add:hover{background:rgba(255,255,255,.24)!important}
+body.dark .tab-add{background:var(--card)!important;color:#a9a9b9!important;border:1px solid var(--bd)!important;border-bottom:none!important}
+body.dark .tab-add:hover{border-color:var(--ac)!important;color:#fff!important}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
 </style>
 </head>
@@ -895,7 +912,11 @@ const TB={
 
 /* ---------- render ---------- */
 function render(){renderTop();renderToolbar();renderGrid();save()}
-function renderTop(){
+function applyNeuAlpha(){const a=S.neuAlpha??0.45;document.documentElement.style.setProperty('--neu-a',a);document.documentElement.style.setProperty('--neu-a2',(a*0.4).toFixed(3))}
+function rowSpanIdx(cs){const v=V(),rs=v.rowSpan||{};const ix=id=>cs.findIndex(c=>c.id===id);
+  let a=ix(rs.from);if(a<0)a=cs.findIndex(c=>c.name.trim().toUpperCase()==='CLIENTE');if(a<0)a=0;
+  let b=ix(rs.to);if(b<0){const r0=(v.rowRules||[])[0];b=r0?ix(r0.col):-1}if(b<0)b=cs.length-1;return a<=b?[a,b]:[b,a]}
+function renderTop(){applyNeuAlpha();
   {const tt=String(S.title),k=tt.indexOf(' - ');$('#baseTitle').innerHTML=(k>0?esc(tt.slice(0,k))+' - <span class="tacc">'+esc(tt.slice(k+3))+'</span>':esc(tt))+' <span class="info"></span>'}
   $('#tabs').innerHTML=S.tables.map(t=>`<div class="tab ${t.id===S.activeTable?'active':''}" data-t="${t.id}">${esc(t.name)}${t.id===S.activeTable?' <span class="cv" data-tmenu="1">'+CHEV+'</span>':''}</div>`).join('');
   const a=$('#avatar')||document.createElement('div');a.textContent=initials(ME);a.style.background=userColor(ME);a.style.color=autoFg(userColor(ME));a.title='Usuario: '+ME;
@@ -960,7 +981,7 @@ function renderGrid(){
   h+=`<thead><tr><th class="rn"><div class="hd"><input type="checkbox" id="chkAll" ${allChk?'checked':''}>${TB.lock}</div></th>`;
   for(const c of cs)h+=`<th data-hc="${c.id}"><div class="th-in">${ICON(c.type)}<span class="th-name" title="${esc(c.desc||c.name)}">${esc(c.name)}</span>${c.desc?`<span class="dsc" title="${esc(c.desc)}">ⓘ</span>`:''}${(c.perm&&c.perm.length)||(USER&&!COMPUTED.has(c.type)&&!canEdit(c))?`<span class="dsc" title="${USER&&!canEdit(c)?'No podés editar esta columna':'Editan: '+esc((c.perm||[]).join(', '))}">🔒\uFE0E</span>`:''}<span class="th-caret" data-cmenu="${c.id}" title="Opciones de columna">${CHEV}</span></div><div class="rz" data-rz="${c.id}"></div></th>`;
   h+=`<th class="addcol" id="addCol" title="Agregar columna">+</th><th style="border-right:none"></th></tr></thead><tbody>`;
-  const flat=[];let idx=0,lastG=Symbol();const gcol=v.groupBy&&col(v.groupBy);
+  const SPAN=rowSpanIdx(cs);const flat=[];let idx=0,lastG=Symbol();const gcol=v.groupBy&&col(v.groupBy);
   const gkey=r=>{const x=val(r,gcol);return Array.isArray(x)?x.join('|'):String(x??'')};
   const counts={};if(gcol)rows.forEach(r=>{const k=gkey(r);counts[k]=(counts[k]||0)+1});
   for(const r of rows){
@@ -969,9 +990,9 @@ function renderGrid(){
       if(collapsed.has(gcol.id+':'+k))continue}
     idx++;flat.push(r.id);const bg=rowBg(r),ck=checked.has(r.id);
     h+=`<tr data-r="${r.id}" class="${ck?'chk':''}" style="height:${rh}px"><td class="rn"><span class="rdrag" title="Arrastrar para mover la fila">⠿</span><span class="n">${idx}</span>${r.cm&&r.cm.length?`<span class="cmb" title="${r.cm.length} comentario(s)">${r.cm.length}</span>`:''}<input type="checkbox" class="rchk" ${ck?'checked':''}><span class="exp" title="Expandir fila">⤢</span></td>`;
-    for(const c of cs){let b=cellBg(c,r,bg);if(b===NONE)b=bg;const hl=q&&text(c,r).toLowerCase().includes(q);
+    for(const c of cs){const ci_=cs.indexOf(c),rb_=(ci_>=SPAN[0]&&ci_<=SPAN[1])?bg:'';let b=cellBg(c,r,rb_);if(b===NONE)b=rb_;const hl=q&&text(c,r).toLowerCase().includes(q);
       const cls=(['number','duration','autonumber'].includes(c.type)||(c.type==='formula'&&typeof val(r,c)==='number')||c.type==='linkformula'?'num':'')+(hl?' hl':'')+(COMPUTED.has(c.type)?' ro':'');
-      h+=`<td data-c="${c.id}" class="${cls}${b&&b!==NEU?' colored':''}" style="${b?'background-color:'+cssRow(b)+';'+(b!==NEU?'color:'+autoFg(b)+';':''):''}${c.align?'text-align:'+c.align:''}">${cellHTML(c,r)}</td>`}
+      h+=`<td data-c="${c.id}" class="${cls}${b&&b!==NEU?' colored':''}" style="${b?'background-color:'+cssRow(b)+';'+(b!==NEU?'color:#1e2024;':''):''}${c.align?'text-align:'+c.align:''}">${cellHTML(c,r)}</td>`}
     h+=`<td class="fill"></td><td class="fill"></td></tr>`}
   h+=`<tr class="addrow" id="addRow"><td class="rn">+</td><td colspan="${cs.length+2}"></td></tr></tbody>`;
   h+=`<tfoot><tr><td class="rn">${rows.length} registros</td>`;
@@ -1618,14 +1639,16 @@ GW.addEventListener('mousedown',e=>{const rz=e.target.closest('[data-rz]');if(!r
   const line=document.createElement('div');line.id='rzline';document.body.appendChild(line);
   const tip=document.createElement('div');tip.id='wtip';document.body.appendChild(tip);
   document.body.classList.add('resizing');rz.classList.add('on');if(wrap)wrap.style.paddingRight='4000px';
-  const upd=()=>{const g=GW.getBoundingClientRect(),colLeft=left0-(GW.scrollLeft-sl0);w=Math.max(min,Math.round(lx-colLeft));const x=colLeft+w;
+  const colLeftNow=()=>left0-(GW.scrollLeft-sl0);
+  const upd=()=>{const g=GW.getBoundingClientRect(),colLeft=colLeftNow();w=Math.max(min,Math.round(lx-colLeft));const x=colLeft+w;
     line.style.cssText=`left:${x-1}px;top:${g.top}px;height:${g.height}px`;tip.textContent=w+' px';tip.style.left=(Math.min(x,g.right-70)+8)+'px';tip.style.top=(thr.top+6)+'px'};
   const loop=()=>{if(done)return;const g=GW.getBoundingClientRect();if(lx>g.right-28){GW.scrollLeft+=16;upd()}else if(lx<g.left+90&&GW.scrollLeft>0){GW.scrollLeft-=16;upd()}raf=requestAnimationFrame(loop)};
   upd();raf=requestAnimationFrame(loop);
   const mv=ev=>{lx=ev.clientX;upd()};
   const end=apply=>{done=true;cancelAnimationFrame(raf);document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);document.removeEventListener('keydown',kd,true);
     document.body.classList.remove('resizing');rz.classList.remove('on');line.remove();tip.remove();if(wrap)wrap.style.paddingRight='';
-    if(apply&&w!==c.width){c.width=w;cEl.style.width=w+'px';save()}applySel(false)};
+    const lineX=colLeftNow()+w;if(apply&&w!==c.width){c.width=w;cEl.style.width=w+'px';save()}
+    if(apply){const d=th.getBoundingClientRect().right-lineX;if(Math.abs(d)>3)GW.scrollLeft+=d}applySel(false)};
   const up=()=>end(true);const kd=ev=>{if(ev.key==='Escape'){ev.stopPropagation();end(false)}};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);document.addEventListener('keydown',kd,true)},true);
 function autoFit(c){const th=document.querySelector(`th[data-hc="${c.id}"]`);let w=minColWidth(th);
@@ -1722,7 +1745,8 @@ function pickColor(anchor,cur,cb){
 function colorPanel(anchor){
   const d=openPop(anchor,'<div class="pbox rcp"></div>'),box=d.firstChild;let editing=null,dragI=null;
   const draw=()=>{const v=V(),rules=v.rowRules||(v.rowRules=[]),cols=T().columns.filter(c=>!['image','file','button'].includes(c.type));
-    box.innerHTML=(rules.length?'':'<div class="muted" style="padding:4px 2px 10px">No hay reglas de color. Las filas que cumplen una regla se pintan con su color (gana la primera de la lista).</div>')+
+    const cs_=visCols(),sp=rowSpanIdx(cs_);
+    box.innerHTML=`<div class="rspan">Pintar desde <select data-span="from">${cs_.map((c,i)=>`<option value="${c.id}" ${i===sp[0]?'selected':''}>${esc(c.name)}</option>`).join('')}</select> hasta <select data-span="to">${cs_.map((c,i)=>`<option value="${c.id}" ${i===sp[1]?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`+(rules.length?'':'<div class="muted" style="padding:4px 2px 10px">No hay reglas de color. Las filas que cumplen una regla se pintan con su color (gana la primera de la lista).</div>')+
       rules.map((x,i)=>{const c=col(x.col)||cols[0];const k=fkind(c);
         return `<div class="rrule" data-i="${i}" draggable="${canWrite()}"><span class="hdl" title="Arrastrar para ordenar">⠿</span><span class="swb${x.color===NEU?' neu':''}" data-sw style="${x.color===NEU?'':'background:'+x.color}"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" stroke="rgba(0,0,0,.55)" stroke-width="1.5" fill="none"/></svg></span>
         <span class="rl" data-ed>${esc(ruleLabel(x))}</span><span class="tr" data-del title="Borrar regla"><svg width="13" height="14" viewBox="0 0 13 14" fill="#9a9a9a"><rect x="0.5" y="2" width="12" height="1.6" rx=".8"/><rect x="4.5" y="0" width="4" height="2"/><path d="M2 4.3h9l-.7 9H2.7z"/></svg></span></div>
@@ -1736,7 +1760,7 @@ function colorPanel(anchor){
     if(e.target.closest('[data-del]')){v.rowRules.splice(i,1);editing=null;draw();upd()}
     else if(e.target.closest('[data-sw]'))pickColor(e.target.closest('[data-sw]'),x.color,col_=>{x.color=col_;draw();upd()});
     else if(e.target.closest('[data-ed]')){editing=editing===i?null:i;draw()}};
-  box.onchange=e=>{const ed=e.target.closest('.redit');if(!ed)return;const x=V().rowRules[+ed.dataset.i],k=e.target.dataset.k;x[k]=e.target.value;if(k==='col'){x.op=OPS[fkind(col(x.col))][0][0];x.val=''}if(k==='op'&&['empty','notempty','checked','unchecked'].includes(x.op))x.val='';draw();upd()};
+  box.onchange=e=>{if(e.target.dataset.span){const v=V();v.rowSpan=v.rowSpan||{};v.rowSpan[e.target.dataset.span]=e.target.value;save();renderGrid();return}const ed=e.target.closest('.redit');if(!ed)return;const x=V().rowRules[+ed.dataset.i],k=e.target.dataset.k;x[k]=e.target.value;if(k==='col'){x.op=OPS[fkind(col(x.col))][0][0];x.val=''}if(k==='op'&&['empty','notempty','checked','unchecked'].includes(x.op))x.val='';draw();upd()};
   box.oninput=e=>{const ed=e.target.closest('.redit');if(!ed||e.target.dataset.k!=='val'||e.target.tagName!=='INPUT')return;V().rowRules[+ed.dataset.i].val=e.target.value;box.querySelector(`.rrule[data-i="${ed.dataset.i}"] .rl`).textContent=ruleLabel(V().rowRules[+ed.dataset.i]);upd()};
   box.addEventListener('dragstart',e=>{const r=e.target.closest('.rrule');if(!r)return;dragI=+r.dataset.i;e.dataTransfer.effectAllowed='move';r.classList.add('drg')});
   box.addEventListener('dragover',e=>{const r=e.target.closest('.rrule');if(r&&dragI!=null){e.preventDefault();box.querySelectorAll('.rrule').forEach(x=>x.classList.remove('dov'));r.classList.add('dov')}});
@@ -2086,7 +2110,7 @@ function pickColor(anchor,cur,cb){
   const d=document.createElement('div');d.id='palpop';d.className='palpop';const c0=(cur||'').toLowerCase();
   const sw=(c,extra='')=>`<span class="sw ${c0===c?'on':''}" data-c="${c}" style="background:${c}" ${extra}>${c0===c?'✓':''}</span>`;
   const draw=()=>{const cus=S.customColors||[];
-    d.innerHTML=`<div class="palspec"><div class="palsp ${c0===NONE?'on':''}" data-c="${NONE}"><span class="sw nc">${c0===NONE?'✓':''}</span>Sin color</div><div class="palsp ${c0===NEU?'on':''}" data-c="${NEU}"><span class="sw neu">${c0===NEU?'✓':''}</span>Resalte</div></div>`+
+    d.innerHTML=`<div class="palspec"><div class="palsp ${c0===NONE?'on':''}" data-c="${NONE}"><span class="sw nc">${c0===NONE?'✓':''}</span>Sin color</div><div class="palsp ${c0===NEU?'on':''}" data-c="${NEU}"><span class="sw neu">${c0===NEU?'✓':''}</span>Resalte</div><label class="palop" title="Afecta a todos los resaltes">Opacidad <input type="range" min="5" max="95" step="5" value="${Math.round((S.neuAlpha??0.45)*100)}"><b>${Math.round((S.neuAlpha??0.45)*100)}%</b></label></div>`+
       PALX.map(row=>`<div class="palrow">${row.map(c=>sw(c)).join('')}</div>`).join('')+
       `<div class="palh">Personalizados <span>clic derecho para quitar</span></div><div class="palrow wrap">${cus.map(c=>sw(c,'data-cus="1" title="Clic derecho para quitar"')).join('')}${cus.length<52?`<label class="sw add" title="Agregar color personalizado">+<input type="color" value="${c0&&c0[0]==='#'?c0:'#ff846a'}"></label>`:''}</div>`};
   draw();(POP||document.body).appendChild(d);
@@ -2094,6 +2118,7 @@ function pickColor(anchor,cur,cb){
   const close=()=>{d.remove();document.removeEventListener('mousedown',out,true)};const out=ev=>{if(!d.contains(ev.target)&&ev.target!==anchor)close()};setTimeout(()=>document.addEventListener('mousedown',out,true),0);
   d.onclick=ev=>{if(ev.target.closest('.add'))return;const s=ev.target.closest('[data-c]');if(s){cb(s.dataset.c);close()}};
   d.oncontextmenu=ev=>{const s=ev.target.closest('[data-cus]');if(!s)return;ev.preventDefault();S.customColors=(S.customColors||[]).filter(c=>c!==s.dataset.c);save();draw();place()};
+  d.addEventListener('input',ev=>{if(ev.target.type!=='range')return;S.neuAlpha=+ev.target.value/100;ev.target.nextElementSibling.textContent=ev.target.value+'%';applyNeuAlpha();clearTimeout(window._naT);window._naT=setTimeout(save,300)});
   d.addEventListener('change',ev=>{if(ev.target.type!=='color')return;const c=ev.target.value.toLowerCase();S.customColors=S.customColors||[];if(!S.customColors.includes(c))S.customColors.push(c);save();cb(c);close()})}
 
 /* ---- llamado compacto: "GVI - TE ESTÁ LLAMANDO" ---- */
@@ -2299,7 +2324,7 @@ function canon(x){if(x===undefined||x===null)return 'null';if(typeof x!=='object
   return '{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}'}
 const stripCols=cols=>cols.map(c=>{const o={};for(const k in c)if(k[0]!=='_')o[k]=c[k];return o});
 function docsFromState(){const out=new Map();
-  out.set('base',{kind:'base',table_id:null,data:{title:S.title,collaborators:S.collaborators,customColors:S.customColors||[],tables:S.tables.map(t=>({id:t.id,name:t.name,columns:stripCols(t.columns),views:t.views}))}});
+  out.set('base',{kind:'base',table_id:null,data:{title:S.title,collaborators:S.collaborators,customColors:S.customColors||[],neuAlpha:S.neuAlpha,tables:S.tables.map(t=>({id:t.id,name:t.name,columns:stripCols(t.columns),views:t.views}))}});
   out.set('users',{kind:'users',table_id:null,data:S.auth});
   S.tables.forEach(t=>t.rows.forEach((r,i)=>{r._o=i;out.set(r.id,{kind:'row',table_id:t.id,data:{v:r.v,m:r.m,o:i}})}));return out}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.appendChild(s)})}
@@ -2312,7 +2337,7 @@ async function sbInit(cfg){
   const docs=await fetchAll();
   if(!docs.some(d=>d.id==='base')){SBREADY=true;await pushNow();MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m.to!=='grupo'&&m.to!=='masivo')}
   else{const base=docs.find(d=>d.id==='base').data,users=docs.find(d=>d.id==='users');const prev=S;
-    S={title:base.title,collaborators:base.collaborators||[],customColors:base.customColors||[],auth:users?users.data:{users:[]},activeTable:prev.activeTable,
+    S={title:base.title,collaborators:base.collaborators||[],customColors:base.customColors||[],neuAlpha:base.neuAlpha,auth:users?users.data:{users:[]},activeTable:prev.activeTable,
       tables:(base.tables||[]).map(t=>{const lt=prev.tables.find(x=>x.id===t.id);return {...t,rows:[],activeView:lt&&t.views.some(v=>v.id===lt.activeView)?lt.activeView:(t.views[0]||{}).id}})};
     docs.filter(d=>d.kind==='row').forEach(d=>{const t=S.tables.find(x=>x.id===d.table_id);if(t)t.rows.push({id:d.id,v:d.data.v||{},m:d.data.m,_o:d.data.o??0})});
     S.tables.forEach(t=>t.rows.sort((a,b)=>a._o-b._o));if(!S.tables.some(t=>t.id===S.activeTable))S.activeTable=S.tables[0]&&S.tables[0].id;
@@ -2329,7 +2354,7 @@ function applyRemote(p){
   if(p.eventType==='DELETE'){const o=p.old||{};if(o.base&&o.base!==BASE_ID)return;if(!lastSent.has(o.id))return;lastSent.delete(o.id);
     S.tables.forEach(t=>{const n=t.rows.length;t.rows=t.rows.filter(r=>r.id!==o.id);if(t.rows.length!==n)checked.delete(o.id)});scheduleRender();return}
   const rec=p.new;if(!rec||rec.base!==BASE_ID)return;if(rec.kind==='msg'){onMsg(rec.data,'db');return}if(rec.kind==='upref'){onUP(rec);return}const j=canon({kind:rec.kind,table_id:rec.table_id||null,data:rec.data});if(lastSent.get(rec.id)===j)return;lastSent.set(rec.id,j);
-  if(rec.kind==='base'){const b=rec.data;S.title=b.title;S.collaborators=b.collaborators||[];S.customColors=b.customColors||[];const old=new Map(S.tables.map(t=>[t.id,t]));
+  if(rec.kind==='base'){const b=rec.data;S.title=b.title;S.collaborators=b.collaborators||[];S.customColors=b.customColors||[];S.neuAlpha=b.neuAlpha;applyNeuAlpha();const old=new Map(S.tables.map(t=>[t.id,t]));
     S.tables=(b.tables||[]).map(bt=>{const lt=old.get(bt.id);return {...bt,rows:lt?lt.rows:[],activeView:lt&&bt.views.some(v=>v.id===lt.activeView)?lt.activeView:(bt.views[0]||{}).id}});
     if(!S.tables.some(t=>t.id===S.activeTable))S.activeTable=S.tables[0]&&S.tables[0].id;migrateRules();scheduleRender(true)}
   else if(rec.kind==='users'){S.auth=rec.data||{users:[]};syncCollabs();if(USER)checkSession();else if(document.getElementById('login'))showLogin()}
