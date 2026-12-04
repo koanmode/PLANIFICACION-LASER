@@ -538,6 +538,15 @@ body.dark .grid td.colored{border-bottom-color:rgba(0,0,0,.1)!important}
 .tab-add:hover{background:rgba(255,255,255,.24)!important}
 body.dark .tab-add{background:var(--card)!important;color:#a9a9b9!important;border:1px solid var(--bd)!important;border-bottom:none!important}
 body.dark .tab-add:hover{border-color:var(--ac)!important;color:#fff!important}
+
+/* ---------- v14: menú lateral simple ---------- */
+.drh{background:#fff!important;color:#333!important;border-bottom:1px solid #eee!important}
+body.dark .drh{background:var(--card)!important;color:#d0d0dc!important;border-bottom:1px solid var(--bd)!important}
+.drl{padding:6px 0}
+.dri{justify-content:space-between}
+.dri span{flex:1}
+.dri .cbd{margin:0 8px 0 0}
+.drhelp{padding:2px 18px 10px 18px}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
 </style>
 </head>
@@ -698,7 +707,8 @@ let S=embedded()||load()||seed();
 if(!S.collaborators)S.collaborators=[];if(!S.auth)S.auth={users:[]};
 let ART=null,pubTimer=null;const UIK='dw_planif_ui';
 function setSync(t){const e=document.getElementById('sync');if(e)e.textContent=t}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+function saveLocalSoon(){clearTimeout(window._lsT);window._lsT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}},900)}
+function save(){saveLocalSoon();
   if(SB){if(USER||!S.auth.users.length||adminOK)schedulePush();return}
   if(ART){clearTimeout(pubTimer);setSync('Guardando…');pubTimer=setTimeout(flush,2000)}}
 async function flush(){
@@ -1358,7 +1368,7 @@ function colMenu(anchor,c,at){
     {label:mic('⚿')+'Editar permisos de columna'+(c.perm&&c.perm.length?' <span style="color:#7b2ff0">●</span>':''),cls:ROLE==='admin'?'':'dis',tip:ROLE==='admin'?'':'Solo usuarios administradores',fn:()=>colPermDialog(c)},
     {label:mic('⧉')+'Personalizar tipo de columna',fn:()=>typePicker(th,c,at)},
     {label:mic('◐')+'Celdas de color de columna',fn:()=>cellColorDialog(c)},
-    {label:mic('↔')+'Ancho de columna…',fn:async()=>{const th2=document.querySelector(`th[data-hc="${c.id}"]`);const mn=minColWidth(th2);const n=await ask(`Ancho de «${c.name}» en px (mínimo ${mn})`,String(c.width||th2.offsetWidth));if(n===null)return;const v=parseInt(n,10);if(!v){toast('Ingresá un número');return}snap();c.width=Math.max(mn,v);render()}},
+    {label:mic('↔')+'Ancho de columna…',fn:async()=>{const th2=document.querySelector(`th[data-hc="${c.id}"]`);const mn=colMinWidth(c);const n=await ask(`Ancho de «${c.name}» en px (mínimo ${mn})`,String(c.width||th2.offsetWidth));if(n===null)return;const v=parseInt(n,10);if(!v){toast('Ingresá un número');return}snap();c.width=Math.max(mn,v);render()}},
     {label:mic('☰')+'Alinear contenido',fn:()=>menu(th,[['left','⇤ Izquierda'],['center','↔ Centro'],['right','⇥ Derecha']].map(([k,n])=>({label:n,cls:(c.align||'left')===k?'cur':'',fn:()=>{snap();if(k==='left')delete c.align;else c.align=k;render()}})),at)},
     {label:mic('❐')+'Duplicar columna',fn:()=>dupColumn(c)},
     {label:mic('⊘')+'Ocultar columna',fn:()=>{snap();v.hidden.push(c.id);render()}},
@@ -1634,21 +1644,21 @@ function minColWidth(th){const inn=th&&th.querySelector('.th-in');if(!inn)return
   const ch=[...inn.children],gap=parseFloat(getComputedStyle(inn).columnGap)||6;ch.forEach(x=>{w+=x.classList.contains('th-name')?x.scrollWidth:x.getBoundingClientRect().width});w+=(ch.length-1)*gap;return Math.ceil(w)}
 /* redimensionado fluido tipo Excel: sin límite al agrandar, tope mínimo = nombre de la columna */
 GW.addEventListener('mousedown',e=>{const rz=e.target.closest('[data-rz]');if(!rz||e.button!==0)return;e.preventDefault();e.stopPropagation();
-  const c=col(rz.dataset.rz),th=rz.closest('th'),cEl=document.querySelector(`col[data-cw="${c.id}"]`),thr=th.getBoundingClientRect(),min=minColWidth(th);
+  const c=col(rz.dataset.rz),th=rz.closest('th'),cEl=document.querySelector(`col[data-cw="${c.id}"]`),thr=th.getBoundingClientRect(),min=colMinWidth(c);
   const sl0=GW.scrollLeft,left0=thr.left,wrap=document.getElementById('gwrap');let w=Math.round(thr.width),lx=e.clientX,raf=0,done=false;
   const line=document.createElement('div');line.id='rzline';document.body.appendChild(line);
   const tip=document.createElement('div');tip.id='wtip';document.body.appendChild(tip);
-  document.body.classList.add('resizing');rz.classList.add('on');if(wrap)wrap.style.paddingRight='4000px';
+  document.body.classList.add('resizing');rz.classList.add('on');
   const colLeftNow=()=>left0-(GW.scrollLeft-sl0);
   const upd=()=>{const g=GW.getBoundingClientRect(),colLeft=colLeftNow();w=Math.max(min,Math.round(lx-colLeft));const x=colLeft+w;
     line.style.cssText=`left:${x-1}px;top:${g.top}px;height:${g.height}px`;tip.textContent=w+' px';tip.style.left=(Math.min(x,g.right-70)+8)+'px';tip.style.top=(thr.top+6)+'px'};
-  const loop=()=>{if(done)return;const g=GW.getBoundingClientRect();if(lx>g.right-28){GW.scrollLeft+=16;upd()}else if(lx<g.left+90&&GW.scrollLeft>0){GW.scrollLeft-=16;upd()}raf=requestAnimationFrame(loop)};
+  const loop=()=>{if(done)return;const g=GW.getBoundingClientRect();if(lx>g.right-28&&lx>left0-(GW.scrollLeft-sl0)+w-4){if(wrap&&!wrap.style.paddingRight)wrap.style.paddingRight='4000px';GW.scrollLeft+=16;upd()}raf=requestAnimationFrame(loop)};
   upd();raf=requestAnimationFrame(loop);
   const mv=ev=>{lx=ev.clientX;upd()};
   const end=apply=>{done=true;cancelAnimationFrame(raf);document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);document.removeEventListener('keydown',kd,true);
     document.body.classList.remove('resizing');rz.classList.remove('on');line.remove();tip.remove();if(wrap)wrap.style.paddingRight='';
     const lineX=colLeftNow()+w;if(apply&&w!==c.width){c.width=w;cEl.style.width=w+'px';save()}
-    if(apply){const d=th.getBoundingClientRect().right-lineX;if(Math.abs(d)>3)GW.scrollLeft+=d}applySel(false)};
+    applySel(false)};
   const up=()=>end(true);const kd=ev=>{if(ev.key==='Escape'){ev.stopPropagation();end(false)}};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);document.addEventListener('keydown',kd,true)},true);
 function autoFit(c){const th=document.querySelector(`th[data-hc="${c.id}"]`);let w=minColWidth(th);
@@ -2140,6 +2150,87 @@ function onAck(p){if(!USER||p.to!==USER.u)return;
   document.body.appendChild(o);o.querySelector('[data-ok]').onclick=()=>{stopBlink();if(n)n.close();o.remove()}}
 
 
+/* ============================================================
+   v14 — Fluidez: refresco por fila (sin redibujar toda la grilla),
+   guardado diferido imperceptible, ancho con tope por contenido,
+   menú lateral en lista simple
+   ============================================================ */
+let FAST={rows:new Set(),cols:new Set()};
+function setCell(r,cid,v){r.v[cid]=v;touch(r);FAST.rows.add(r.id);FAST.cols.add(cid)}
+function gridSig(){const v=V();return [S.activeTable,v.id,visCols().map(c=>c.id+':'+(c.width||'')+':'+(c.align||'')+':'+c.type).join(','),T().rows.length,search,v.rowHeight,checked.size,collapsed.size,ROLE].join('|')}
+function fastOK(){
+  if(!FAST.rows.size||FAST.rows.size>400||!document.getElementById('grid')||VIS.sig!==gridSig())return false;
+  const v=V();const risky=new Set([...v.sorts.map(s=>s.col),...v.filters.map(f=>f.col),v.groupBy].filter(Boolean));
+  for(const c of FAST.cols)if(c==='*'||risky.has(c))return false;return true}
+function rowHTML(r,idx,ctx){
+  const {cs,SPAN,rh,q}=ctx;const bg=rowBg(r),ck=checked.has(r.id);
+  let h=`<tr data-r="${r.id}" class="${ck?'chk':''}" style="height:${rh}px"><td class="rn"><span class="rdrag" title="Arrastrar para mover la fila">⠿</span><span class="n">${idx}</span>${r.cm&&r.cm.length?`<span class="cmb" title="${r.cm.length} comentario(s)">${r.cm.length}</span>`:''}<input type="checkbox" class="rchk" ${ck?'checked':''}><span class="exp" title="Expandir fila">⤢</span></td>`;
+  cs.forEach((c,ci_)=>{const rb_=(ci_>=SPAN[0]&&ci_<=SPAN[1])?bg:'';let b=cellBg(c,r,rb_);if(b===NONE)b=rb_;const hl=q&&text(c,r).toLowerCase().includes(q);
+    const cls=(['number','duration','autonumber'].includes(c.type)||(c.type==='formula'&&typeof val(r,c)==='number')||c.type==='linkformula'?'num':'')+(hl?' hl':'')+(COMPUTED.has(c.type)?' ro':'');
+    h+=`<td data-c="${c.id}" class="${cls}${b&&b!==NEU?' colored':''}" style="${b?'background-color:'+cssRow(b)+';'+(b!==NEU?'color:#1e2024;':''):''}${c.align?'text-align:'+c.align:''}">${cellHTML(c,r)}</td>`});
+  return h+`<td class="fill"></td><td class="fill"></td></tr>`}
+function footerHTML(cs,rows,v){let h=`<tr><td class="rn">${rows.length} registros</td>`;
+  for(const c of cs){const k=(v.summ||{})[c.id];const s=k?summary(c,rows,k):null;h+=`<td data-sm="${c.id}" class="sm" title="Clic para elegir resumen">${s?`<span class="lab">${s[0]}</span>${esc(s[1])}`:''}</td>`}
+  return h+`<td></td><td></td></tr>`}
+let footT=null;
+function updateFooterSoon(){clearTimeout(footT);footT=setTimeout(()=>{const tf=document.querySelector('#grid tfoot');if(tf)tf.innerHTML=footerHTML(VIS.cs,VIS.rows,V())},250)}
+function renderGrid(){
+  if(fastOK()){
+    const cs=VIS.cs,v=V(),ctx={cs,SPAN:rowSpanIdx(cs),rh:v.rowHeight||29,q:search.toLowerCase()};
+    for(const id of FAST.rows){const r=rowById(id);if(!r)continue;const i=VIS.rows.findIndex(x=>x.id===id);if(i>=0)VIS.rows[i]=r;
+      const tr=document.querySelector(`#grid tr[data-r="${id}"]`);if(!tr)continue;const idx=VIS.flat.indexOf(id)+1;
+      const tmp=document.createElement('tbody');tmp.innerHTML=rowHTML(r,idx,ctx);tr.replaceWith(tmp.firstElementChild)}
+    FAST.rows.clear();FAST.cols.clear();applySel(false);updateFooterSoon();return}
+  FAST.rows.clear();FAST.cols.clear();
+  const cs=visCols(),v=V(),rows=computeRows(),rh=v.rowHeight||29,q=search.toLowerCase();
+  let h=`<table class="grid" id="grid"><colgroup><col style="width:72px">${cs.map(c=>`<col data-cw="${c.id}" style="width:${c.width||120}px">`).join('')}<col style="width:44px"><col style="width:400px"></colgroup>`;
+  const allChk=rows.length&&rows.every(r=>checked.has(r.id));
+  h+=`<thead><tr><th class="rn"><div class="hd"><input type="checkbox" id="chkAll" ${allChk?'checked':''}>${TB.lock}</div></th>`;
+  for(const c of cs)h+=`<th data-hc="${c.id}"><div class="th-in">${ICON(c.type)}<span class="th-name" title="${esc(c.desc||c.name)}">${esc(c.name)}</span>${c.desc?`<span class="dsc" title="${esc(c.desc)}">ⓘ</span>`:''}${(c.perm&&c.perm.length)||(USER&&!COMPUTED.has(c.type)&&!canEdit(c))?`<span class="dsc" title="${USER&&!canEdit(c)?'No podés editar esta columna':'Editan: '+esc((c.perm||[]).join(', '))}">🔒︎</span>`:''}<span class="th-caret" data-cmenu="${c.id}" title="Opciones de columna">${CHEV}</span></div><div class="rz" data-rz="${c.id}"></div></th>`;
+  h+=`<th class="addcol" id="addCol" title="Agregar columna">+</th><th style="border-right:none"></th></tr></thead><tbody>`;
+  const ctx={cs,SPAN:rowSpanIdx(cs),rh,q};const flat=[];let idx=0,lastG=Symbol();const gcol=v.groupBy&&col(v.groupBy);
+  const gkey=r=>{const x=val(r,gcol);return Array.isArray(x)?x.join('|'):String(x??'')};
+  const counts={};if(gcol)rows.forEach(r=>{const k=gkey(r);counts[k]=(counts[k]||0)+1});
+  const parts=[h];
+  for(const r of rows){
+    if(gcol){const k=gkey(r);if(k!==lastG){lastG=k;const lab=k===''?'<i style="color:#999">(vacío)</i>':cellHTML(gcol,r);const cl=collapsed.has(gcol.id+':'+k);
+      parts.push(`<tr class="grp" data-g="${esc(gcol.id+':'+k)}"><td class="rn"><span class="ar">${cl?'▶':'▼'}</span></td><td colspan="${cs.length+2}"><span style="color:#888;font-weight:400">${esc(gcol.name)}:</span> ${lab}<span class="gc">${counts[k]} registro${counts[k]>1?'s':''}</span></td></tr>`)}
+      if(collapsed.has(gcol.id+':'+k))continue}
+    idx++;flat.push(r.id);parts.push(rowHTML(r,idx,ctx))}
+  parts.push(`<tr class="addrow" id="addRow"><td class="rn">+</td><td colspan="${cs.length+2}"></td></tr></tbody><tfoot>${footerHTML(cs,rows,v)}</tfoot></table>`);
+  $('#gridWrap').innerHTML='<div id="gwrap">'+parts.join('')+'<div id="selbox"><div id="fillh" title="Arrastrar para rellenar"></div></div><div id="fillbox"></div><div id="dropline"></div></div>';
+  VIS={rows,cs,flat,sig:gridSig()};
+  if(sel&&(!flat.includes(sel.r)||!cs.some(c=>c.id===sel.c)))sel=null;applySel(false)}
+
+/* ancho mínimo por contenido: si el contenido no entra, frena ahí; si entra, frena en el encabezado */
+function contentMinWidth(cid){const tds=document.querySelectorAll(`#grid td[data-c="${cid}"]`);if(!tds.length)return 0;const rg=document.createRange();let m=0,n=0;
+  for(const td of tds){if(++n>3000)break;if(!td.firstChild)continue;rg.selectNodeContents(td);const w=rg.getBoundingClientRect().width;if(w>m)m=w}
+  if(!m)return 0;const st=getComputedStyle(tds[0]);return Math.ceil(m+parseFloat(st.paddingLeft)+parseFloat(st.paddingRight)+2)}
+function colMinWidth(c){const th=document.querySelector(`th[data-hc="${c.id}"]`);return Math.max(minColWidth(th),contentMinWidth(c.id))}
+
+/* menú lateral: lista simple, ícono a la derecha */
+function drawer(){if(!USER)return;if(document.getElementById('drawer')){closeDrawer();return}
+  const bg=document.createElement('div');bg.id='drawerbg';bg.onclick=closeDrawer;document.body.appendChild(bg);
+  const D=document.createElement('div');D.id='drawer';D.className='drawer';document.body.appendChild(D);
+  const role={admin:'Administrador',editor:'Editor',lector:'Solo lectura'}[ROLE]||'';
+  const ic={adm:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/></svg>',out:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+    chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',help:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z"/><circle cx="12" cy="9" r="2.5"/></svg>'};
+  const draw=helpOpen=>{const on=onlineUsers().filter(x=>x.u!==USER.u);
+    D.innerHTML=`<div class="drh"><span>Menú</span><span class="chx" data-close>✕</span></div>
+    <div class="dru">${av(ME)}<div><b>${esc(USER.u)}</b><span>${role}</span></div></div>
+    <div class="drl">
+      <div class="dri" data-a="admin"><span>Administrador</span>${ic.adm}</div>
+      <div class="dri" data-a="chat"><span>Chat</span><b class="cbd"></b>${ic.chat}</div>
+      <div class="dri red" data-a="help"><span>Necesito asistencia</span>${ic.help}</div>
+      ${helpOpen?`<div class="drhelp"><div class="muted">Elegí a quién avisar.</div>${on.length?on.map(x=>`<div class="callu" data-u="${esc(x.u)}">${av(x.n||nameOf(x.u))}<span style="flex:1"></span><span class="callgo">Avisar</span></div>`).join(''):'<div class="muted">No hay otros usuarios conectados.</div>'}</div>`:''}
+      <div class="dri" data-a="logout"><span>Cerrar sesión</span>${ic.out}</div>
+    </div>`;updateChatBadge()};
+  draw(false);requestAnimationFrame(()=>D.classList.add('open'));
+  D.onclick=e=>{if(e.target.closest('[data-close]')){closeDrawer();return}const u=e.target.closest('.callu');if(u){closeDrawer();sendAlert(u.dataset.u);return}
+    const it=e.target.closest('.dri');if(!it)return;const a=it.dataset.a;
+    if(a==='help'){notifyAsk();draw(!D.querySelector('.drhelp'));return}
+    closeDrawer();if(a==='admin')adminGate();else if(a==='logout')logout();else if(a==='chat'){if(!chatOpen)chatPanel()}}}
+
 /* ---------- toolbar y barra superior ---------- */
 $('#toolbar').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;
   ({tbView:()=>viewMenu(b),tbFilter:()=>filterPanel(b),tbSort:()=>sortPanel(b),tbGroup:()=>groupPanel(b),tbHide:()=>hidePanel(b),tbColor:()=>colorPanel(b),
@@ -2359,12 +2450,12 @@ function applyRemote(p){
     if(!S.tables.some(t=>t.id===S.activeTable))S.activeTable=S.tables[0]&&S.tables[0].id;migrateRules();scheduleRender(true)}
   else if(rec.kind==='users'){S.auth=rec.data||{users:[]};syncCollabs();if(USER)checkSession();else if(document.getElementById('login'))showLogin()}
   else if(rec.kind==='row'){const t=S.tables.find(x=>x.id===rec.table_id);if(!t)return;const r={id:rec.id,v:rec.data.v||{},m:rec.data.m,_o:rec.data.o??t.rows.length};
-    const i=t.rows.findIndex(x=>x.id===rec.id);if(i>=0)t.rows[i]=r;else t.rows.push(r);
+    const i=t.rows.findIndex(x=>x.id===rec.id);if(i>=0){const o=t.rows[i];new Set([...Object.keys(o.v||{}),...Object.keys(r.v||{})]).forEach(k=>{if(JSON.stringify(o.v[k])!==JSON.stringify(r.v[k]))FAST.cols.add(k)});if((o.cm||[]).length!==(r.cm||[]).length)FAST.cols.add('_cm');FAST.rows.add(r.id);t.rows[i]=r}else t.rows.push(r);
     t.rows.forEach((x,k)=>{if(x._o==null)x._o=k});t.rows.sort((a,b)=>a._o-b._o);scheduleRender()}}
 function scheduleRender(full){if(renderPending)return;renderPending=true;requestAnimationFrame(()=>{renderPending=false;if(!USER)return;
   if(editing){setTimeout(()=>scheduleRender(full),300);return}
-  renderTop();const sb=document.getElementById('searchBox');if(full&&!(sb&&document.activeElement===sb))renderToolbar();renderGrid();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}})}
-function schedulePush(){clearTimeout(pushTimer);setSync('Guardando…');pushTimer=setTimeout(pushNow,120)}
+  renderTop();const sb=document.getElementById('searchBox');if(full&&!(sb&&document.activeElement===sb))renderToolbar();renderGrid();saveLocalSoon()})}
+function schedulePush(){clearTimeout(pushTimer);setSync('Guardando…');pushTimer=setTimeout(pushNow,350)}
 async function pushNow(){
   if(!SB||!SBREADY)return;if(pushing){pushAgain=true;return}pushing=true;
   try{const docs=docsFromState(),up=[],del=[];
