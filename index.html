@@ -547,6 +547,56 @@ body.dark .drh{background:var(--card)!important;color:#d0d0dc!important;border-b
 .dri span{flex:1}
 .dri .cbd{margin:0 8px 0 0}
 .drhelp{padding:2px 18px 10px 18px}
+
+/* ---------- v15: chat sobrio ---------- */
+.chh{background:#fff!important;color:#333!important;border-bottom:1px solid #eee!important;font-weight:600}
+.chh .chclr{color:#777;opacity:1;text-decoration:none;font-weight:500}.chh .chclr:hover{color:#d9364a}
+.chh .chx{color:#666}
+.chc.act{background:#eef0f3!important}
+.cm.me .cmb2{background:#eef0f3!important;color:#222!important;border-color:#e2e5e9!important}
+.chlog{background:#fafbfc}
+.fav{color:#d0d3d8}.fav:hover{color:#8a8f98}.fav.on{color:#6b7078}.favi{color:#6b7078}
+.cht .chclr{text-decoration:none}
+body.dark .chh{background:var(--card)!important;color:#d0d0dc!important;border-bottom:1px solid var(--bd)!important}
+body.dark .chh .chclr,body.dark .chh .chx{color:var(--tx2)}
+body.dark .chc.act{background:var(--inp)!important}
+body.dark .cm.me .cmb2{background:var(--inp)!important;color:var(--tx)!important;border-color:var(--bd)!important}
+body.dark .fav{color:#5b5f66}body.dark .fav.on,body.dark .favi{color:#a3a7b0}
+/* avisos de chat */
+#chatpops{position:fixed;right:16px;bottom:16px;z-index:3400;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.cpop{pointer-events:auto;width:300px;background:#fff;border:1px solid #e3e3e3;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.16);padding:10px 12px;cursor:pointer;animation:cpin .16s ease-out}
+.cpop:hover{border-color:#cfd3d8}
+.cpoph{display:flex;align-items:center;gap:8px;margin-bottom:5px}.cpopk{font-size:11px;color:#999;flex:1}
+.cpopx{color:#999;font-size:12px;padding:0 2px}.cpopx:hover{color:#333}
+.cpopt{font-size:13px;color:#333;line-height:1.4;word-break:break-word}
+@keyframes cpin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.dark .cpop{background:var(--card);border-color:var(--bd)}body.dark .cpopt{color:var(--tx)}body.dark .cpopx:hover{color:#fff}
+/* menú de temas */
+.thm{display:flex!important;align-items:center;gap:10px;min-width:150px}
+.thi svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block}
+.thok{font-size:12px;opacity:.8}
+.hth svg{display:block}
+/* tema claro suave (no blanco) */
+body.soft,body.soft #app{background:#eceef1}
+body.soft .toolbar{background:#eceef1;border-bottom-color:#dcdfe3}
+body.soft .grid-wrap,body.soft td.fill{background:#f4f5f7}
+body.soft .grid th,body.soft th.rn,body.soft td.rn,body.soft .grid tfoot td,body.soft .grid tfoot td.rn,body.soft .grid tfoot td.rn:hover{background:#e9ebee}
+body.soft .grid tfoot td:hover{background:#e1e4e8}
+body.soft tr.grp td{background:#e4e7eb}
+body.soft .tab.active{background:#eceef1}
+body.soft .pop,body.soft .modal,body.soft .drawer,body.soft .chatp,body.soft .lcard,body.soft .cpop{background:#f7f8fa}
+body.soft .drh,body.soft .chh{background:#f7f8fa!important}
+body.soft .chlog{background:#f0f2f4}
+body.soft .cmb2{background:#fff}
+body.soft .login{background:#eceef1}
+body.soft .grid td{border-color:rgba(0,0,0,.08)!important}
+/* tema gris intermedio */
+body.dark.mid{--bg:#3e4249;--hd:#33363c;--card:#4a4e56;--inp:#565b63;--bd:#5d626b;--tx:#e4e5ec;--tx2:#b4b7c1;--neu-row:rgba(255,255,255,.05)}
+body.mid tr.grp td{background:#454950}
+body.mid .hth{border-color:var(--bd)}
+body.mid input,body.mid select,body.mid textarea{border-color:var(--bd)!important}
+body.mid .tab{color:#d4d5dc}
+body.mid .grid td{border-color:rgba(255,255,255,.08)!important}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
 </style>
 </head>
@@ -1925,7 +1975,7 @@ function onMsg(m,fromRemote){
   if(MSGS.some(x=>x.id===m.id))return;MSGS.push(m);MSGS.sort((a,b)=>a.t<b.t?-1:1);if(MSGS.length>1000)MSGS=MSGS.slice(-1000);
   if(m.to==='grupo')saveGroupLocal();
   if(!USER||!mineMsg(m))return;
-  if(fromRemote&&m.from!==USER.u){if(!(chatOpen&&chatConv===convOf(m)))toast(`💬 ${nameOf(m.from)}${m.to==='grupo'?' (grupal)':''}: ${m.x.slice(0,60)}`);beep(1)}
+  if(fromRemote&&m.from!==USER.u){chatIncoming(m);beep(1)}
   if(chatOpen){if(chatConv===convOf(m))markRead(chatConv);drawChat()}updateChatBadge()}
 async function sendMsg(to,x){x=x.trim();if(!x||!USER)return;const m={id:'msg_'+uid()+uid(),from:USER.u,to,x,t:new Date().toISOString()};
   if(!SB||!CH){toast('El chat necesita la conexión en línea (Supabase)');return}
@@ -1943,14 +1993,14 @@ async function clearChats(all){
   if(all||chatConv==='grupo'){MSGS=MSGS.filter(x=>x.to!=='grupo');saveGroupLocal()}
   await saveUP();toast(all?'Chats vaciados':'Chat vaciado');if(chatOpen)drawChat();updateChatBadge()}
 function chatPanel(){let P=document.getElementById('chatp');if(P){P.remove();chatOpen=false;return}
-  P=document.createElement('div');P.id='chatp';P.className='chatp';document.body.appendChild(P);chatOpen=true;if(chatConv!=='fav')markRead(chatConv);drawChat();updateChatBadge()}
+  P=document.createElement('div');P.id='chatp';P.className='chatp';document.body.appendChild(P);chatOpen=true;if(chatConv!=='fav')markRead(chatConv);drawChat();updateChatBadge();const t_=P.querySelector('textarea');if(t_)t_.focus()}
 function msgHTML(x,inFav){const me=x.from===USER.u,f=isFav(x.id);
   const ctx=inFav?`<div class="cmctx">${x.to==='grupo'?'Grupal':me?'Para '+esc(nameOf(x.to)):'Privado'}</div>`:'';
   return `<div class="cm ${me?'me':''}">${me&&!inFav?'':`<div class="cmn">${av(nameOf(x.from))}</div>`}${ctx}<div class="cmrow"><div class="cmb2">${esc(x.x).replace(/\n/g,'<br>')}</div><span class="fav ${f?'on':''}" data-fav="${esc(x.id)}" title="${f?'Quitar de favoritos':'Marcar como favorito'}">★</span></div><div class="cmd">${esc(fmtDate(x.t))}</div></div>`}
-function drawChat(){const P=document.getElementById('chatp');if(!P||!USER)return;
+function drawChat0(){const P=document.getElementById('chatp');if(!P||!USER)return;
   const on=onlineUsers().filter(x=>x.u!==USER.u);const onSet=new Set(on.map(x=>x.u));
   const dm=new Set(on.map(x=>x.u));MSGS.forEach(x=>{if(visibleMsg(x)&&x.to!=='grupo')dm.add(convOf(x))});
-  const conv=[{k:'grupo',l:'💬 Grupal'},{k:'fav',l:'<span class="favi">★</span> Favoritos',n:(UP.fav||[]).length},...[...dm].map(u=>({k:u,l:av(nameOf(u)),on:onSet.has(u)}))];
+  const conv=[{k:'grupo',l:'Grupal'},{k:'fav',l:'<span class="favi">★</span> Favoritos',n:(UP.fav||[]).length},...[...dm].map(u=>({k:u,l:av(nameOf(u)),on:onSet.has(u)}))];
   if(!conv.some(c=>c.k===chatConv))chatConv='grupo';
   const isF=chatConv==='fav';
   const list=isF?[...(UP.fav||[])].sort((a,b)=>a.t<b.t?-1:1):MSGS.filter(x=>visibleMsg(x)&&convOf(x)===chatConv).slice(-300);
@@ -2174,7 +2224,7 @@ function footerHTML(cs,rows,v){let h=`<tr><td class="rn">${rows.length} registro
   return h+`<td></td><td></td></tr>`}
 let footT=null;
 function updateFooterSoon(){clearTimeout(footT);footT=setTimeout(()=>{const tf=document.querySelector('#grid tfoot');if(tf)tf.innerHTML=footerHTML(VIS.cs,VIS.rows,V())},250)}
-function renderGrid(){
+function renderGrid14(){
   if(fastOK()){
     const cs=VIS.cs,v=V(),ctx={cs,SPAN:rowSpanIdx(cs),rh:v.rowHeight||29,q:search.toLowerCase()};
     for(const id of FAST.rows){const r=rowById(id);if(!r)continue;const i=VIS.rows.findIndex(x=>x.id===id);if(i>=0)VIS.rows[i]=r;
@@ -2230,6 +2280,66 @@ function drawer(){if(!USER)return;if(document.getElementById('drawer')){closeDra
     const it=e.target.closest('.dri');if(!it)return;const a=it.dataset.a;
     if(a==='help'){notifyAsk();draw(!D.querySelector('.drhelp'));return}
     closeDrawer();if(a==='admin')adminGate();else if(a==='logout')logout();else if(a==='chat'){if(!chatOpen)chatPanel()}}}
+
+/* ============================================================
+   v15 — Tablas independientes (scroll/selección por tabla),
+   avisos de chat abajo a la derecha + notificación del sistema,
+   el chat no pierde el foco al enviar, temas Claro/Gris/Oscuro
+   ============================================================ */
+let SCR={},CUR_T=null;
+function renderGrid(){const t=S.activeTable,sw=CUR_T!==t;
+  if(sw&&CUR_T)SCR[CUR_T]={...(SCR[CUR_T]||{}),l:GW.scrollLeft,t:GW.scrollTop};
+  renderGrid14();if(USER&&!window._ofq){window._ofq=1;setTimeout(fitOFOnce,400)}
+  if(sw){const m=SCR[t]||{l:0,t:0};GW.scrollLeft=m.l||0;GW.scrollTop=m.t||0;
+    if(!sel&&m.sel&&VIS.flat.includes(m.sel.r)&&VIS.cs.some(c=>c.id===m.sel.c)){sel={...m.sel};selA={...m.sel};applySel(false)}
+    CUR_T=t}}
+GW.addEventListener('scroll',()=>{if(CUR_T&&CUR_T===S.activeTable){const m=SCR[CUR_T]||(SCR[CUR_T]={});m.l=GW.scrollLeft;m.t=GW.scrollTop}},{passive:true});
+const memSel=()=>{if(CUR_T&&CUR_T===S.activeTable){const m=SCR[CUR_T]||(SCR[CUR_T]={});m.sel=sel?{r:sel.r,c:sel.c}:null}};
+document.addEventListener('mouseup',memSel,true);document.addEventListener('keyup',memSel,true);
+
+/* ---- chat: conservar el foco y lo escrito al redibujar ---- */
+function drawChat(){const P=document.getElementById('chatp');const ta=P&&P.querySelector('textarea');
+  const f=!!ta&&document.activeElement===ta,s=f?[ta.selectionStart,ta.selectionEnd]:null;
+  drawChat0();
+  if(f){const t=P.querySelector('textarea');if(t){t.focus();try{t.setSelectionRange(s[0],s[1])}catch(e){}}}}
+function openChatConv(conv){chatConv=conv;if(!chatOpen)chatPanel();else drawChat();markRead(conv);updateChatBadge();
+  const t=document.querySelector('#chatp textarea');if(t)t.focus()}
+
+/* ---- aviso emergente abajo a la derecha ---- */
+function chatPop(m){const conv=convOf(m);let W=document.getElementById('chatpops');
+  if(!W){W=document.createElement('div');W.id='chatpops';document.body.appendChild(W)}
+  const old=W.querySelector(`[data-conv="${CSS.escape(conv)}"]`);if(old)old.remove();
+  const d=document.createElement('div');d.className='cpop';d.dataset.conv=conv;
+  d.innerHTML=`<div class="cpoph">${av(nameOf(m.from))}<span class="cpopk">${m.to==='grupo'?'Chat grupal':'Mensaje privado'}</span><span class="cpopx" title="Cerrar">✕</span></div><div class="cpopt">${esc(m.x.length>140?m.x.slice(0,140)+'…':m.x)}</div>`;
+  W.appendChild(d);while(W.children.length>3)W.firstElementChild.remove();
+  let tm=setTimeout(()=>d.remove(),9000);d.onmouseenter=()=>clearTimeout(tm);d.onmouseleave=()=>{tm=setTimeout(()=>d.remove(),4000)};
+  d.onclick=e=>{d.remove();if(e.target.closest('.cpopx'))return;openChatConv(conv)}}
+function chatSysNotify(m){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const conv=convOf(m);
+  const n=new Notification((m.to==='grupo'?'💬 Grupal · ':'💬 ')+nameOf(m.from),{body:m.x.slice(0,180),tag:'dw-chat-'+conv,renotify:true});
+  n.onclick=()=>{try{window.focus()}catch(e){}n.close();document.querySelectorAll('#chatpops .cpop').forEach(x=>{if(x.dataset.conv===conv)x.remove()});openChatConv(conv)}}catch(e){}}
+function chatIncoming(m){const away=document.hidden||!document.hasFocus();const conv=convOf(m);
+  if(away)chatSysNotify(m);
+  if(!(chatOpen&&chatConv===conv)||away)chatPop(m)}
+
+/* ---- OF: ancho justo (una sola vez) ---- */
+function fitOFOnce(){try{if(localStorage.getItem('dw_offit_v15'))return}catch(e){return}
+  const c=col('of');if(!c||!document.querySelector('th[data-hc="of"]'))return;const w=colMinWidth(c);
+  try{localStorage.setItem('dw_offit_v15','1')}catch(e){}
+  if(w>30&&(c.width||120)>w+2){c.width=w;if(typeof canCols!=='function'||canCols()){save()}renderGrid()}}
+
+/* ---- temas: Claro (suave) / Gris / Oscuro ---- */
+const TH_IC={
+  pal:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2" fill="#fff"/><circle cx="10" cy="7" r="1.2" fill="#fff"/><circle cx="14.5" cy="7" r="1.2" fill="#fff"/><circle cx="17" cy="10.5" r="1.2" fill="#fff"/></svg>',
+  soft:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1.5 12h3M19.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  mid:'<svg viewBox="0 0 24 24"><path d="M17.5 19H7a5 5 0 01-.6-9.96A6.5 6.5 0 0119 10.5a4.25 4.25 0 01-1.5 8.5z"/></svg>',
+  dark:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>'};
+function curTheme(){let t='soft';try{t=localStorage.getItem('dw_theme')||'soft'}catch(e){}if(t==='light')t='soft';return ['soft','mid','dark'].includes(t)?t:'soft'}
+function applyTheme(){const t=curTheme();const B=document.body.classList;B.toggle('dark',t!=='soft');B.toggle('mid',t==='mid');B.toggle('soft',t==='soft');
+  const b=document.getElementById('btnTheme');if(b){b.innerHTML=TH_IC.pal;b.title='Tema: '+{soft:'Claro',mid:'Gris',dark:'Oscuro'}[t]}}
+function setTheme(t){try{localStorage.setItem('dw_theme',t)}catch(e){}applyTheme()}
+function toggleTheme(){const b=document.getElementById('btnTheme');const cur=curTheme();
+  const it=(k,l)=>({label:`<span class="thi">${TH_IC[k]}</span><span style="flex:1">${l}</span>${cur===k?'<span class="thok">✓</span>':''}`,cls:'thm'+(cur===k?' cur':''),fn:()=>setTheme(k)});
+  menu(b,[it('soft','Claro'),it('mid','Gris'),it('dark','Oscuro')])}
 
 /* ---------- toolbar y barra superior ---------- */
 $('#toolbar').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;
