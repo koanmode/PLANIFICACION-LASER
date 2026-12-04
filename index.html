@@ -665,6 +665,7 @@ body.dark .pfnv:hover{background:rgba(255,255,255,.05)}body.dark .pfnv.on,body.d
 #btnFade.on{outline:2px solid var(--ac);outline-offset:-2px}
 
 /* ---------- v18 ---------- */
+.sepnodes{position:absolute;left:0;pointer-events:none;z-index:1;background-repeat:no-repeat}
 .pfthr{gap:10px}.pfthr.cur{background:color-mix(in srgb,var(--ac) 9%,transparent)}
 .pfthb{font-size:12px;padding:4px 9px;border-radius:5px;border:1px solid rgba(0,0,0,.12);cursor:pointer;white-space:nowrap}.pfthb:hover{border-color:var(--ac)}
 .pfthb.del:hover{border-color:#d9364a;color:#d9364a}
@@ -2511,7 +2512,13 @@ function applyUI(){const B=document.body,st=B.style,tk=tkEff(),hi=tk>=62;
     else if(st_==='gap')css+=`#grid tr.sep{--s1:inset 0 ${w*3}px 0 0 ${c}}`;
     else if(st_==='glow')css+=`#grid tr.sep{--s1:inset 0 ${w}px 0 0 ${c}}#grid tr.sep>td{background-image:linear-gradient(${_rgba(UI.sepColor,UI.sepA/3)},transparent 60%)}`;
     else if(st_==='double')css+=`#grid tr.sep>td:not(.inr){background-image:linear-gradient(to bottom,${c} 0 ${w}px,transparent ${w}px ${w*2}px,${c} ${w*2}px ${w*3}px,transparent ${w*3}px)}`;
-    else css+=`#grid tr.sep>td{border-top:${w}px ${st_} ${c}!important}`;
+    else{/* punteada / discontinua / con nodos: se dibuja EXACTAMENTE en la línea divisoria (último píxel de la fila anterior) */
+      const on_=st_==='dashed'?w*4:w,off_=st_==='dashed'?w*3:(st_==='nodes'?w*2:w);
+      const ln=`repeating-linear-gradient(90deg,${c} 0 ${on_}px,transparent ${on_}px ${on_+off_}px)`;
+      const P='#grid tbody tr:has(+tr.sep)>td:not(.inr)',Q='#grid tbody tr.sep>td:not(.inr)';
+      if(st_==='nodes'){const r=w+1.5,dc=_rgba(UI.sepColor,Math.min(100,UI.sepA*1.7));
+        css+=`${P}{background-image:${ln};background-size:100% ${w}px;background-position:left bottom;background-repeat:no-repeat}`}
+      else css+=`${P}{background-image:${ln};background-size:100% ${w}px;background-position:left bottom;background-repeat:no-repeat}`}
     if(st_!=='band')css+=`#grid tbody tr:has(+tr.sep)>td{border-bottom-color:transparent!important}`}
   css+=`#grid tr.zb{--s2:inset 0 0 0 999px ${_rgba(UI.zbColor,UI.zbA)}}#grid tr.gb{--s3:inset 0 0 0 999px ${_rgba(UI.sepColor,Math.max(3,UI.sepA/4))}}`;
   if(UI.hvOn){const H=_rgba(UI.hvColor,UI.hvA);css+=`#grid tbody tr[data-r]:hover>td:not(.inr){background-image:linear-gradient(${H},${H})}`}
@@ -2579,7 +2586,18 @@ function markRows(){const tb=document.querySelector('#grid tbody');if(!tb)return
   const c=on?col(UI.sepCol):null,band=UI.sepStyle==='band';let prev,gi=0,n=0;const RM=c?new Map(T().rows.map(r=>[r.id,r])):null;
   for(const tr of tb.children){const id=tr.dataset.r;if(!id){prev=undefined;continue}n++;let sep=false;
     if(c){const r=RM.get(id);const k=r?JSON.stringify(val(r,c)??''):'';if(prev!==undefined&&k!==prev){sep=true;gi++}prev=k}
-    tr.classList.toggle('sep',sep&&!band);tr.classList.toggle('gb',!!c&&band&&gi%2===1);tr.classList.toggle('zb',zb&&n%2===0)}}
+    tr.classList.toggle('sep',sep&&!band);tr.classList.toggle('gb',!!c&&band&&gi%2===1);tr.classList.toggle('zb',zb&&n%2===0)}
+  drawNodes()}
+/* nodos de la línea punteada: puntos centrados exactamente en cada cruce de columna con la línea divisoria */
+function drawNodes(){const W=document.getElementById('gwrap');if(!W)return;W.querySelectorAll('.sepnodes').forEach(x=>x.remove());
+  if(!UI.sepOn||UI.sepStyle!=='nodes')return;const seps=W.querySelectorAll('#grid tbody tr.sep');if(!seps.length)return;
+  const g=W.getBoundingClientRect(),ths=[...W.querySelectorAll('#grid thead th')].filter(th=>th.dataset.hc||th.classList.contains('rn'));
+  const xs=ths.map(th=>th.getBoundingClientRect().right-g.left-.5);const r=UI.sepW+1.5,dc=_rgba(UI.sepColor,Math.min(100,UI.sepA*1.7));
+  const bgi=xs.map(x=>`radial-gradient(circle at ${x.toFixed(1)}px ${r}px,${dc} ${r}px,transparent ${r+.8}px)`).join(',');const width=Math.ceil(xs[xs.length-1]+r+2);
+  const fr=document.createDocumentFragment();
+  for(const tr of seps){const y=tr.getBoundingClientRect().top-g.top-UI.sepW/2;const d=document.createElement('div');d.className='sepnodes';
+    d.style.cssText=`top:${(y-r).toFixed(1)}px;width:${width}px;height:${2*r}px;background-image:${bgi}`;fr.appendChild(d)}
+  W.appendChild(fr)}
 
 /* --- vista personal: solo se comparten datos, columnas y estados --- */
 const DK=['width','align','colorRules','colorScale','colorFilled','colorEmpty'];
@@ -2644,7 +2662,7 @@ function prefsModal(){
       card('Fila bajo el cursor',tog('hvOn','Resaltar la fila al pasar el mouse')+colr('hvColor','Color')+barHTML('hvA',1,30,1,'Transparencia',B.hvA));
     if(PF_TAB==='mod'){const cs=T().columns.filter(c=>!c.hidden).map(c=>[c.id,c.name]);
       return card('Separar por columna',tog('sepOn','Separar cada vez que cambia el valor')+sel('sepCol','Columna',cs)+
-        sel('sepStyle','Tipo de separación',[['solid','Línea continua'],['dashed','Línea discontinua'],['dotted','Línea punteada'],['double','Doble línea'],['gap','Franja gruesa'],['glow','Línea con sombra'],['band','Bandas alternadas por grupo']])+
+        sel('sepStyle','Tipo de separación',[['solid','Línea continua'],['dashed','Línea discontinua'],['dotted','Línea punteada'],['nodes','Punteada con nodos'],['double','Doble línea'],['gap','Franja gruesa'],['glow','Línea con sombra'],['band','Bandas alternadas por grupo']])+
         colr('sepColor','Color')+barHTML('sepA',5,100,5,'Transparencia',B.sepA)+barHTML('sepW',1,6,1,'Grosor',B.sepW))+
       card('Diferenciador de filas',tog('zbOn','Alternar un tono entre una fila y otra')+colr('zbColor','Color')+barHTML('zbA',1,30,1,'Transparencia',B.zbA))}
     return ''};
