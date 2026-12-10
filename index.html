@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v20 (sincronización por celda, colores universales, Ctrl+Z por usuario) -->
+<!-- PLANIFICACION - LASER · v21 (tiempo real corregido, colores de fila de la tabla, sincronización por celda, Ctrl+Z por usuario) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -681,6 +681,9 @@ body.dark .paled{border-top-color:var(--bd)}
 .paled .btn{padding:4px 9px;font-size:12px}
 .sw.fed{outline:2px solid var(--ac);outline-offset:1px}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
+/* ---------- v21: los colores de fila son de la TABLA: la personalización no los altera ---------- */
+#grid tbody tr>td.colored{--s2:0 0 0 0 transparent!important;--s3:0 0 0 0 transparent!important}
+#grid tbody tr[data-r]:hover>td.colored:not(.inr){background-image:none!important}
 </style>
 </head>
 <body>
@@ -2477,7 +2480,7 @@ function _hexRGB(h){const c=_parseC(h||'')||{r:0,g:0,b:0};return [c.r,c.g,c.b]}
 function _mixHex(a,b,t){const A=_hexRGB(a),B=_hexRGB(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')}
 const _rgba=(h,a)=>`rgba(${_hexRGB(h).join(',')},${(a/100).toFixed(3)})`;
 
-function applyNeuAlpha(){let a=S.neuAlpha??0.45;try{if(UI&&UI.neuA!=null)a=UI.neuA/100}catch(e){}
+function applyNeuAlpha(){const a=S.neuAlpha??0.45;
   document.documentElement.style.setProperty('--neu-a',a);document.documentElement.style.setProperty('--neu-a2',(a*0.4).toFixed(3))}
 
 function applyUI(){const B=document.body,st=B.style,tk=tkEff(),hi=tk>=62;
@@ -2554,8 +2557,8 @@ function pickColor(anchor,cur,cb){
   if(!Array.isArray(UI.favColors)){UI.favColors=(S.customColors||[]).slice(0,26);saveUI()}
   const d=document.createElement('div');d.id='palpop';d.className='palpop';const c0=(cur||'').toLowerCase();
   const sw=(c,extra='')=>`<span class="sw ${c0===c?'on':''}" data-c="${c}" style="background:${c}" ${extra}>${c0===c?'✓':''}</span>`;
-  const draw=()=>{const fav=UI.favColors||[];const na=UI.neuA??45;
-    d.innerHTML=`<div class="palspec"><div class="palsp ${c0===NONE?'on':''}" data-c="${NONE}"><span class="sw nc">${c0===NONE?'✓':''}</span>Sin color</div><div class="palsp ${c0===NEU?'on':''}" data-c="${NEU}"><span class="sw neu">${c0===NEU?'✓':''}</span>Resalte</div><label class="palop" title="Opacidad de tus resaltes">Opacidad <input type="range" min="5" max="95" step="5" value="${na}"><b>${na}%</b></label></div>`+
+  const draw=()=>{const fav=UI.favColors||[];const na=Math.round((S.neuAlpha??0.45)*100);
+    d.innerHTML=`<div class="palspec"><div class="palsp ${c0===NONE?'on':''}" data-c="${NONE}"><span class="sw nc">${c0===NONE?'✓':''}</span>Sin color</div><div class="palsp ${c0===NEU?'on':''}" data-c="${NEU}"><span class="sw neu">${c0===NEU?'✓':''}</span>Resalte</div><label class="palop" title="Opacidad del Resalte (igual para todos)">Opacidad <input type="range" min="5" max="95" step="5" value="${na}" ${canWrite()?'':'disabled'}><b>${na}%</b></label></div>`+
       PALX.map(row=>`<div class="palrow">${row.map(c=>sw(c)).join('')}</div>`).join('')+
       `<div class="palh">Predeterminados</div>`+PAL.map(row=>`<div class="palrow">${row.map(c=>sw(c.toLowerCase())).join('')}</div>`).join('')+
       `<div class="palh">Favoritos <span>clic para editar · clic derecho para quitar</span></div><div class="palrow wrap">${fav.map((c,i)=>`<span class="sw ${c0===c?'on':''} ${FED===i?'fed':''}" data-fi="${i}" style="background:${c}" title="Clic para editar · clic derecho para quitar">${c0===c?'✓':''}</span>`).join('')}
@@ -2576,7 +2579,7 @@ function pickColor(anchor,cur,cb){
     if(t.closest('[data-fdel]')){delFav(FED);return}
     if(t.closest('.add')||t.closest('.paled'))return;const s=t.closest('[data-c]');if(s){cb(s.dataset.c);close()}};
   d.oncontextmenu=ev=>{const s=ev.target.closest('[data-fi]');if(!s)return;ev.preventDefault();delFav(+s.dataset.fi)};
-  d.addEventListener('input',ev=>{if(ev.target.type!=='range')return;UI.neuA=+ev.target.value;ev.target.nextElementSibling.textContent=ev.target.value+'%';applyNeuAlpha();saveUI()});
+  d.addEventListener('input',ev=>{if(ev.target.type!=='range'||!canWrite())return;S.neuAlpha=+ev.target.value/100;ev.target.nextElementSibling.textContent=ev.target.value+'%';applyNeuAlpha();clearTimeout(window._naT);window._naT=setTimeout(save,300)});
   d.addEventListener('input',ev=>{const t=ev.target;if(t.matches('[data-fedc]')){FEDV=t.value.toLowerCase();d.querySelector('.paledsw').style.background=FEDV;d.querySelector('[data-fedh]').value=FEDV.toUpperCase()}
     else if(t.matches('[data-fedh]')){const v=t.value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(v)){FEDV=(v[0]==='#'?v:'#'+v).toLowerCase();d.querySelector('.paledsw').style.background=FEDV;d.querySelector('[data-fedc]').value=FEDV}}});
   d.addEventListener('change',ev=>{if(ev.target.type!=='color'||!ev.target.matches('[data-newfav]'))return;const c=ev.target.value.toLowerCase();if(!(UI.favColors||[]).includes(c))UI.favColors=[...(UI.favColors||[]),c];saveUI();cb(c);close()})}
@@ -2656,7 +2659,7 @@ function prefsModal(){
     if(PF_TAB==='colores')return card('Encabezado',colr('banner','Fondo del encabezado')+colr('bannerFg','Texto del encabezado'))+
       card('Interfaz',colr('accent','Color de acento','botones, pestañas, selección')+colr('bg','Fondo general')+colr('panel','Menús y paneles')+colr('inp','Campos de entrada')+colr('bd','Bordes de la interfaz')+colr('icon','Íconos de menú'))+
       card('Textos',colr('tx','Texto principal')+colr('tx2','Texto secundario','descripciones, ayudas')+colr('headTx','Texto de encabezados de columna')+colr('cellTx','Texto de celdas sin color')+colr('rowTx','Texto en filas coloreadas'))+
-      card('Planilla',colr('gridBg','Fondo de la planilla')+colr('headBg','Fondo de encabezados de columna')+colr('rnBg','Columna de números y pie')+colr('cellLine','Líneas de celdas')+barHTML('cellLineA',0,40,1,'Opacidad de líneas de celdas',B.cellLineA)+barHTML('neuA',5,95,5,'Opacidad del color Resalte',B.neuA));
+      card('Planilla',colr('gridBg','Fondo de la planilla')+colr('headBg','Fondo de encabezados de columna')+colr('rnBg','Columna de números y pie')+colr('cellLine','Líneas de celdas')+barHTML('cellLineA',0,40,1,'Opacidad de líneas de celdas',B.cellLineA));
     if(PF_TAB==='texto')return card('Tamaños',barHTML('cfsP',80,140,5,'Texto de celdas',B.cfsP)+barHTML('hfsP',80,140,5,'Encabezados de columna',B.hfsP)+barHTML('mfsP',80,130,5,'Menús y paneles',B.mfsP))+
       card('Estilo',seg('weight','Grosor del texto de celdas',[[400,'Normal'],[500,'Medio'],[600,'Semi-negrita']])+barHTML('radius',0,10,1,'Esquinas de etiquetas',B.radius)+seg('side','Menú lateral',[['left','Izquierda'],['right','Derecha']]));
     if(PF_TAB==='sel')return card('Recuadro de selección',colr('selColor','Color del recuadro')+barHTML('selW',1,4,1,'Grosor del borde',B.selW)+barHTML('selA',0,40,1,'Relleno del rango',B.selA))+
@@ -3038,7 +3041,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v20';
+const APP_VER='v21';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3048,7 +3051,7 @@ let BULK_T=0,RPC=null,RESYNC=false,lastResync=0,wasDown=true,OPEN=null,capT=null
 /* ---------- utilidades ---------- */
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const idArr=a=>Array.isArray(a)&&a.every(x=>isObj(x)&&typeof x.id==='string');
-function tsN(s){if(!s)return 0;s=String(s).replace(' ','T');const m=/\.(\d+)/.exec(s);const us=Number(((m?m[1]:'')+'000000').slice(0,6));const base=Date.parse(s.replace(/\.\d+/,''));return isNaN(base)?0:base*1000+us}
+function tsN(s){if(!s)return 0;s=String(s).trim().replace(' ','T').replace(/([+-]\d\d)(\d\d)$/,'$1:$2').replace(/([+-]\d\d)$/,'$1:00');if(!/(Z|[+-]\d\d:\d\d)$/.test(s))s+='Z';const m=/\.(\d+)/.exec(s);const us=Number(((m?m[1]:'')+'000000').slice(0,6));const base=Date.parse(s.replace(/\.\d+/,''));return isNaN(base)?0:base*1000+us}
 function _vpers(v){const o={};for(const k in v)if(k!=='id'&&k!=='name'&&!VSH.includes(k))o[k]=v[k];return o}
 function _vsh(v){const o={};VSH.forEach(k=>{if(v&&v[k]!==undefined)o[k]=clone(v[k])});return o}
 const isMissingFn=e=>!!e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function|function .* does not exist/i.test(e.message||''));
@@ -3126,7 +3129,7 @@ async function loadUP(){UP={fav:[],cut:{}};try{const l=JSON.parse(localStorage.g
 
 /* ---------- documentos que se guardan ---------- */
 function baseDataLocal(){
-  const data={title:S.title,collaborators:S.collaborators,customColors:S.customColors||[],neuAlpha:SHNEU!==undefined?SHNEU:S.neuAlpha,sharedThemes:S.sharedThemes||[],
+  const data={title:S.title,collaborators:S.collaborators,customColors:S.customColors||[],neuAlpha:S.neuAlpha,sharedThemes:S.sharedThemes||[],
     tables:S.tables.map(t=>({id:t.id,name:t.name,...(t.clr20?{clr20:true}:{}),
       columns:t.columns.map(c=>{const k=t.id+':'+c.id;if(!SHC[k])SHC[k]=_dk(c);const o={};for(const x in c)if(x[0]!=='_'&&!DK.includes(x))o[x]=c[x];return {...clone(o),...clone(SHC[k])}}),
       views:t.views.map(v=>{const k=t.id+':'+v.id;if(!SHV[k])SHV[k]=clone(v);return {...clone(_vpers(SHV[k])),id:v.id,name:v.name,..._vsh(v)}})}))};
@@ -3181,8 +3184,9 @@ function ingestUsers(rec,prev){const mine=canFullUsers()?S.auth:(prev?prev.data:
   if(USER)checkSession();else{const L=document.getElementById('login');if(L&&L.style.display!=='none')showLogin()}return true}
 function ingest(rec,force){if(!rec||(rec.base&&rec.base!==BASE_ID)||!['row','base','users'].includes(rec.kind))return false;
   const prev=SRV.get(rec.id);
-  if(prev&&rec.updated_at&&prev.at&&tsN(rec.updated_at)<tsN(prev.at))return false;   // llegó tarde un aviso viejo
-  if(!prev&&TOMB.has(rec.id)&&tsN(rec.updated_at)<=tsN(TOMB.get(rec.id)))return false;  // versión vieja de una fila ya borrada
+  const tR=tsN(rec.updated_at),tP=prev?tsN(prev.at):0;
+  if(prev&&tR&&tP&&tR<tP)return false;   // llegó tarde un aviso viejo
+  if(!prev&&TOMB.has(rec.id)){const tT=tsN(TOMB.get(rec.id));if(tR&&tT&&tR<=tT)return false}  // versión vieja de una fila ya borrada
   const same=prev&&canon(prev.data)===canon(rec.data);
   SRV.set(rec.id,{kind:rec.kind,table_id:rec.table_id||null,data:clone(rec.data),at:rec.updated_at||(prev&&prev.at)});
   if(same)return false;captureOpen();
@@ -3223,7 +3227,7 @@ async function putDoc(id,kind,getLocal){const by=USER?USER.u:null;
   throw new Error('No se pudo guardar '+id+' (conflicto repetido)')}
 function restoreRows(ids){ids.forEach(id=>{const k=SRV.get(id);if(!k)return;const t=S.tables.find(x=>x.id===k.table_id);if(!t||t.rows.some(r=>r.id===id))return;const d=k.data||{};
   const r={id,v:clone(d.v||{}),m:clone(d.m),_o:d.o};if(d.cm&&d.cm.length)r.cm=clone(d.cm);t.rows.push(r)});S.tables.forEach(t=>{t.rows.sort((a,b)=>(a._o??Infinity)-(b._o??Infinity));fixOrder(t)});scheduleRender(true)}
-function schedulePush(){clearTimeout(pushTimer);setSync('Guardando…');pushTimer=setTimeout(pushNow,350)}
+function schedulePush(){clearTimeout(pushTimer);setSync('Guardando…');pushTimer=setTimeout(pushNow,150)}
 async function pushNow(){
   if(!SB||!SBREADY)return;if(pushing){pushAgain=true;return}pushing=true;
   try{captureOpen();fixOrderAll();
@@ -3272,7 +3276,7 @@ async function sbInit(cfg){
       else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){subscribed=false;tracked=false;wasDown=true;setSync('⚠ Reconectando…')}});
   window.addEventListener('online',()=>{resync();schedulePush()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastResync>10000)resync()});
-  setInterval(()=>{if(!document.hidden)resync()},45000);
+  setInterval(()=>{if(!document.hidden)resync()},20000);
   setSync('✓ En línea');const sy=document.getElementById('sync');if(sy)sy.title='PLANIFICACION - LASER '+APP_VER}
 
 /* ============================================================
