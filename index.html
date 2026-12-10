@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- PLANIFICACION - LASER · v20 (sincronización por celda, colores universales, Ctrl+Z por usuario) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -2600,7 +2601,7 @@ function drawNodes(){const W=document.getElementById('gwrap');if(!W)return;W.que
   W.appendChild(fr)}
 
 /* --- vista personal: solo se comparten datos, columnas y estados --- */
-const DK=['width','align','colorRules','colorScale','colorFilled','colorEmpty'];
+const DK=['width','align']; /* v20: los colores de celda dejaron de ser personales: son universales */
 let SHV={},SHC={},UPLOADED=false,_lastPers='';
 const _dk=c=>{const o={};DK.forEach(k=>{if(c[k]!==undefined&&c[k]!==null)o[k]=clone(c[k])});return o};
 const _vp=v=>{const o={...v};delete o.id;delete o.name;return o};
@@ -3023,6 +3024,342 @@ function restoreUI(){try{const u=JSON.parse(sessionStorage.getItem(UIK)||'null')
 ($('#online')||{}).onclick=e=>{const us=onlineUsers();openPop(e.currentTarget,`<div class="pbox" style="min-width:240px"><h4>${SB?'Conectados ahora':'Sin conexión en línea'}</h4>${us.map(x=>`<div class="orow">${av(x.n||x.u)}<span style="color:#999">${esc(x.u)}</span></div>`).join('')||'<div class="muted">—</div>'}${SB?'':'<div class="muted">Configurá Supabase en el Modo administrador para trabajar varios a la vez.</div>'}</div>`)};
 $('#btnStats').onclick=()=>{if(USER)statsModal()};$('#btnMenu').onclick=()=>drawer();
 $('#btnTheme').onclick=toggleTheme;applyTheme();
+/* ============================================================
+   v20 — Refuerzo multiusuario
+   · Guardado por CELDA: cada usuario solo envía las celdas que cambió
+     (nunca pisa filas enteras de otros).
+   · Resincronización automática al reconectar, al volver a la pestaña
+     y cada 45 s (una PC que estuvo dormida no queda con datos viejos).
+   · Configuración (columnas, estados, colores) con control de versión:
+     si otro guardó antes, se combinan los dos cambios.
+   · Colores de fila y de celda UNIVERSALES (iguales para todos).
+   · Ctrl+Z por usuario, con aviso: solo revierte lo tuyo y nunca
+     lo que otro usuario cambió después.
+   · Comentarios de fila guardados en la base.
+   · Permisos reforzados y freno a borrados masivos no confirmados.
+   ============================================================ */
+const APP_VER='v20';
+const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
+const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
+const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
+const TOMB=new Map();     // filas borradas: id -> fecha de su última versión (una lectura vieja no las resucita)
+let BULK_T=0,RPC=null,RESYNC=false,lastResync=0,wasDown=true,OPEN=null,capT=null;
+
+/* ---------- utilidades ---------- */
+const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const idArr=a=>Array.isArray(a)&&a.every(x=>isObj(x)&&typeof x.id==='string');
+function tsN(s){if(!s)return 0;s=String(s).replace(' ','T');const m=/\.(\d+)/.exec(s);const us=Number(((m?m[1]:'')+'000000').slice(0,6));const base=Date.parse(s.replace(/\.\d+/,''));return isNaN(base)?0:base*1000+us}
+function _vpers(v){const o={};for(const k in v)if(k!=='id'&&k!=='name'&&!VSH.includes(k))o[k]=v[k];return o}
+function _vsh(v){const o={};VSH.forEach(k=>{if(v&&v[k]!==undefined)o[k]=clone(v[k])});return o}
+const isMissingFn=e=>!!e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function|function .* does not exist/i.test(e.message||''));
+
+/* ---------- combinación de tres vías (base común, lo mío, lo del otro) ---------- */
+function merge3(b,m,f,ctx){
+  const cb=canon(b),cm=canon(m),cf=canon(f);
+  if(cm===cb||cm===cf)return clone(f);
+  if(cf===cb)return clone(m);
+  if(isObj(m)&&isObj(f)){const B=isObj(b)?b:{};const o={};
+    new Set([...Object.keys(B),...Object.keys(m),...Object.keys(f)]).forEach(k=>{const r=merge3(B[k],m[k],f[k],ctx);if(r!==undefined)o[k]=r});return o}
+  if(idArr(m)&&idArr(f)&&(b==null||idArr(b)))return mergeIdArr(b||[],m,f,ctx);
+  if(ctx)ctx.conf=(ctx.conf||0)+1;
+  return clone(ctx&&ctx.prefer==='theirs'?f:m)}
+function mergeIdArr(b,m,f,ctx){
+  const ids=a=>a.map(x=>x.id);const B=new Map(b.map(x=>[x.id,x])),M=new Map(m.map(x=>[x.id,x])),F=new Map(f.map(x=>[x.id,x]));
+  const mineOrder=canon(ids(m).filter(id=>B.has(id)))!==canon(ids(b).filter(id=>M.has(id)));
+  const primary=mineOrder?m:f,other=mineOrder?f:m;const order=ids(primary);
+  other.forEach((x,i)=>{if(order.includes(x.id))return;let at=0;for(let j=i-1;j>=0;j--){const p=order.indexOf(other[j].id);if(p>=0){at=p+1;break}}order.splice(at,0,x.id)});
+  const out=[],pref=ctx&&ctx.prefer==='theirs',bump=()=>{if(ctx)ctx.conf=(ctx.conf||0)+1};
+  for(const id of order){const inB=B.has(id),inM=M.has(id),inF=F.has(id);
+    if(inB&&!inM){if(inF&&canon(F.get(id))!==canon(B.get(id))){bump();if(pref)out.push(clone(F.get(id)))}continue}
+    if(inB&&!inF){if(inM&&canon(M.get(id))!==canon(B.get(id))){bump();if(!pref)out.push(clone(M.get(id)))}continue}
+    if(!inB){out.push(inM&&inF?merge3(undefined,M.get(id),F.get(id),ctx):clone(inM?M.get(id):F.get(id)));continue}
+    out.push(merge3(B.get(id),M.get(id),F.get(id),ctx))}
+  return out}
+
+/* ---------- orden estable de filas (solo cambia el de las filas movidas o nuevas) ---------- */
+function fixOrder(t){const rs=t.rows,n=rs.length;if(!n)return;const ok=r=>typeof r._o==='number'&&isFinite(r._o);
+  const tails=[],tIdx=[],prevI=new Array(n).fill(-1);
+  for(let i=0;i<n;i++){if(!ok(rs[i]))continue;const x=rs[i]._o;let lo=0,hi=tails.length;while(lo<hi){const md=(lo+hi)>>1;if(tails[md]<x)lo=md+1;else hi=md}tails[lo]=x;tIdx[lo]=i;prevI[i]=lo>0?tIdx[lo-1]:-1}
+  const keep=new Set();if(tails.length){let k=tIdx[tails.length-1];while(k>=0){keep.add(k);k=prevI[k]}}
+  let i=0;while(i<n){if(keep.has(i)){i++;continue}let j=i;while(j<n&&!keep.has(j))j++;
+    const lo=i>0?rs[i-1]._o:null,hi=j<n?rs[j]._o:null,cnt=j-i;
+    for(let q=0;q<cnt;q++)rs[i+q]._o=lo==null&&hi==null?q:lo==null?hi-(cnt-q):hi==null?lo+q+1:lo+(hi-lo)*(q+1)/(cnt+1);i=j}}
+function fixOrderAll(){S.tables.forEach(fixOrder)}
+
+/* ---------- reglas de color: universales ---------- */
+function migrateRules(){S.tables.forEach(t=>t.views.forEach(v=>{if(v.rowRules)return;v.rowRules=[];const c=v.rowColor&&t.columns.find(x=>x.id===v.rowColor);
+  if(c&&c.options)c.options.forEach(o=>{if(o.rowBg&&o.rowBg.toLowerCase()!=='#ffffff')v.rowRules.push({id:'auto_'+o.id,col:c.id,op:'is',val:o.id,color:o.rowBg})});delete v.rowColor}))}
+function autoRules(t){const out=[];t.columns.forEach(c=>{if(c.type==='select'&&(c.options||[]).some(o=>o.rowBg))c.options.forEach(o=>{if(o.rowBg&&o.rowBg.toLowerCase()!=='#ffffff')out.push({col:c.id,op:'is',val:o.id,color:o.rowBg})})});return out}
+const ruleSig=rs=>(rs||[]).map(x=>x.col+'|'+x.op+'|'+canon(x.val)+'|'+String(x.color||'').toLowerCase()).sort().join(';');
+const isAutoRules=(rs,t)=>!rs||!rs.length||ruleSig(rs)===ruleSig(autoRules(t));
+/* Una sola vez: los colores que cada editor tenía "personales" pasan a ser de todos */
+function migrateSharedColors(){if(!USER||!UP)return;const pv=UP.pv||{},pc=UP.pc||{};const w=canWrite(),cc=canCols();let pub=0,strip=false;
+  for(const t of S.tables){let mark=false;
+    for(const v of t.views){const k=t.id+':'+v.id,p=pv[k];if(!p)continue;
+      if(p.rowRules&&w&&!isAutoRules(p.rowRules,t)){
+        if(!t.clr20||isAutoRules(v.rowRules,t)){v.rowRules=clone(p.rowRules);if(p.rowSpan)v.rowSpan=clone(p.rowSpan);delete v.rowColor;pub+=p.rowRules.length;mark=true}
+        else{const key=x=>x.col+'|'+x.op+'|'+canon(x.val);const have=new Set((v.rowRules||[]).map(key));p.rowRules.forEach(x=>{if(!have.has(key(x))){v.rowRules.push(clone(x));pub++}})}}
+      VSH.forEach(x=>{if(x in p){delete p[x];strip=true}})}
+    for(const c of t.columns){const k=t.id+':'+c.id,p=pc[k];if(!p)continue;
+      if(cc&&!t.clr20&&CK.some(x=>p[x]!==undefined&&canon(p[x])!==canon(c[x]))){CK.forEach(x=>{if(p[x]!==undefined&&p[x]!==null)c[x]=clone(p[x]);else delete c[x]});pub++;mark=true}
+      CK.forEach(x=>{if(x in p){delete p[x];strip=true}})}
+    if(mark&&(w||cc))t.clr20=true}
+  if(pub){save();setTimeout(()=>toast('Tus colores de filas y celdas ahora se ven igual para todos los usuarios'),600)}
+  if(strip)saveUP()}
+
+/* ---------- vista personal (sin colores) ---------- */
+function applyPersonal(){if(!UPLOADED||!UP)return false;const pv=UP.pv||{},pc=UP.pc||{};const sig=canon([pv,pc]);
+  for(const t of S.tables){t.views.forEach((v,i)=>{const p=pv[t.id+':'+v.id];if(p)t.views[i]={...clone(_vpers(p)),id:v.id,name:v.name,..._vsh(v)}});
+    t.columns.forEach(c=>{const p=pc[t.id+':'+c.id];if(p){DK.forEach(k=>{if(p[k]!==undefined)c[k]=clone(p[k]);else delete c[k]})}})}
+  const ch=sig!==_lastPers;_lastPers=sig;return ch}
+function savePersonal(){if(!UPLOADED||!UP)return;const pv={},pc={};
+  for(const t of S.tables){for(const v of t.views){const s=SHV[t.id+':'+v.id];if(s&&canon(_vpers(v))!==canon(_vpers(s)))pv[t.id+':'+v.id]=clone(_vpers(v))}
+    for(const c of t.columns){const s=SHC[t.id+':'+c.id];if(!s)continue;const o=_dk(c);if(canon(o)!==canon(s))pc[t.id+':'+c.id]=o}}
+  if(canon(pv)!==canon(UP.pv||{})||canon(pc)!==canon(UP.pc||{})){window._upLocalT=Date.now();UP.pv=pv;UP.pc=pc;_lastPers=canon([pv,pc]);saveUP()}}
+async function loadUP(){UP={fav:[],cut:{}};try{const l=JSON.parse(localStorage.getItem(UPK())||'null');if(l)UP=l}catch(e){}
+  if(SB&&USER){try{const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('id','upref:'+USER.u).maybeSingle();if(data&&data.data)UP=data.data}catch(e){}}
+  UP.fav=UP.fav||[];UP.cut=UP.cut||{};UPLOADED=true;if(typeof onUIRemote==='function')onUIRemote();
+  try{migrateSharedColors()}catch(e){console.error(e)}
+  _lastPers='';if(applyPersonal()&&USER)scheduleRender(true);else if(USER)scheduleRender(true);
+  try{const g=JSON.parse(localStorage.getItem(GLK())||'[]');g.forEach(m=>{if(!MSGS.some(x=>x.id===m.id))MSGS.push(m)});MSGS.sort((a,b)=>a.t<b.t?-1:1)}catch(e){}
+  updateChatBadge();if(chatOpen)drawChat()}
+
+/* ---------- documentos que se guardan ---------- */
+function baseDataLocal(){
+  const data={title:S.title,collaborators:S.collaborators,customColors:S.customColors||[],neuAlpha:SHNEU!==undefined?SHNEU:S.neuAlpha,sharedThemes:S.sharedThemes||[],
+    tables:S.tables.map(t=>({id:t.id,name:t.name,...(t.clr20?{clr20:true}:{}),
+      columns:t.columns.map(c=>{const k=t.id+':'+c.id;if(!SHC[k])SHC[k]=_dk(c);const o={};for(const x in c)if(x[0]!=='_'&&!DK.includes(x))o[x]=c[x];return {...clone(o),...clone(SHC[k])}}),
+      views:t.views.map(v=>{const k=t.id+':'+v.id;if(!SHV[k])SHV[k]=clone(v);return {...clone(_vpers(SHV[k])),id:v.id,name:v.name,..._vsh(v)}})}))};
+  return JSON.parse(JSON.stringify(data))}
+function docsFromState0(){const out=new Map();
+  out.set('base',{kind:'base',table_id:null,data:baseDataLocal()});
+  out.set('users',{kind:'users',table_id:null,data:S.auth});
+  S.tables.forEach(t=>t.rows.forEach(r=>out.set(r.id,{kind:'row',table_id:t.id,data:{v:r.v,m:r.m,o:r._o,cm:r.cm&&r.cm.length?r.cm:null}})));return out}
+function docsFromState(){const out=docsFromState0();savePersonalSoon();return out}
+const canFullBase=()=>ROLE!=='lector'||adminOK||!SRV.has('base');
+const canFullUsers=()=>ROLE==='admin'||adminOK||!SRV.has('users');
+function baseMine(){const loc=baseDataLocal();if(canFullBase())return loc;const k=SRV.get('base');if(!k)return loc;
+  return {...clone(k.data),sharedThemes:loc.sharedThemes,customColors:loc.customColors}}
+
+/* ---------- aplicar lo que llega del servidor ---------- */
+function applyBaseToS(b,shared){
+  S.title=b.title;S.collaborators=b.collaborators||[];S.customColors=b.customColors||[];S.neuAlpha=b.neuAlpha;S.sharedThemes=b.sharedThemes||[];
+  const old=new Map(S.tables.map(t=>[t.id,t]));const pv=(UP&&UP.pv)||{},pc=(UP&&UP.pc)||{};
+  S.tables=(b.tables||[]).map(bt=>{const lt=old.get(bt.id);
+    const columns=(bt.columns||[]).map(bc=>{const lc=lt&&lt.columns.find(c=>c.id===bc.id);
+      if(lc){for(const k of Object.keys(lc))if(k[0]!=='_'&&!DK.includes(k)&&!(k in bc))delete lc[k];for(const k in bc)if(!DK.includes(k))lc[k]=clone(bc[k]);return lc}
+      const o=clone(bc);const p=pc[bt.id+':'+bc.id];if(p)DK.forEach(k=>{if(p[k]!==undefined)o[k]=clone(p[k])});return o});
+    const views=(bt.views||[]).map(bv=>{const lv=lt&&lt.views.find(v=>v.id===bv.id);
+      if(lv){lv.name=bv.name;VSH.forEach(k=>{if(bv[k]!==undefined)lv[k]=clone(bv[k]);else delete lv[k]});return lv}
+      const p=pv[bt.id+':'+bv.id];return {...clone(_vpers(p||bv)),id:bv.id,name:bv.name,..._vsh(bv)}});
+    if(lt){lt.name=bt.name;if(bt.clr20)lt.clr20=true;else delete lt.clr20;lt.columns=columns;lt.views=views;if(!views.some(v=>v.id===lt.activeView))lt.activeView=(views[0]||{}).id;return lt}
+    return {...clone(bt),columns,views,rows:[],activeView:(views[0]||{}).id}});
+  if(!S.tables.some(t=>t.id===S.activeTable))S.activeTable=S.tables[0]&&S.tables[0].id;
+  recordShared((shared&&shared.tables)||[]);SHNEU=shared?shared.neuAlpha:b.neuAlpha;applyNeuAlpha();migrateRules();SCALE_CACHE={}}
+function ingestRow(rec,prev){const d=rec.data||{};const t=S.tables.find(x=>x.id===rec.table_id);if(!t)return false;
+  const i=t.rows.findIndex(x=>x.id===rec.id);
+  if(i<0){if(prev)return false;   // la borré yo y todavía no se guardó
+    const r={id:rec.id,v:clone(d.v||{}),m:clone(d.m),_o:typeof d.o==='number'?d.o:null};if(d.cm&&d.cm.length)r.cm=clone(d.cm);
+    let at=r._o==null?-1:t.rows.findIndex(x=>typeof x._o==='number'&&x._o>r._o);if(at<0)at=t.rows.length;t.rows.splice(at,0,r);FAST.cols.add('*');return true}
+  const P=prev&&prev.data;if(!P)return false;   // fila mía todavía sin guardar
+  const r=t.rows[i];let ch=false;const fv=d.v||{},pv=P.v||{};
+  for(const k of Object.keys(fv)){const loc=r.v[k];if(canon(loc)!==canon(pv[k]))continue;   // celda que cambié yo: se conserva
+    if(canon(loc)!==canon(fv[k])){r.v[k]=clone(fv[k]);FAST.cols.add(k);ch=true}}
+  if(canon(r.m)===canon(P.m)&&canon(r.m)!==canon(d.m)){r.m=clone(d.m);ch=true}
+  const lcm=r.cm&&r.cm.length?r.cm:null;if(canon(lcm)===canon(P.cm)&&canon(lcm)!==canon(d.cm)){if(d.cm&&d.cm.length)r.cm=clone(d.cm);else delete r.cm;FAST.cols.add('_cm');ch=true}
+  if(typeof d.o==='number'&&canon(r._o)===canon(P.o)&&r._o!==d.o){r._o=d.o;t.rows.sort((a,b)=>(a._o??Infinity)-(b._o??Infinity));FAST.cols.add('*');ch=true}
+  if(ch)FAST.rows.add(r.id);return ch}
+function ingestDelRow(id){let ch=false;S.tables.forEach(t=>{const i=t.rows.findIndex(r=>r.id===id);if(i>=0){t.rows.splice(i,1);checked.delete(id);FAST.cols.add('*');ch=true}});if(sel&&sel.r===id){sel=null;selA=null}return ch}
+function ingestBase(rec,prev){savePersonal();const loc=baseDataLocal();
+  const mine=canFullBase()?loc:(prev?{...clone(prev.data),sharedThemes:loc.sharedThemes,customColors:loc.customColors}:rec.data);
+  const merged=prev?merge3(prev.data,mine,rec.data,{conf:0,prefer:'mine'}):rec.data;
+  if(canon(merged)===canon(loc))return false;
+  applyBaseToS(merged,rec.data);return true}
+function ingestUsers(rec,prev){const mine=canFullUsers()?S.auth:(prev?prev.data:rec.data);
+  const merged=prev?merge3(prev.data,mine,rec.data,{conf:0,prefer:'mine'}):rec.data;
+  if(prev&&canon(merged)===canon(S.auth))return false;S.auth=merged||{users:[]};syncCollabs();
+  if(USER)checkSession();else{const L=document.getElementById('login');if(L&&L.style.display!=='none')showLogin()}return true}
+function ingest(rec,force){if(!rec||(rec.base&&rec.base!==BASE_ID)||!['row','base','users'].includes(rec.kind))return false;
+  const prev=SRV.get(rec.id);
+  if(prev&&rec.updated_at&&prev.at&&tsN(rec.updated_at)<tsN(prev.at))return false;   // llegó tarde un aviso viejo
+  if(!prev&&TOMB.has(rec.id)&&tsN(rec.updated_at)<=tsN(TOMB.get(rec.id)))return false;  // versión vieja de una fila ya borrada
+  const same=prev&&canon(prev.data)===canon(rec.data);
+  SRV.set(rec.id,{kind:rec.kind,table_id:rec.table_id||null,data:clone(rec.data),at:rec.updated_at||(prev&&prev.at)});
+  if(same)return false;captureOpen();
+  if(rec.kind==='row')return ingestRow(rec,prev);if(rec.kind==='base')return ingestBase(rec,prev);return ingestUsers(rec,prev)}
+function onPg(p){try{
+  if(p.eventType==='DELETE'){const o=p.old||{};if((o.base&&o.base!==BASE_ID)||!o.id||!SRV.has(o.id))return;captureOpen();const k=SRV.get(o.id);TOMB.set(o.id,o.updated_at||k.at);SRV.delete(o.id);if(k.kind==='row'&&ingestDelRow(o.id))scheduleRender();return}
+  const rec=p.new;if(!rec||rec.base!==BASE_ID)return;
+  if(rec.kind==='msg'){onMsg(rec.data,'db');return}if(rec.kind==='upref'){onUP(rec);return}
+  if(ingest(rec))scheduleRender(rec.kind==='base')}catch(e){console.error(e)}}
+function applyRemote(p){onPg(p)}
+
+/* ---------- guardar ---------- */
+function rowPatch(id,t,loc,k){
+  if(!k)return {id,t,v:JSON.parse(JSON.stringify(loc.v||{})),top:{m:loc.m??null,o:loc.o,cm:loc.cm??null}};
+  const v={},top={};let n=0;const kv=k.v||{};
+  for(const key in (loc.v||{})){const x=loc.v[key]===undefined?null:loc.v[key];if(canon(x)!==canon(kv[key])){v[key]=clone(x);n++}}
+  ['o','cm'].forEach(f=>{if(canon(loc[f])!==canon(k[f])){top[f]=loc[f]??null;n++}});
+  if(!n)return null;if(canon(loc.m)!==canon(k.m))top.m=loc.m??null;return {id,t,v,top}}
+async function sendPatches(ps){const by=USER?USER.u:null;let ch=false;
+  for(let i=0;i<ps.length;i+=150){const chunk=ps.slice(i,i+150);
+    if(RPC!==false){const {data,error}=await SB.rpc('planif_patch_rows',{p_base:BASE_ID,p_rows:chunk,p_by:by});
+      if(!error){RPC=true;(data||[]).forEach(rec=>{if(ingest(rec))ch=true});continue}
+      if(!isMissingFn(error))throw error;RPC=false;console.warn('Falta la función planif_patch_rows: se usa el guardado básico por celda')}
+    const ids=chunk.map(p=>p.id);const {data:cur,error:e1}=await SB.from('planif_docs').select('id,data').eq('base',BASE_ID).in('id',ids);if(e1)throw e1;
+    const cmap=new Map((cur||[]).map(x=>[x.id,x.data||{}]));const at=new Date().toISOString();
+    const up=chunk.map(p=>{const c=cmap.get(p.id)||{};return {base:BASE_ID,id:p.id,kind:'row',table_id:p.t,data:{...c,...p.top,v:{...(c.v||{}),...p.v}},updated_by:by,updated_at:at}});
+    const {data,error}=await SB.from('planif_docs').upsert(up,{onConflict:'base,id'}).select('id,kind,table_id,data,updated_at');if(error)throw error;(data||[]).forEach(rec=>{if(ingest(rec))ch=true})}
+  if(ch)scheduleRender()}
+async function refetchDoc(id){const {data,error}=await SB.from('planif_docs').select('id,kind,table_id,data,updated_at').eq('base',BASE_ID).eq('id',id).maybeSingle();if(error)throw error;
+  if(data){if(ingest(data,true))scheduleRender(data.kind==='base')}}
+async function putDoc(id,kind,getLocal){const by=USER?USER.u:null;
+  for(let n=0;n<6;n++){const local=getLocal();if(local==null)return;const k=SRV.get(id);if(k&&canon(k.data)===canon(local))return;const at=new Date().toISOString();
+    if(!k){const {data,error}=await SB.from('planif_docs').insert({base:BASE_ID,id,kind,table_id:null,data:local,updated_by:by,updated_at:at}).select('id,kind,table_id,data,updated_at');
+      if(!error){ingest(data[0]);return}if(String(error.code)==='23505'){await refetchDoc(id);continue}throw error}
+    const {data,error}=await SB.from('planif_docs').update({data:local,updated_by:by,updated_at:at}).eq('base',BASE_ID).eq('id',id).eq('updated_at',k.at).select('id,kind,table_id,data,updated_at');
+    if(error)throw error;if(data&&data.length){ingest(data[0]);return}
+    await refetchDoc(id)}   // otro guardó antes: se combinan los cambios y se reintenta
+  throw new Error('No se pudo guardar '+id+' (conflicto repetido)')}
+function restoreRows(ids){ids.forEach(id=>{const k=SRV.get(id);if(!k)return;const t=S.tables.find(x=>x.id===k.table_id);if(!t||t.rows.some(r=>r.id===id))return;const d=k.data||{};
+  const r={id,v:clone(d.v||{}),m:clone(d.m),_o:d.o};if(d.cm&&d.cm.length)r.cm=clone(d.cm);t.rows.push(r)});S.tables.forEach(t=>{t.rows.sort((a,b)=>(a._o??Infinity)-(b._o??Infinity));fixOrder(t)});scheduleRender(true)}
+function schedulePush(){clearTimeout(pushTimer);setSync('Guardando…');pushTimer=setTimeout(pushNow,350)}
+async function pushNow(){
+  if(!SB||!SBREADY)return;if(pushing){pushAgain=true;return}pushing=true;
+  try{captureOpen();fixOrderAll();
+    const docs=docsFromState0();savePersonalSoon();const patches=[],dels=[];
+    for(const [id,d] of docs){if(d.kind!=='row')continue;const k=SRV.get(id);const p=rowPatch(id,d.table_id,d.data,k?k.data:null);if(p)patches.push(p)}
+    for(const [id,k] of SRV)if(k.kind==='row'&&!docs.has(id))dels.push(id);
+    const nRows=[...SRV.values()].filter(k=>k.kind==='row').length;
+    if(dels.length>Math.max(25,Math.ceil(nRows*.3))&&Date.now()-BULK_T>120000){console.warn('Borrado masivo bloqueado',dels.length);restoreRows(dels);dels.length=0;toast('Se frenó un borrado masivo no confirmado: las filas se restauraron')}
+    if(patches.length)await sendPatches(patches);
+    for(let i=0;i<dels.length;i+=200){const ids=dels.slice(i,i+200);const {error}=await SB.from('planif_docs').delete().eq('base',BASE_ID).in('id',ids);if(error)throw error;ids.forEach(id=>{const k=SRV.get(id);if(k)TOMB.set(id,k.at);SRV.delete(id)})}
+    await putDoc('base','base',baseMine);
+    if(canFullUsers())await putDoc('users','users',()=>S.auth);
+    setSync((subscribed?'✓ Guardado automáticamente':'✓ Guardado')+(RPC===false?' (modo básico)':''))}
+  catch(e){console.error(e);setSync('⚠ Sin conexión, reintentando…');setTimeout(schedulePush,4000)}
+  finally{pushing=false;if(pushAgain){pushAgain=false;schedulePush()}}}
+
+/* ---------- resincronizar (PC dormida, red caída, pestaña en segundo plano) ---------- */
+async function resync(){if(!SB||!SBREADY||RESYNC)return;RESYNC=true;lastResync=Date.now();let ch=false,full=false;
+  try{let list=[],from=0;for(;;){const {data,error}=await SB.from('planif_docs').select('id,kind,updated_at').eq('base',BASE_ID).in('kind',['row','base','users']).range(from,from+999);if(error)throw error;list=list.concat(data||[]);if(!data||data.length<1000)break;from+=1000}
+    const seen=new Set(),need=[];list.forEach(d=>{seen.add(d.id);const k=SRV.get(d.id);if(!k||tsN(k.at)!==tsN(d.updated_at))need.push(d.id)});
+    for(const [id,k] of [...SRV])if(!seen.has(id)&&['row','base','users'].includes(k.kind)){captureOpen();TOMB.set(id,k.at);SRV.delete(id);if(k.kind==='row'&&ingestDelRow(id))ch=true}
+    for(let i=0;i<need.length;i+=150){const {data,error}=await SB.from('planif_docs').select('id,kind,table_id,data,updated_at').eq('base',BASE_ID).in('id',need.slice(i,i+150));if(error)throw error;
+      (data||[]).forEach(rec=>{if(ingest(rec,true)){ch=true;if(rec.kind==='base')full=true}})}
+    if(USER){const since=new Date(Date.now()-15*60000).toISOString();const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('kind','msg').gt('updated_at',since);(data||[]).forEach(d=>{if(d.data&&!MSGS.some(x=>x.id===d.data.id))onMsg(d.data,false)})}}
+  catch(e){console.error(e)}finally{RESYNC=false}
+  if(ch)scheduleRender(full)}
+async function fetchAll(){let all=[],from=0;for(;;){const {data,error}=await SB.from('planif_docs').select('id,kind,table_id,data,updated_at').eq('base',BASE_ID).neq('kind','upref').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}return all}
+async function sbInit(cfg){
+  await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js');
+  SB=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:30}}});
+  const docs=await fetchAll();SRV.clear();
+  const base=docs.find(d=>d.id==='base');
+  if(!base){SBREADY=true;await pushNow()}
+  else{const users=docs.find(d=>d.id==='users');const prevAT=S.activeTable;
+    S={title:base.data.title,collaborators:[],customColors:[],auth:users?clone(users.data):{users:[]},activeTable:prevAT,tables:[]};
+    applyBaseToS(base.data,base.data);
+    docs.filter(d=>d.kind==='row').forEach(d=>{const t=S.tables.find(x=>x.id===d.table_id);if(!t)return;const r={id:d.id,v:clone(d.data.v||{}),m:clone(d.data.m),_o:typeof d.data.o==='number'?d.data.o:null};if(d.data.cm&&d.data.cm.length)r.cm=clone(d.data.cm);t.rows.push(r)});
+    S.tables.forEach(t=>{t.rows.sort((a,b)=>(a._o??1e15)-(b._o??1e15));fixOrder(t)});
+    docs.forEach(d=>{if(['row','base','users'].includes(d.kind))SRV.set(d.id,{kind:d.kind,table_id:d.table_id||null,data:clone(d.data),at:d.updated_at})});SBREADY=true}
+  MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m&&m.to!=='grupo'&&m.to!=='masivo').sort((a,b)=>a.t<b.t?-1:1).slice(-800);
+  if(!S.auth)S.auth={users:[]};if(!S.collaborators)S.collaborators=[];
+  CH=SB.channel('planif-'+BASE_ID,{config:{presence:{key:'u'+Math.random().toString(36).slice(2,8)}}});
+  CH.on('postgres_changes',{event:'*',schema:'public',table:'planif_docs'},onPg)
+    .on('presence',{event:'sync'},updateOnline).on('broadcast',{event:'alert'},m=>onAlert(m.payload)).on('broadcast',{event:'gchat'},m=>onMsg(m.payload,true)).on('broadcast',{event:'ack'},m=>onAck(m.payload))
+    .subscribe(st=>{if(st==='SUBSCRIBED'){subscribed=true;setSync('✓ Guardado automáticamente');trackPresence();if(wasDown){wasDown=false;resync()}}
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){subscribed=false;tracked=false;wasDown=true;setSync('⚠ Reconectando…')}});
+  window.addEventListener('online',()=>{resync();schedulePush()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastResync>10000)resync()});
+  setInterval(()=>{if(!document.hidden)resync()},45000);
+  setSync('✓ En línea');const sy=document.getElementById('sync');if(sy)sy.title='PLANIFICACION - LASER '+APP_VER}
+
+/* ============================================================
+   Ctrl+Z por usuario: guarda QUÉ cambiaste vos (celda por celda) y al
+   deshacer solo revierte eso, y solo donde nadie cambió algo después.
+   ============================================================ */
+function snap(){captureOpen();fixOrderAll();OPEN={before:JSON.stringify(S)};redoStack=[];clearTimeout(capT);capT=setTimeout(captureOpen,1500)}
+function captureOpen(){if(!OPEN)return;clearTimeout(capT);let B;try{B=JSON.parse(OPEN.before)}catch(e){OPEN=null;return}OPEN=null;fixOrderAll();
+  const ops=diffState(B,S);if(ops.length){undoStack.push({ops,t:Date.now()});if(undoStack.length>100)undoStack.shift()}}
+function diffState(B,A){const ops=[];const tb=new Map(B.tables.map((t,i)=>[t.id,{t,i}])),ta=new Map(A.tables.map((t,i)=>[t.id,{t,i}]));
+  for(const [id,{t,i}] of ta)if(!tb.has(id))ops.push({k:'tadd',t:JSON.parse(JSON.stringify(t)),i});
+  for(const [id,{t,i}] of tb)if(!ta.has(id))ops.push({k:'tdel',t,i});
+  const prep=(key,x)=>key==='columns'?stripCols(x||[]):x;
+  for(const [id,{t:a}] of ta){const x=tb.get(id);if(!x)continue;const b=x.t;
+    for(const key of ['name','columns','views','clr20'])if(canon(prep(key,b[key]))!==canon(prep(key,a[key])))ops.push({k:'tm',tid:id,key,old:clone(prep(key,b[key])),nw:clone(prep(key,a[key]))});
+    const rb=new Map(b.rows.map(r=>[r.id,r])),ra=new Set(a.rows.map(r=>r.id));
+    b.rows.forEach((r,i)=>{if(!ra.has(r.id))ops.push({k:'rdel',tid:id,row:r,prev:i>0?b.rows[i-1].id:null})});
+    a.rows.forEach((r,i)=>{const o=rb.get(r.id);if(!o){ops.push({k:'radd',tid:id,row:clone(r),prev:i>0?a.rows[i-1].id:null});return}
+      new Set([...Object.keys(o.v||{}),...Object.keys(r.v||{})]).forEach(c=>{if(canon(o.v[c])!==canon(r.v[c]))ops.push({k:'cell',tid:id,rid:r.id,c,old:clone(o.v[c]??null),nw:clone(r.v[c]??null)})});
+      const cmo=o.cm&&o.cm.length?o.cm:null,cmn=r.cm&&r.cm.length?r.cm:null;
+      if(canon(cmo)!==canon(cmn))ops.push({k:'rf',tid:id,rid:r.id,f:'cm',old:clone(cmo),nw:clone(cmn)});
+      if(canon(o._o)!==canon(r._o))ops.push({k:'rf',tid:id,rid:r.id,f:'_o',old:o._o,nw:r._o})})}
+  for(const key of ['title','collaborators','auth','customColors','sharedThemes'])if(canon(B[key])!==canon(A[key]))ops.push({k:'top',key,old:clone(B[key]),nw:clone(A[key])});
+  return ops}
+function applyOps(ops,undo){let conf=0,done=0;const F=undo?'old':'nw',X=undo?'nw':'old';const resort=new Set();
+  for(const o of (undo?ops.slice().reverse():ops)){
+    if(o.k==='cell'||o.k==='rf'){const t=tableById(o.tid),r=t&&t.rows.find(x=>x.id===o.rid);if(!r){conf++;continue}
+      const cur=o.k==='cell'?r.v[o.c]:(o.f==='cm'?(r.cm&&r.cm.length?r.cm:null):r[o.f]);
+      if(canon(cur)===canon(o[F]))continue;if(canon(cur)!==canon(o[X])){conf++;continue}   // otro usuario la cambió después: no se toca
+      if(o.k==='cell')setCell(r,o.c,clone(o[F]));else if(o.f==='cm'){if(o[F])r.cm=clone(o[F]);else delete r.cm}else{r._o=o[F];resort.add(t)}done++}
+    else if(o.k==='radd'||o.k==='rdel'){const removing=(o.k==='radd')===undo;const t=tableById(o.tid);if(!t){conf++;continue}const i=t.rows.findIndex(x=>x.id===o.row.id);
+      if(removing){if(i<0)continue;if(canon(t.rows[i].v)!==canon(o.row.v)){conf++;continue}t.rows.splice(i,1);checked.delete(o.row.id);BULK_T=Date.now();done++}
+      else{if(i>=0)continue;let at=o.prev?t.rows.findIndex(x=>x.id===o.prev)+1:0;if(at<=0&&o.prev)at=t.rows.length;t.rows.splice(at,0,clone(o.row));done++}}
+    else if(o.k==='tm'){const t=tableById(o.tid);if(!t){conf++;continue}const ctx={conf:0,prefer:'theirs'};const cur=o.key==='columns'?stripCols(t.columns||[]):t[o.key];
+      const res=merge3(o[X],o[F],cur,ctx);conf+=ctx.conf;
+      if(o.key==='columns'){const byId=new Map(t.columns.map(c=>[c.id,c]));t.columns=(res||[]).map(c=>{const lc=byId.get(c.id);if(!lc)return c;for(const k of Object.keys(lc))if(k[0]!=='_'&&!(k in c))delete lc[k];Object.assign(lc,c);return lc})}
+      else if(res===undefined)delete t[o.key];else t[o.key]=res;done++}
+    else if(o.k==='top'){const ctx={conf:0,prefer:'theirs'};S[o.key]=merge3(o[X],o[F],S[o.key],ctx);conf+=ctx.conf;done++}
+    else if(o.k==='tadd'||o.k==='tdel'){const removing=(o.k==='tadd')===undo;
+      if(removing){const t=tableById(o.t.id);if(!t)continue;const mine=new Set(o.t.rows.map(r=>r.id));if(t.rows.some(r=>!mine.has(r.id))||S.tables.length<2){conf++;continue}
+        S.tables=S.tables.filter(x=>x!==t);BULK_T=Date.now();if(S.activeTable===t.id)S.activeTable=S.tables[0].id;done++}
+      else{if(tableById(o.t.id))continue;S.tables.splice(Math.min(o.i,S.tables.length),0,clone(o.t));done++}}}
+  resort.forEach(t=>t.rows.sort((a,b)=>a._o-b._o));FAST.cols.add('*');return {conf,done}}
+function describeOps(ops){const cells=new Map();let ra=0,rd=0,mv=0,cm=0,st=0;
+  for(const o of ops){if(o.k==='cell'){const t=tableById(o.tid),c=t&&t.columns.find(x=>x.id===o.c);const key=o.tid+':'+o.c;
+      if(!cells.has(key))cells.set(key,{c,t,name:c?c.name:'(columna borrada)',rows:new Set(),vals:new Set(),last:null});const g=cells.get(key);g.rows.add(o.rid);g.vals.add(canon(o.old));g.last=o.old}
+    else if(o.k==='radd')ra++;else if(o.k==='rdel')rd++;else if(o.k==='rf')(o.f==='cm'?cm++:mv++);else st++}
+  const li=[];for(const g of cells.values()){let v='';if(g.vals.size===1&&g.c){const s=cellText(g.c,g.last,g.t);v=` → vuelve a «${esc(s||'vacío')}»`}li.push(`<li><b>${esc(g.name)}</b> en ${g.rows.size} fila${g.rows.size>1?'s':''}${v}</li>`)}
+  if(ra)li.push(`<li>Se borran ${ra} fila${ra>1?'s':''} que agregaste</li>`);if(rd)li.push(`<li>Se recuperan ${rd} fila${rd>1?'s':''} que borraste</li>`);
+  if(mv)li.push(`<li>Vuelve el orden de ${mv} fila${mv>1?'s':''}</li>`);if(cm)li.push(`<li>Comentarios en ${cm} fila${cm>1?'s':''}</li>`);if(st)li.push('<li>Cambios de columnas, vistas o configuración</li>');
+  return li.length>8?li.slice(0,8).join('')+`<li>… y ${li.length-8} cambio(s) más</li>`:li.join('')}
+async function undo(){captureOpen();const e=undoStack[undoStack.length-1];if(!e){toast('Nada para deshacer');return}
+  const ok=await confirmBox(`<div>Vas a deshacer <b>tu último cambio</b>:</div><ul style="margin:8px 0 10px 18px;padding:0;line-height:1.6">${describeOps(e.ops)}</ul><div class="muted" style="margin:0">Ese cambio se pierde. Lo que cambiaron otros usuarios no se toca.</div>`,'Deshacer');
+  if(!ok)return;captureOpen();if(undoStack[undoStack.length-1]!==e){toast('Hubo un cambio nuevo: volvé a intentar');return}
+  undoStack.pop();const res=applyOps(e.ops,true);redoStack.push(e);render();
+  toast(res.conf?`Deshecho. ${res.conf} cambio(s) no se revirtieron porque otro usuario los modificó después`:'Deshecho')}
+function redo(){captureOpen();const e=redoStack.pop();if(!e){toast('Nada para rehacer');return}const res=applyOps(e.ops,false);undoStack.push(e);render();
+  toast(res.conf?`Rehecho. ${res.conf} cambio(s) quedaron como los dejó otro usuario`:'Rehecho')}
+
+/* ---------- permisos reforzados ---------- */
+{const _dr=delRows;delRows=async function(ids){BULK_T=Date.now();return _dr(ids)};
+ const _ij=importJSON;importJSON=function(txt){BULK_T=Date.now();return _ij(txt)};
+ const _ic=importCSV;importCSV=function(txt){BULK_T=Date.now();return _ic(txt)};
+ const _cc=cellColorDialog;cellColorDialog=function(c){if(!canCols()){deny();return}return _cc(c)};
+ const _cp=colorPanel;colorPanel=function(a){_cp(a);if(!canWrite())document.querySelectorAll('.pop .rspan select').forEach(s=>s.disabled=true)}}
+function tableMenu(anchor){const t=T();const cc=canWrite()&&canCols(),adm=ROLE==='admin';
+  menu(anchor,[{label:'✎ Renombrar tabla',cls:cc?'':'dis',fn:async()=>{const n=await ask('Renombrar tabla',t.name);if(n){snap();t.name=n;render()}}},
+    {label:'⧉ Duplicar tabla (con datos)',cls:cc?'':'dis',fn:()=>{snap();const nt=clone(t);nt.id=uid();nt.name+=' (copia)';nt.rows.forEach(r=>r.id=uid());S.tables.push(nt);S.activeTable=nt.id;render()}},
+    {label:'⇄ Mover filas marcadas a otra tabla',cls:checked.size&&canWrite()?'':'dis',fn:()=>{BULK_T=Date.now();moveRowsDialog()}},
+    '-',{label:'🗑 Eliminar tabla',cls:adm&&S.tables.length>1?'red':'dis',tip:adm?'':'Solo administradores',fn:async()=>{if(!await confirmBox(`¿Eliminar la tabla <b>${esc(t.name)}</b> con todos sus registros?`))return;BULK_T=Date.now();snap();S.tables=S.tables.filter(x=>x.id!==t.id);S.activeTable=S.tables[0].id;checked.clear();render()}}])}
+function moreMenu(anchor){const adm=ROLE==='admin';
+  menu(anchor,[{label:'⬇ Exportar vista a CSV (Excel)',fn:exportCSV},{label:'⬆ Importar CSV / Excel',cls:canWrite()?'':'dis',fn:()=>pickFile('.csv,.txt,.tsv',importCSV)},'-',
+    {label:'💾 Descargar respaldo completo (JSON)',fn:exportJSON},{label:'♻ Restaurar respaldo (JSON)',cls:adm?'':'dis',tip:adm?'':'Solo administradores',fn:()=>pickFile('.json',importJSON)},'-',
+    {label:'⟲ Deshacer mi último cambio   (Ctrl+Z)',fn:undo},'-',
+    {label:'Restablecer datos de ejemplo',cls:adm?'red':'dis',tip:adm?'':'Solo administradores',fn:async()=>{if(!await confirmBox('Se <b>borrarán todos los registros reales</b> y se reemplazarán por los datos de ejemplo, para <b>todos los usuarios</b>.','Borrar y restablecer'))return;BULK_T=Date.now();snap();{const au=S.auth;S=seed();S.auth=au}checked.clear();sel=null;render()}}])}
+function hidePanel(anchor){
+  const d=openPop(anchor,'<div class="pbox" style="min-width:290px"></div>'),box=d.firstChild;const mv=canCols();
+  const draw=()=>{const v=V();box.innerHTML='<h4>Columnas</h4><div class="lnks"><span class="addlink" data-all>Mostrar todas</span><span class="addlink" data-none>Ocultar todas</span></div>'+
+    T().columns.map((c,i)=>`<div class="hrow" data-i="${i}"><label><input type="checkbox" ${v.hidden.includes(c.id)?'':'checked'}>${ICON(c.type)} ${esc(c.name)}</label>${mv?'<span class="mv" data-up title="Subir">▲</span><span class="mv" data-dn title="Bajar">▼</span>':''}</div>`).join('')};
+  draw();const upd=()=>{save();renderToolbar();renderGrid()};
+  box.addEventListener('change',e=>{const row=e.target.closest('.hrow');const c=T().columns[+row.dataset.i],v=V();if(e.target.checked)v.hidden=v.hidden.filter(h=>h!==c.id);else v.hidden.push(c.id);upd()});
+  box.addEventListener('click',e=>{const v=V(),cols=T().columns;
+    if(e.target.dataset.all!==undefined){v.hidden=[];draw();upd();return}if(e.target.dataset.none!==undefined){v.hidden=cols.map(c=>c.id);draw();upd();return}
+    const row=e.target.closest('.hrow');if(!row||!mv)return;const i=+row.dataset.i;
+    if(e.target.dataset.up!==undefined&&i>0){snap();[cols[i-1],cols[i]]=[cols[i],cols[i-1]];draw();upd()}
+    if(e.target.dataset.dn!==undefined&&i<cols.length-1){snap();[cols[i+1],cols[i]]=[cols[i],cols[i+1]];draw();upd()}})}
+
 (async function boot(){
   const cfg=supaCfg();
   if(cfg.url&&cfg.key){showLoading('Conectando con la base de datos…');try{await sbInit(cfg)}catch(e){console.error(e);SB=null;setTimeout(()=>toast('No se pudo conectar a Supabase: '+(e.message||e)),300)}hideLoading()}
