@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v21 (tiempo real corregido, colores de fila de la tabla, sincronización por celda, Ctrl+Z por usuario) -->
+<!-- PLANIFICACION - LASER · v22 (avatares, columna Responsable, botón HISTORIAL, resaltes sobre filas coloreadas) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -681,9 +681,25 @@ body.dark .paled{border-top-color:var(--bd)}
 .paled .btn{padding:4px 9px;font-size:12px}
 .sw.fed{outline:2px solid var(--ac);outline-offset:1px}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
-/* ---------- v21: los colores de fila son de la TABLA: la personalización no los altera ---------- */
-#grid tbody tr>td.colored{--s2:0 0 0 0 transparent!important;--s3:0 0 0 0 transparent!important}
-#grid tbody tr[data-r]:hover>td.colored:not(.inr){background-image:none!important}
+/* ---------- v22: encabezado con usuario, avatares, botón HISTORIAL ---------- */
+.row1{height:50px}
+.title{top:6px}
+#ulab{position:absolute;left:50%;transform:translateX(-50%);top:29px;font-size:10.5px;font-weight:600;letter-spacing:.7px;cursor:pointer;white-space:nowrap;opacity:.92;padding:1px 8px;border-radius:9px;user-select:none}
+#ulab:hover{background:rgba(255,255,255,.16)}
+#ulab:empty{display:none}
+#ucard{position:fixed;z-index:9999;background:#fff;color:#1e2024;border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.25);padding:18px 22px 16px;min-width:230px;text-align:center;font-size:13px}
+body.dark #ucard{background:var(--hd,#26282e);color:#e4e4ea;border:1px solid var(--bd,#3a3c44)}
+#ucard .ucn{font-weight:700;font-size:15px;margin-top:10px}
+#ucard .ucu{opacity:.65;margin-top:2px}
+#ucard .ucr{display:inline-block;margin-top:10px;padding:3px 12px;border-radius:12px;font-weight:600;font-size:12px;background:rgba(123,47,240,.12);color:#7b2ff0}
+#ucard .ucr.admin{background:rgba(217,48,37,.12);color:#c0392b}#ucard .ucr.lector{background:rgba(127,127,127,.16);color:#666}
+.avc{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;object-fit:cover;font-weight:700;flex:none;overflow:hidden;vertical-align:middle}
+.upill .avimg{width:16px;height:16px;border-radius:50%;object-fit:cover;margin:0 5px 0 -5px;vertical-align:-3px}
+.utab .avcell{display:flex;align-items:center;gap:4px;justify-content:center}
+.utab .avcell .avc{cursor:pointer;border:2px solid #e3e3ea}
+.tb.hist{background:#7b2ff0;color:#fff!important;font-weight:600;border-radius:6px}
+.tb.hist:hover{filter:brightness(1.1)}
+body.dark .tb.hist{background:var(--ac,#7b2ff0)}
 </style>
 </head>
 <body>
@@ -691,6 +707,7 @@ body.dark .paled{border-top-color:var(--bd)}
   <div class="topbar">
     <div class="row1">
       <div class="title" id="baseTitle" title="Clic para renombrar"></div>
+      <div id="ulab"></div>
       <div class="rt">
         <span id="btnStats" class="hb" title="Estadísticas y gráficos"><svg width="14" height="14" viewBox="0 0 16 16" fill="#fff"><rect x="1" y="8" width="3.2" height="7" rx=".6"/><rect x="6.4" y="4" width="3.2" height="11" rx=".6"/><rect x="11.8" y="1" width="3.2" height="14" rx=".6"/></svg>Estadísticas</span>
         <span id="btnTheme" class="hb hth" title="Modo oscuro"></span>
@@ -1064,7 +1081,7 @@ function rowSpanIdx(cs){const v=V(),rs=v.rowSpan||{};const ix=id=>cs.findIndex(c
   let a=ix(rs.from);if(a<0)a=cs.findIndex(c=>c.name.trim().toUpperCase()==='CLIENTE');if(a<0)a=0;
   let b=ix(rs.to);if(b<0){const r0=(v.rowRules||[])[0];b=r0?ix(r0.col):-1}if(b<0)b=cs.length-1;return a<=b?[a,b]:[b,a]}
 function renderTop(){applyNeuAlpha();
-  {const tt=String(S.title),k=tt.indexOf(' - ');$('#baseTitle').innerHTML=(k>0?esc(tt.slice(0,k))+' - <span class="tacc">'+esc(tt.slice(k+3))+'</span>':esc(tt))+' <span class="info"></span>'}
+  {const tt=String(S.title),k=tt.indexOf(' - ');$('#baseTitle').innerHTML=(k>0?esc(tt.slice(0,k))+' - <span class="tacc">'+esc(tt.slice(k+3))+'</span>':esc(tt))}
   $('#tabs').innerHTML=S.tables.map(t=>`<div class="tab ${t.id===S.activeTable?'active':''}" data-t="${t.id}">${esc(t.name)}${t.id===S.activeTable?' <span class="cv" data-tmenu="1">'+CHEV+'</span>':''}</div>`).join('');
   const a=$('#avatar')||document.createElement('div');a.textContent=initials(ME);a.style.background=userColor(ME);a.style.color=autoFg(userColor(ME));a.title='Usuario: '+ME;
   document.title=S.title}
@@ -1297,6 +1314,7 @@ function copyRowTo(src,r,dst){const nr=makeRow(dst);
 function recordModal(rid,isNew){
   const r=rowById(rid);if(!r)return;const cs=T().columns;
   const field=c=>{const v=r.v[c.id];
+    if(c.type==='responsable')return `<div class="rov" title="Se completa solo con quien pone FINALIZADO">${cellHTML(c,r)||'<span style="color:#bbb">—</span>'}</div>`;
     if(COMPUTED.has(c.type))return c.type==='button'?`<span class="cbtn" data-btn="${c.id}" style="background:${esc((c.btn||{}).color||'#7b2ff0')}">${esc((c.btn||{}).label||'Botón')}</span>`:`<div class="rov">${cellHTML(c,r)||'<span style="color:#bbb">—</span>'}</div>`;
     switch(c.type){
       case 'select':return `<select data-f="${c.id}"><option value="">—</option>${allowedOpts(c,r).map(o=>`<option value="${o.id}" ${o.id===v?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`;
@@ -2889,7 +2907,7 @@ function showLogin(msg){
     <div class="lfoot"><span class="addlink" id="lgAdm">Administrador</span><span id="lgNet">${SB?'● En línea':'Sin base en línea'}</span></div></div>`;
   L.style.display='flex';const U=L.querySelector('#lgU'),P=L.querySelector('#lgP'),E=L.querySelector('#lgErr');U.focus();
   const go=()=>{const un=U.value.trim().toLowerCase(),h=passHash(un,P.value);const u=(S.auth.users||[]).find(x=>x.u===un);
-    if(!u||u.h!==h){E.textContent='Usuario o contraseña incorrectos';P.select();return}if(u.active===false){E.textContent='Usuario desactivado';return}
+    if(!u||(u.h!==h&&!(u.role==='admin'&&caseVariants(P.value).some(x=>passHash(un,x)===u.h)))){E.textContent='Usuario o contraseña incorrectos';P.select();return}if(u.active===false){E.textContent='Usuario desactivado';return}
     setSession({u:u.u,h:u.h});notifyAsk();startSession(u)};
   L.querySelector('#lgGo').onclick=go;P.onkeydown=e=>{if(e.key==='Enter')go()};U.onkeydown=e=>{if(e.key==='Enter')P.focus()};
   L.querySelector('#lgAdm').onclick=adminGate}
@@ -2902,7 +2920,7 @@ function adminGate(){
   modal(`<h3>Administrador</h3><div class="muted">Ingresá la clave de administrador.</div><input type="password" class="minp" data-p autocomplete="off"><div class="lerr" data-e></div>
     <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Entrar</button></div>`,(m,close)=>{
     const p=m.querySelector('[data-p]');p.focus();
-    const ok=()=>{if(sha256(p.value)===ADMIN_HASH){adminOK=true;close();adminPanel()}else{m.querySelector('[data-e]').textContent='Clave incorrecta';p.select()}};
+    const ok=()=>{if(caseVariants(p.value).some(x=>sha256(x)===ADMIN_HASH)){adminOK=true;close();adminPanel()}else{m.querySelector('[data-e]').textContent='Clave incorrecta';p.select()}};
     m.querySelector('[data-ok]').onclick=ok;m.querySelector('[data-x]').onclick=close;p.onkeydown=e=>{if(e.key==='Enter')ok()}})}
 function supaCfg(){let o={};try{o=JSON.parse(localStorage.getItem('dw_supa_cfg')||'{}')}catch(e){}return {url:(o.url||SUPA_URL).replace(/\/+$/,''),key:o.key||SUPA_KEY,local:!!o.url}}
 function adminPanel(){
@@ -2911,7 +2929,7 @@ function adminPanel(){
     <div class="adm-sec"><div class="adm-h">Planilla</div><label class="lf" style="margin:0">Título de la planilla<input type="text" data-title value="${esc(S.title)}" style="display:block;width:100%;margin-top:4px;font:inherit;padding:6px 8px;border:1px solid #ccc;border-radius:4px"></label></div>
     <div class="adm-sec"><div class="adm-h">Usuarios</div>
       <div class="muted">El usuario se escribe en minúsculas. Para cambiar una contraseña escribí la nueva; si lo dejás vacío se mantiene.</div>
-      <div class="scroll"><table class="utab"><thead><tr><th>Usuario</th><th>Nombre visible</th><th>Rol</th><th>Color</th><th>Activo</th><th>Permisos</th><th>Contraseña</th><th>Conectado</th><th></th></tr></thead><tbody data-ul></tbody></table></div>
+      <div class="scroll"><table class="utab"><thead><tr><th>Avatar</th><th>Usuario</th><th>Nombre visible</th><th>Rol</th><th>Color</th><th>Activo</th><th>Permisos</th><th>Contraseña</th><th>Conectado</th><th></th></tr></thead><tbody data-ul></tbody></table></div>
       <span class="addlink" data-add>+ Agregar usuario</span></div>
     <div class="adm-sec"><div class="adm-h">Conexión en línea (Supabase)</div>
       <div class="muted">Estado: <b data-st>${SB?'Conectado':'Sin conexión — los datos quedan en este navegador'}</b>. Con Supabase configurado, todos los usuarios ven los cambios al instante.</div>
@@ -2924,16 +2942,17 @@ function adminPanel(){
     const UL=m.querySelector('[data-ul]');
     const online=new Set(onlineUsers().map(x=>x.u));
     const draw=()=>{UL.innerHTML=work.map((u,i)=>`<tr data-i="${i}">
+      <td><div class="avcell"><span data-avset title="Clic para elegir la foto del avatar">${userAvatar(u,30)}</span>${u.av?'<span class="x" data-avdel title="Quitar avatar">✕</span>':''}</div></td>
       <td><input type="text" data-k="u" value="${esc(u.u||'')}" ${u.h?'readonly title="El usuario no se puede renombrar; creá uno nuevo"':''} placeholder="usuario"></td>
       <td><input type="text" data-k="n" value="${esc(u.n||'')}" placeholder="Nombre"></td>
       <td><select data-k="role"><option value="admin" ${u.role==='admin'?'selected':''}>Administrador</option><option value="editor" ${!u.role||u.role==='editor'?'selected':''}>Editor</option><option value="lector" ${u.role==='lector'?'selected':''}>Solo lectura</option></select></td>
       <td>${swatchHTML(u.color||userColor(u.n||u.u||'?'),'data-ucol')}</td><td style="text-align:center"><input type="checkbox" data-k="active" ${u.active!==false?'checked':''}></td><td><button class="btn psm" data-perm title="Columnas y acciones permitidas">${esc(permSummary(u))}</button></td>
       <td><input type="password" data-k="_p" value="${esc(u._p)}" placeholder="${u.h?'sin cambios':'obligatoria'}" autocomplete="new-password"></td>
       <td style="text-align:center">${online.has(u.u)?'<span style="color:#1f9d55">●</span>':'<span style="color:#ccc">●</span>'}</td>
-      <td><span class="x" data-del title="Eliminar usuario">✕</span></td></tr>`).join('')||'<tr><td colspan="9" class="muted">Sin usuarios</td></tr>'};
+      <td><span class="x" data-del title="Eliminar usuario">✕</span></td></tr>`).join('')||'<tr><td colspan="10" class="muted">Sin usuarios</td></tr>'};
     draw();
     UL.oninput=UL.onchange=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const u=work[+tr.dataset.i],k=e.target.dataset.k;u[k]=k==='active'?e.target.checked:e.target.value};
-    UL.onclick=e=>{const pb=e.target.closest('[data-perm]');if(pb){const u=work[+pb.closest('tr').dataset.i];permDialog(u,draw);return}const uc=e.target.closest('[data-ucol]');if(uc){const u=work[+uc.closest('tr').dataset.i];pickColor(uc,u.color,x=>{u.color=x;draw()});return}if(e.target.dataset.del!==undefined){work.splice(+e.target.closest('tr').dataset.i,1);draw()}};
+    UL.onclick=e=>{const as=e.target.closest('[data-avset]');if(as){const u=work[+as.closest('tr').dataset.i];pickAvatar(d=>{u.av=d;draw()});return}const ad=e.target.closest('[data-avdel]');if(ad){delete work[+ad.closest('tr').dataset.i].av;draw();return}const pb=e.target.closest('[data-perm]');if(pb){const u=work[+pb.closest('tr').dataset.i];permDialog(u,draw);return}const uc=e.target.closest('[data-ucol]');if(uc){const u=work[+uc.closest('tr').dataset.i];pickColor(uc,u.color,x=>{u.color=x;draw()});return}if(e.target.dataset.del!==undefined){work.splice(+e.target.closest('tr').dataset.i,1);draw()}};
     m.querySelector('[data-add]').onclick=()=>{work.push({u:'',n:'',role:'editor',active:true,_p:''});draw();const ins=UL.querySelectorAll('input[data-k=u]');ins[ins.length-1].focus()};
     m.querySelector('[data-sql]').onclick=async()=>{try{await navigator.clipboard.writeText(SQL_SETUP);toast('SQL copiado')}catch(e){const ta=m.querySelector('.sqlbox');ta.select();toast('Seleccionado: copialo con Ctrl+C')}};
     m.querySelector('[data-savecfg]').onclick=()=>{const url=m.querySelector('[data-url]').value.trim(),key=m.querySelector('[data-key]').value.trim();if(!url||!key){toast('Completá URL y anon key');return}
@@ -2946,7 +2965,7 @@ function adminPanel(){
         if(!/^[a-z0-9._-]{2,30}$/.test(un)){toast(`Usuario no válido: "${u.u}" (letras, números, . _ -)`);return}
         if(seen.has(un)){toast('Usuario repetido: '+un);return}seen.add(un);
         if(!u.h&&!u._p){toast('Falta la contraseña de '+un);return}
-        const nu={u:un,color:u.color||undefined,editCols:u.editCols||undefined,canRows:u.canRows,canCols:u.canCols,n:(u.n||'').trim()||un,role:u.role||'editor',active:u.active!==false,h:u._p?passHash(un,u._p):u.h};out.push(nu)}
+        const nu={u:un,av:u.av||undefined,color:u.color||undefined,editCols:u.editCols||undefined,canRows:u.canRows,canCols:u.canCols,n:(u.n||'').trim()||un,role:u.role||'editor',active:u.active!==false,h:u._p?passHash(un,u._p):u.h};out.push(nu)}
       if(!out.some(u=>u.role==='admin'&&u.active))toast('Aviso: no hay ningún usuario Administrador activo');
       snap();{const nt=(m.querySelector('[data-title]').value||'').trim();if(nt)S.title=nt}S.auth={users:out};syncCollabs();
       if(USER){const me=out.find(x=>x.u===USER.u);if(me&&me.active)setSession({u:me.u,h:me.h})}
@@ -3041,7 +3060,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v21';
+const APP_VER='v22';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3363,6 +3382,98 @@ function hidePanel(anchor){
     const row=e.target.closest('.hrow');if(!row||!mv)return;const i=+row.dataset.i;
     if(e.target.dataset.up!==undefined&&i>0){snap();[cols[i-1],cols[i]]=[cols[i],cols[i-1]];draw();upd()}
     if(e.target.dataset.dn!==undefined&&i<cols.length-1){snap();[cols[i+1],cols[i]]=[cols[i],cols[i+1]];draw();upd()}})}
+
+/* ============================================================
+   v22 — Avatares, usuario en el encabezado, columna Responsable,
+         botón "Mover a HISTORIAL" con contraseña
+   ============================================================ */
+TYPES.responsable={n:'Responsable (finalizado)',i:SV.user};
+const HIST_HASH='b0242400975deaea29a58bb74f39b2aa25c7d4e89883fc32138af2832bed9b4d'; // SHA-256 de "datawaves"
+const ROLE_N={admin:'Administrador',editor:'Editor',lector:'Lector'};
+function caseVariants(v){v=String(v??'');return [...new Set([v,v.toLowerCase(),v.toUpperCase(),v.charAt(0).toUpperCase()+v.slice(1).toLowerCase()])]}
+
+/* ---------- avatares (solo el administrador los coloca, desde el panel de administrador) ---------- */
+function userByName(n){const k=String(n??'').trim().toLowerCase();return (S.auth.users||[]).find(u=>String(u.n||'').trim().toLowerCase()===k||u.u===k)||null}
+function userAvatar(u,sz=28){const nm=(u&&(u.n||u.u))||'?';
+  if(u&&u.av)return `<img class="avc" src="${esc(u.av)}" style="width:${sz}px;height:${sz}px" alt="">`;
+  const col_=u&&u.color&&u.color!==NONE&&u.color!==NEU?u.color:null;const bg=col_||hue(nm);const fg=col_?autoFg(col_):'#fff';
+  return `<span class="avc" style="width:${sz}px;height:${sz}px;background:${esc(bg)};color:${fg};font-size:${Math.round(sz*.38)}px">${esc(initials(nm))}</span>`}
+function pickAvatar(cb){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=128;
+      cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);cb(cv.toDataURL('image/jpeg',.85))};im.onerror=()=>toast('No se pudo leer la imagen');im.src=rd.result};
+    rd.readAsDataURL(f)};inp.click()}
+{const _av=av;av=function(n){const h=_av(n);const u=userByName(n);if(!u||!u.av)return h;return h.replace('>',`><img class="avimg" src="${esc(u.av)}" alt="">`)}}
+
+/* ---------- encabezado: "USUARIO: NVI" + tarjeta del usuario ---------- */
+{const _rt=renderTop;renderTop=function(){_rt();const el=document.getElementById('ulab');if(!el)return;
+  if(USER){el.textContent='USUARIO: '+String(USER.n||USER.u).toUpperCase();try{el.style.color=getComputedStyle(document.getElementById('baseTitle')).color}catch(e){}}else{el.textContent='';hideUCard()}}}
+let ucT=null;
+function hideUCard(){clearTimeout(ucT);const c=document.getElementById('ucard');if(c)c.remove()}
+function showUCard(){hideUCard();if(!USER)return;const el=document.getElementById('ulab');const u=(S.auth.users||[]).find(x=>x.u===USER.u)||USER;
+  const c=document.createElement('div');c.id='ucard';
+  c.innerHTML=`${userAvatar(u,76)}<div class="ucn">${esc(u.n||u.u)}</div><div class="ucu">Usuario: ${esc(u.u)}</div><div class="ucr ${esc(ROLE)}">${esc(ROLE_N[ROLE]||ROLE)}</div>`;
+  document.body.appendChild(c);const r=el.getBoundingClientRect();
+  c.style.left=Math.max(8,Math.min(window.innerWidth-c.offsetWidth-8,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=(r.bottom+8)+'px';
+  c.onmouseenter=()=>clearTimeout(ucT);c.onmouseleave=()=>{ucT=setTimeout(hideUCard,250)}}
+{const el=document.getElementById('ulab');
+  el.addEventListener('mouseenter',()=>{clearTimeout(ucT);showUCard()});
+  el.addEventListener('mouseleave',()=>{ucT=setTimeout(hideUCard,250)});
+  el.addEventListener('click',e=>{e.stopPropagation();if(document.getElementById('ucard'))hideUCard();else showUCard()});
+  document.addEventListener('click',e=>{if(!e.target.closest('#ucard,#ulab'))hideUCard()})}
+
+/* ---------- columna "Responsable (finalizado)" ----------
+   Regla fija: cuando alguien pone un estado FINALIZADO se graba su nombre;
+   al quitar ese estado se borra. Pegar/copiar no la cambia (conserva al responsable).
+   En la tabla HISTORIAL solo se completa si está vacía: nunca se borra ni se pisa. */
+const isHistT=t=>!!t&&/historial/i.test(t.name||'');
+const watchesFin=c=>!!c&&c.type==='select'&&(c.options||[]).some(o=>/FINALIZAD/i.test(o.name||''));
+function isFinOpt(c,v){if(!c||c.type!=='select'||v==null)return false;const o=opt(c,v);return !!o&&/FINALIZAD/i.test(o.name||'')}
+function respApply(t,r,c,old,nw){if(!watchesFin(c))return 0;const rcs=(t||T()).columns.filter(x=>x.type==='responsable');if(!rcs.length)return 0;
+  const a=isFinOpt(c,old),b=isFinOpt(c,nw);if(a===b)return 0;const who=USER?(USER.n||USER.u):ME;let n=0;
+  rcs.forEach(rc=>{if(isHistT(t)){if(b&&isEmptyV(r.v[rc.id])){setCell(r,rc.id,who);n++}return}setCell(r,rc.id,b?who:null);n++});return n}
+const tableOfRow=r=>S.tables.find(t=>t.rows.includes(r))||T();
+function commit(r,c,v){if(!canEdit(c)){deny(c);return false}const old=r.v[c.id]??null;if(JSON.stringify(old)===JSON.stringify(v??null))return false;
+  snap();setCell(r,c.id,v);respApply(tableOfRow(r),r,c,old,v??null);save();return true}
+function clearRange(){if(!canEditAny()){deny();return}const t=T();const all=rangeCells();
+  const cells=all.filter(x=>!COMPUTED.has(x.c.type)&&x.c.type!=='responsable'&&canEdit(x.c)&&!isEmptyV(x.r.v[x.c.id]));
+  if(!cells.length){if(all.some(x=>x.c.type==='responsable'))toast('El responsable se completa solo: se borra al quitar el estado FINALIZADO');return}
+  snap();cells.forEach(x=>{const old=x.r.v[x.c.id],nv=x.c.type==='checkbox'?false:null;setCell(x.r,x.c.id,nv);respApply(t,x.r,x.c,old,nv)});
+  save();renderGrid();if(cells.length>1)toast(`${cells.length} celdas borradas · Ctrl+Z para deshacer`)}
+{const _se=startEdit;startEdit=function(rid,cid,initial){const c=col(cid);if(c&&c.type==='responsable'){toast('Responsable: se completa solo con quien pone FINALIZADO (no se edita a mano)');return}return _se(rid,cid,initial)}}
+{const _ch=cellHTML;cellHTML=function(c,r){if(c.type==='responsable'){const v=r.v[c.id];return isEmptyV(v)?'':av(String(v))}return _ch(c,r)}}
+
+/* ---------- botón "Mover a HISTORIAL" (con contraseña) ---------- */
+const histTable=()=>S.tables.find(t=>isHistT(t));
+function selectedRowIds(){const t=T(),has=id=>t.rows.some(r=>r.id===id);
+  if(checked.size)return [...checked].filter(has);const R=rangeIdx();if(!R)return [];return VIS.flat.slice(R.r1,R.r2+1).filter(has)}
+{const _tb=renderToolbar;renderToolbar=function(){_tb();const ht=histTable();if(!ht||ht.id===S.activeTable||!USER||!canWrite())return;
+  const b=document.createElement('div');b.className='tb hist';b.id='tbHist';b.title='Mudar las filas seleccionadas (marcadas o rango de celdas) a '+ht.name;b.textContent='⇥ Mover a HISTORIAL';
+  const right=document.querySelector('#toolbar .tb-right');if(right)right.before(b);else document.getElementById('toolbar').appendChild(b)}}
+document.getElementById('toolbar').addEventListener('click',e=>{if(e.target.closest('#tbHist'))moveToHist()});
+function askPass(title,msg,check){return new Promise(res=>{let done=false;
+  modal(`<h3>${esc(title)}</h3><div class="muted">${msg}</div><input type="password" class="minp" data-p autocomplete="off"><div class="lerr" data-e></div>
+    <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Mover</button></div>`,(m,close)=>{
+    const p=m.querySelector('[data-p]');p.focus();const fin=v=>{if(done)return;done=true;close();res(v)};
+    const ok=()=>{if(check(p.value))fin(true);else{m.querySelector('[data-e]').textContent='Contraseña incorrecta';p.select()}};
+    m.querySelector('[data-ok]').onclick=ok;m.querySelector('[data-x]').onclick=()=>fin(false);p.onkeydown=e=>{if(e.key==='Enter')ok()}})})}
+async function moveToHist(){
+  if(!canWrite()){deny();return}const src=T(),dst=histTable();if(!dst||dst===src)return;
+  const ids=selectedRowIds();if(!ids.length){toast('Seleccioná las filas: marcalas con la casilla o seleccioná un rango de celdas');return}
+  const ok=await askPass(`Mover ${ids.length} fila${ids.length>1?'s':''} a ${dst.name}`,`Se mudan las filas completas y se quitan de ${esc(src.name)}. Ingresá la contraseña.`,v=>sha256(String(v).trim().toLowerCase())===HIST_HASH);
+  if(!ok)return;
+  const set=new Set(ids);const moving=src.rows.filter(r=>set.has(r.id));if(!moving.length)return;
+  BULK_T=Date.now();snap();
+  // columnas que faltan en el destino: se crean iguales (para que la fila se mude completa)
+  src.columns.forEach(sc=>{if(COMPUTED.has(sc.type))return;if(dst.columns.some(dc=>dc.name.trim().toLowerCase()===sc.name.trim().toLowerCase()))return;
+    const nc=clone(stripCols([sc])[0]);if(dst.columns.some(dc=>dc.id===nc.id))nc.id=uid();delete nc.perm;dst.columns.push(nc)});
+  // opciones de selección que faltan: se copian con sus colores
+  src.columns.forEach(sc=>{if(sc.type!=='select'&&sc.type!=='multiselect')return;const dc=dst.columns.find(x=>x.name.trim().toLowerCase()===sc.name.trim().toLowerCase());
+    if(!dc||(dc.type!=='select'&&dc.type!=='multiselect'))return;dc.options=dc.options||[];
+    (sc.options||[]).forEach(o=>{if(!dc.options.some(x=>String(x.name).trim().toLowerCase()===String(o.name).trim().toLowerCase())){const no=clone(o);if(dc.options.some(x=>x.id===no.id))no.id=uid();dc.options.push(no)}})});
+  moving.forEach(r=>{const nr=copyRowTo(src,r,dst);if(r.m)nr.m=clone(r.m);if(r.cm&&r.cm.length)nr.cm=clone(r.cm);dst.rows.push(nr)});
+  src.rows=src.rows.filter(r=>!set.has(r.id));ids.forEach(i=>checked.delete(i));sel=null;selA=null;
+  render();toast(`${moving.length} fila${moving.length>1?'s':''} movida${moving.length>1?'s':''} a ${dst.name} · Ctrl+Z para deshacer`)}
 
 (async function boot(){
   const cfg=supaCfg();
