@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v23 (color Radioactivo, avatares, columna Responsable, botón HISTORIAL) -->
+<!-- PLANIFICACION - LASER · v25 (íconos en el encabezado, estadísticas con desglose por estado) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -681,27 +681,99 @@ body.dark .paled{border-top-color:var(--bd)}
 .paled .btn{padding:4px 9px;font-size:12px}
 .sw.fed{outline:2px solid var(--ac);outline-offset:1px}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
-/* ---------- v23: color RADIOACTIVO (alterna cada 0,5 s con fundido rápido) ---------- */
-#grid td.rad{background-color:var(--r1)!important;color:#1e2024;transition:background-color .18s ease,color .18s ease}
-body.radB #grid td.rad{background-color:var(--r2)!important}
-body.radB #grid td.rad.rtr{color:inherit!important}
-.radsw{background-color:var(--r1)!important;transition:background-color .18s ease;background-image:none!important}
-body.radB .radsw{background-color:var(--r2)!important}
+/* ---------- v25: íconos del encabezado ---------- */
+#app .rt .hico,body.dark #app .rt .hico,body.mid #app .rt .hico,body.soft #app .rt .hico{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--hic,inherit)!important;opacity:.72;padding:6px 7px!important;border-radius:6px}
+#app .rt .hico:hover,body.dark #app .rt .hico:hover{opacity:1;background:rgba(127,127,127,.18)!important}
+#app .rt .hico svg rect,#app .rt .hico svg path[fill]:not([fill="none"]),#app .rt .hico svg circle[fill]{fill:currentColor}
+#app .rt .hico svg{display:block}
+#app .rt{align-items:center}
+.rt .hsep{width:1px;height:18px;background:var(--hic,currentColor);opacity:.25;margin:0 4px;display:inline-block}
+#btnFade.hico.on{outline:none!important;opacity:1;background:rgba(127,127,127,.22)!important}
+/* ---------- v25: estadísticas ---------- */
+.stinfo{font-size:12px;opacity:.8;margin:-4px 0 10px}
+.stkpi{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kpi.kst{border-left:5px solid #999;min-width:120px}
+.kpi b i{font-style:normal;font-size:13px;font-weight:600;opacity:.6;margin-left:6px}
+.xwrap{overflow:auto;max-height:52vh;min-width:min(760px,86vw)}
+.xtab{border-collapse:collapse;width:100%;font-size:12.5px}
+.xtab th,.xtab td{padding:6px 9px;border-bottom:1px solid rgba(127,127,127,.18);text-align:right;white-space:nowrap}
+.xtab th{position:sticky;top:0;background:var(--card,#fff);font-size:11.5px;font-weight:600;opacity:.95;z-index:1}
+.xtab th:first-child,.xtab td.sgn,.xtab tfoot td:first-child{text-align:left}
+.xtab td.sgn{max-width:220px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.xtab td i{font-style:normal;opacity:.6;margin-left:5px;font-size:11.5px}
+.xtab td.z{opacity:.35}
+.xtab td.stt{font-weight:700}
+.xtab tfoot td{font-weight:700;border-top:2px solid rgba(127,127,127,.35);border-bottom:none;position:sticky;bottom:0;background:var(--card,#fff)}
+.xtab tbody tr:hover td{background:rgba(127,127,127,.08)}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.sbcol{width:150px;min-width:120px}
+.sbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(127,127,127,.15)}
+.sbar span{display:block;height:100%}
+body.dark .stbar,body.dark .stinfo{color:var(--tx)}
+/* ---------- v24: color RADIOACTIVO (base + respiración, velocidad y suavidad) ---------- */
+@keyframes rad0{0%,85%{background-color:var(--r1)}100%{background-color:var(--r2)}}
+@keyframes rad1{0%,55%{background-color:var(--r1)}100%{background-color:var(--r2)}}
+@keyframes rad2{0%,20%{background-color:var(--r1)}100%{background-color:var(--r2)}}
+@keyframes rad3{0%{background-color:var(--r1)}100%{background-color:var(--r2)}}
+#grid td.rad{background-color:var(--r1);color:#1e2024}
+#grid td.rad.rtr{color:inherit}
+.radsw{background-color:var(--r1)!important;background-image:none!important}
 .radsw.rtr{box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
 .radsw svg,.radico svg{display:block}
 .palrad{border-bottom:1px solid rgba(127,127,127,.2);padding-bottom:6px;margin-bottom:6px}
 .palrad .radbtn{display:flex;align-items:center;gap:7px;cursor:pointer;padding:4px 6px;border-radius:6px;font-weight:600}
-.palrad .radbtn:hover,.palrad .radbtn.on{background:rgba(255,200,0,.18)}
+.palrad .radbtn:hover,.palrad .radbtn.on{background:rgba(255,200,0,.16)}
 .palrad .radico{width:20px;height:20px;border-radius:50%;background:#ffd400;color:#1e2024;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .palrad .pn{font-weight:400;opacity:.6;font-size:11px}
 .radopts{padding:6px 4px 2px}
-.radrow{display:flex;align-items:center;gap:5px;margin:5px 0;flex-wrap:wrap}
-.radrow>b{width:52px;font-size:11.5px;font-weight:600}
-.radrow .rsw{width:18px;height:18px;border-radius:4px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
-.radrow .rsw.on{outline:2px solid #7b2ff0;outline-offset:1px}
-.radrow .rsw.tr{background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 50%/8px 8px;color:#333}
-.radrow input[type=color]{width:26px;height:20px;padding:0;border:none;background:none;cursor:pointer}
-.radprev{flex:1;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#1e2024}
+.radslots{display:flex;gap:8px;margin-bottom:6px}
+.radslot{flex:1;display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:7px;cursor:pointer;border:1.5px solid rgba(127,127,127,.25);font-size:12px;font-weight:600}
+.radslot.act{border-color:#f28b7b;box-shadow:0 0 0 2px rgba(242,139,123,.25)}
+.radslot .rsq{width:20px;height:20px;border-radius:5px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.radslot .rsq.tr{background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 50%/8px 8px!important}
+.radslot .rtrb{margin-left:auto;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:rgba(127,127,127,.18);white-space:nowrap}
+.radhint{font-size:11px;opacity:.65;margin:0 0 6px}
+.radrow{display:flex;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}
+.radrow>b{width:68px;font-size:11.5px;font-weight:600}
+.radrow input[type=range]{flex:1;min-width:120px}
+.radrow .rval{width:46px;text-align:right;font-size:11.5px;font-weight:600}
+.radseg{display:flex;flex:1;border-radius:6px;overflow:hidden;border:1px solid rgba(127,127,127,.3)}
+.radseg span{flex:1;text-align:center;font-size:11px;padding:4px 2px;cursor:pointer}
+.radseg span.on{background:#494B50;color:#fff}
+.radprev{flex:1;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#1e2024}
+/* ---------- v24: barra y solapas ---------- */
+.tb.on,body.dark .tb.on,body.soft .tb.on,body.mid .tb.on{background:#494B50!important;color:#fff!important}
+.tb.on:hover,body.dark .tb.on:hover{background:#55575d!important}
+.tb .tbn{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:rgba(255,255,255,.22);font-size:10.5px;margin-left:2px;padding:0 4px}
+td.rn .rchk,tr:hover td.rn .rchk,tr.chk td.rn .rchk,td.rn .exp,tr:hover td.rn .exp,th.rn #chkAll,th.rn .hd svg{display:none!important}
+.tab-add{padding:0!important;align-self:flex-end}
+/* ---------- v24: tarjeta de usuario ---------- */
+body #ucard .ucr,body #ucard .ucr.admin,body #ucard .ucr.lector,body #ucard .ucr.editor{background:rgba(127,127,127,.12);color:#8b8d94}
+#ucard .ucacts{display:flex;flex-direction:column;gap:6px;margin-top:14px;border-top:1px solid rgba(127,127,127,.2);padding-top:12px}
+#ucard .ucacts button{border:none;border-radius:6px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;background:rgba(127,127,127,.14);color:inherit}
+#ucard .ucacts button:hover{background:rgba(127,127,127,.24)}
+#ucard .ucacts button.red{color:#e5534b}
+.dri.sub{padding-left:28px!important;font-size:.94em}
+/* ---------- v24: banco de avatares ---------- */
+.avbank{display:grid;grid-template-columns:repeat(auto-fill,64px);gap:10px;max-height:46vh;overflow:auto;padding:4px 2px 8px;min-width:min(480px,80vw)}
+.avbank .avi{position:relative;width:64px;height:64px;cursor:pointer}
+.avbank .avi img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid transparent;display:block}
+.avbank .avi.on img{border-color:#f28b7b}
+.avbank .avi:hover img{border-color:rgba(127,127,127,.5)}
+.avbank .avi .avx{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#e5534b;color:#fff;font-size:10px;display:none;align-items:center;justify-content:center}
+.avbank .avi:hover .avx{display:flex}
+.avbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* ---------- v24: avisos de chat fijos abajo ---------- */
+#chatbars{position:fixed;bottom:0;right:84px;z-index:3400;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(100vw - 100px);pointer-events:none}
+.cbar{pointer-events:auto;width:300px;background:var(--ac,#7b2ff0);color:#fff;border-radius:9px 9px 0 0;padding:9px 12px;display:flex;align-items:center;gap:9px;cursor:pointer;box-shadow:0 -4px 20px rgba(0,0,0,.25);font-size:13px}
+.cbar:hover{filter:brightness(1.08)}
+.cbar .cbt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar .cbt b{margin-right:4px}
+.cbar .cbn{background:#fff;color:#1e2024;border-radius:10px;font-size:11px;font-weight:700;padding:1px 7px}
+.cbar .cbx{opacity:.85;padding:0 2px;font-size:13px}.cbar .cbx:hover{opacity:1}
+.cbar.new{animation:cbpulse 1s ease-in-out 3}
+@keyframes cbpulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#chatpops{display:none!important}
 /* ---------- v22: encabezado con usuario, avatares, botón HISTORIAL ---------- */
 .row1{height:50px}
 .title{top:6px}
@@ -730,9 +802,12 @@ body.dark .tb.hist{background:var(--ac,#7b2ff0)}
       <div class="title" id="baseTitle" title="Clic para renombrar"></div>
       <div id="ulab"></div>
       <div class="rt">
-        <span id="btnStats" class="hb" title="Estadísticas y gráficos"><svg width="14" height="14" viewBox="0 0 16 16" fill="#fff"><rect x="1" y="8" width="3.2" height="7" rx=".6"/><rect x="6.4" y="4" width="3.2" height="11" rx=".6"/><rect x="11.8" y="1" width="3.2" height="14" rx=".6"/></svg>Estadísticas</span>
-        <span id="btnTheme" class="hb hth" title="Modo oscuro"></span>
-        <span id="btnFade" class="hb hth" title="Ajustar tema"></span>
+        <span id="btnTop" class="hb hico" title="Ir arriba de todo"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 10.5 8 6l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span id="btnBot" class="hb hico" title="Ir abajo de todo"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 5.5 8 10l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span id="btnStats" class="hb hico" title="Estadísticas y gráficos"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="9" width="3" height="5.5" rx=".6"/><rect x="6.5" y="5.5" width="3" height="9" rx=".6"/><rect x="11.5" y="2" width="3" height="12.5" rx=".6"/></svg></span>
+        <span class="hsep"></span>
+        <span id="btnTheme" class="hb hth hico" title="Modo oscuro"></span>
+        <span id="btnFade" class="hb hth hico" title="Ajustar tema"></span>
         <span id="btnMenu" class="hb hmenu" title="Menú"><svg width="18" height="16" viewBox="0 0 18 16"><rect y="1" width="18" height="2.2" rx="1.1" fill="#fff"/><rect y="6.9" width="18" height="2.2" rx="1.1" fill="#fff"/><rect y="12.8" width="18" height="2.2" rx="1.1" fill="#fff"/></svg><b id="menuBadge" class="bdg"></b></span>
       </div>
     </div>
@@ -2743,7 +2818,7 @@ function drawer(){if(!USER)return;if(document.getElementById('drawer')){closeDra
   const role={admin:'Administrador',editor:'Editor',lector:'Solo lectura'}[ROLE]||'';
   const ic={adm:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/></svg>',out:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
     chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',help:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z"/><circle cx="12" cy="9" r="2.5"/></svg>'};
-  const draw=helpOpen=>{const on=onlineUsers().filter(x=>x.u!==USER.u);
+  const draw=(helpOpen,acctOpen)=>{const on=onlineUsers().filter(x=>x.u!==USER.u);
     D.innerHTML=`<div class="drh"><span>Menú</span><span class="chx" data-close>✕</span></div>
     <div class="dru">${av(ME)}<div><b>${esc(USER.u)}</b><span>${role}</span></div></div>
     <div class="drl">
@@ -2752,13 +2827,15 @@ function drawer(){if(!USER)return;if(document.getElementById('drawer')){closeDra
       <div class="dri" data-a="chat"><span>Chat</span><b class="cbd"></b>${ic.chat}</div>
       <div class="dri red" data-a="help"><span>Necesito asistencia</span>${ic.help}</div>
       ${helpOpen?`<div class="drhelp"><div class="muted">Elegí a quién avisar.</div>${on.length?on.map(x=>`<div class="callu" data-u="${esc(x.u)}">${av(x.n||nameOf(x.u))}<span style="flex:1"></span><span class="callgo">Avisar</span></div>`).join(''):'<div class="muted">No hay otros usuarios conectados.</div>'}</div>`:''}
-      <div class="dri" data-a="logout"><span>Cerrar sesión</span>${ic.out}</div>
+      <div class="dri" data-a="acct"><span>Cuenta</span>${ic.out}</div>
+      ${acctOpen?`<div class="dracct"><div class="dri sub" data-a="switch"><span>⇄ Cambiar de usuario</span></div><div class="dri sub red" data-a="logout"><span>⏻ Cerrar sesión</span></div></div>`:''}
     </div>`;updateChatBadge()};
   draw(false);requestAnimationFrame(()=>D.classList.add('open'));
   D.onclick=e=>{if(e.target.closest('[data-close]')){closeDrawer();return}const u=e.target.closest('.callu');if(u){closeDrawer();sendAlert(u.dataset.u);return}
     const it=e.target.closest('.dri');if(!it)return;const a=it.dataset.a;
-    if(a==='help'){notifyAsk();draw(!D.querySelector('.drhelp'));return}
-    closeDrawer();if(a==='admin')adminGate();else if(a==='prefs')prefsModal();else if(a==='logout')logout();else if(a==='chat'){if(!chatOpen)chatPanel()}}}
+    if(a==='help'){notifyAsk();draw(!D.querySelector('.drhelp'),!!D.querySelector('.dracct'));return}
+    if(a==='acct'){draw(!!D.querySelector('.drhelp'),!D.querySelector('.dracct'));return}
+    closeDrawer();if(a==='admin')adminGate();else if(a==='prefs')prefsModal();else if(a==='logout')logout();else if(a==='switch')switchUser();else if(a==='chat'){if(!chatOpen)chatPanel()}}}
 
 /* --- escala de color (transición entre dos colores según el número) --- */
 let SCALE_CACHE={};
@@ -2823,7 +2900,7 @@ if(UI.thBase==null)UI.thBase=canon(snapUI());buildFader();applyUI();document.get
 /* ---------- toolbar y barra superior ---------- */
 $('#toolbar').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;
   ({tbView:()=>viewMenu(b),tbFilter:()=>filterPanel(b),tbSort:()=>sortPanel(b),tbGroup:()=>groupPanel(b),tbHide:()=>hidePanel(b),tbColor:()=>colorPanel(b),
-    tbHeight:()=>heightMenu(b),tbShare:exportCSV,tbMore:()=>moreMenu(b),tbDelChk:()=>delRows([...checked]),tbClrChk:()=>{checked.clear();renderGrid();renderToolbar()},
+    tbHeight:()=>heightMenu(b),tbShare:()=>shareMenu(b),tbMore:()=>moreMenu(b),tbDelChk:()=>delRows([...checked]),tbClrChk:()=>{checked.clear();renderGrid();renderToolbar()},
     tbSearch:()=>{const sb=$('#searchBox');if(sb.style.display==='block'&&!sb.value)sb.style.display='none';else{sb.style.display='block';sb.focus()}}}[b.id]||(()=>{}))()});
 $('#toolbar').addEventListener('input',e=>{if(e.target.id==='searchBox'){search=e.target.value;renderGrid()}});
 $('#toolbar').addEventListener('keydown',e=>{if(e.target.id==='searchBox'&&e.key==='Escape'){search='';e.target.value='';e.target.style.display='none';renderGrid()}});
@@ -2973,7 +3050,7 @@ function adminPanel(){
       <td><span class="x" data-del title="Eliminar usuario">✕</span></td></tr>`).join('')||'<tr><td colspan="10" class="muted">Sin usuarios</td></tr>'};
     draw();
     UL.oninput=UL.onchange=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const u=work[+tr.dataset.i],k=e.target.dataset.k;u[k]=k==='active'?e.target.checked:e.target.value};
-    UL.onclick=e=>{const as=e.target.closest('[data-avset]');if(as){const u=work[+as.closest('tr').dataset.i];pickAvatar(d=>{u.av=d;draw()});return}const ad=e.target.closest('[data-avdel]');if(ad){delete work[+ad.closest('tr').dataset.i].av;draw();return}const pb=e.target.closest('[data-perm]');if(pb){const u=work[+pb.closest('tr').dataset.i];permDialog(u,draw);return}const uc=e.target.closest('[data-ucol]');if(uc){const u=work[+uc.closest('tr').dataset.i];pickColor(uc,u.color,x=>{u.color=x;draw()});return}if(e.target.dataset.del!==undefined){work.splice(+e.target.closest('tr').dataset.i,1);draw()}};
+    UL.onclick=e=>{const as=e.target.closest('[data-avset]');if(as){const u=work[+as.closest('tr').dataset.i];avatarChooser(u.av,d=>{if(d)u.av=d;else delete u.av;draw()});return}const ad=e.target.closest('[data-avdel]');if(ad){delete work[+ad.closest('tr').dataset.i].av;draw();return}const pb=e.target.closest('[data-perm]');if(pb){const u=work[+pb.closest('tr').dataset.i];permDialog(u,draw);return}const uc=e.target.closest('[data-ucol]');if(uc){const u=work[+uc.closest('tr').dataset.i];pickColor(uc,u.color,x=>{u.color=x;draw()});return}if(e.target.dataset.del!==undefined){work.splice(+e.target.closest('tr').dataset.i,1);draw()}};
     m.querySelector('[data-add]').onclick=()=>{work.push({u:'',n:'',role:'editor',active:true,_p:''});draw();const ins=UL.querySelectorAll('input[data-k=u]');ins[ins.length-1].focus()};
     m.querySelector('[data-sql]').onclick=async()=>{try{await navigator.clipboard.writeText(SQL_SETUP);toast('SQL copiado')}catch(e){const ta=m.querySelector('.sqlbox');ta.select();toast('Seleccionado: copialo con Ctrl+C')}};
     m.querySelector('[data-savecfg]').onclick=()=>{const url=m.querySelector('[data-url]').value.trim(),key=m.querySelector('[data-key]').value.trim();if(!url||!key){toast('Completá URL y anon key');return}
@@ -3081,7 +3158,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v23';
+const APP_VER='v25';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3497,46 +3574,222 @@ async function moveToHist(){
   render();toast(`${moving.length} fila${moving.length>1?'s':''} movida${moving.length>1?'s':''} a ${dst.name} · Ctrl+Z para deshacer`)}
 
 /* ============================================================
-   v23 — Color RADIOACTIVO: alterna entre dos colores cada 0,5 s con un
-   fundido rápido (el 2.º puede ser transparente → efecto "respiración").
-   Disponible en colores de fila (reglas) y colores de celda.
-   Valor guardado: "rad:#ff2d2d,transparent"
+   v24 — Radioactivo (paleta completa, velocidad y suavidad), barra más
+   limpia, desplegables siempre completos, cuenta, banco de avatares,
+   avisos de chat fijos abajo
    ============================================================ */
+/* ---------- color RADIOACTIVO ----------
+   Valor: "rad:<base>,<respiración>,<ms por fase>,<suavidad 0-3>"
+   Suavidad: 0 destello · 1 medio · 2 suave · 3 respiración */
+const RAD_SM=['Destello','Medio','Suave','Respiración'];
 const isRad=c=>typeof c==='string'&&c.slice(0,4)==='rad:';
-function radParts(c){const p=String(c).slice(4).split(',');const ok=x=>/^#[0-9a-f]{3,8}$/i.test(x||'')||x==='transparent';return [ok(p[0])?p[0]:'#ff2d2d',ok(p[1])?p[1]:'transparent']}
-const radVars=c=>{const [a,b]=radParts(c);return `--r1:${a};--r2:${b};`};
-const RAD_DEF='rad:#ff2d2d,transparent';
+function radParts(c){const p=String(c).slice(4).split(',');const ok=x=>/^#[0-9a-f]{3,8}$/i.test(x||'')||x==='transparent';
+  const ms=Math.max(150,Math.min(3000,parseInt(p[2],10)||500)),sm=Math.max(0,Math.min(3,p[3]==null||p[3]===''?2:parseInt(p[3],10)||0));
+  return [ok(p[0])?p[0]:'#ff2d2d',ok(p[1])?p[1]:'transparent',ms,sm]}
+const radStr=(a,b,ms,sm)=>`rad:${a},${b},${ms},${sm}`;
+function radAnim(ms,sm){const ph=-(Date.now()%(2*ms));return `animation:rad${sm} ${ms}ms ease-in-out ${ph}ms infinite alternate;`}
+const radVars=c=>{const [a,b,ms,sm]=radParts(c);return `--r1:${a};--r2:${b};`+radAnim(ms,sm)};
+const RAD_DEF='rad:#ff2d2d,transparent,500,2';
 const RAD_SVG=(sz=14,fill='currentColor')=>{const w=(a0,a1)=>{const p=(r,a)=>[12+r*Math.cos(a*Math.PI/180),12+r*Math.sin(a*Math.PI/180)].map(n=>n.toFixed(2)).join(' ');
   return `M${p(3.4,a0)} L${p(10.5,a0)} A10.5 10.5 0 0 1 ${p(10.5,a1)} L${p(3.4,a1)} A3.4 3.4 0 0 0 ${p(3.4,a0)} Z`};
   return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${fill}" d="${w(-120,-60)} ${w(0,60)} ${w(120,180)}"/><circle cx="12" cy="12" r="2.2" fill="${fill}"/></svg>`};
-setInterval(()=>{if(!document.hidden)document.body.classList.toggle('radB')},500);
-/* las muestras de color (reglas, paneles) que tengan un radioactivo se dibujan titilando */
 function radFix(root){(root.querySelectorAll?root:document).querySelectorAll('[style*="rad:"]').forEach(el=>{if(el.closest('#grid'))return;const m=/rad:[^;"]+/.exec(el.getAttribute('style')||'');if(!m)return;
-  const [a,b]=radParts(m[0]);el.classList.add('radsw');if(b==='transparent')el.classList.add('rtr');el.style.setProperty('--r1',a);el.style.setProperty('--r2',b);el.title=el.title||'Radioactivo';
-  if(!el.querySelector('svg')&&!el.textContent.trim()){el.innerHTML=RAD_SVG(11,'rgba(0,0,0,.55)');el.style.display=el.style.display||'inline-flex';el.style.alignItems='center';el.style.justifyContent='center'}})}
+  const [a,b,ms,sm]=radParts(m[0]);el.classList.add('radsw');el.classList.toggle('rtr',b==='transparent');el.style.setProperty('--r1',a);el.style.setProperty('--r2',b);el.style.animation=radAnim(ms,sm).replace(/^animation:|;$/g,'');
+  el.title=el.title||'Radioactivo';if(!el.querySelector('svg')&&!el.textContent.trim()){el.innerHTML=RAD_SVG(11,'rgba(0,0,0,.55)');el.style.display=el.style.display||'inline-flex';el.style.alignItems='center';el.style.justifyContent='center'}})}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&!n.closest?.('#grid'))radFix(n)}).observe(document.body,{childList:true,subtree:true});
-/* selector de color: sección "Radioactivo" solo en colores de fila y de celda */
+/* selector: los colores base y de respiración se eligen de la MISMA paleta de siempre */
 {const _pc=pickColor;pickColor=function(anchor,cur,cb){
   const radOK=!!(anchor&&anchor.closest&&anchor.closest('.rrule,.ccrule,[data-pf],[data-pe],[data-rs]'))&&!(anchor.closest&&anchor.closest('[data-p1],[data-p2],[data-pm]'));
   _pc(anchor,isRad(cur)?'':cur,cb);if(!radOK)return;const d=document.getElementById('palpop');if(!d)return;
-  let [A,B]=radParts(isRad(cur)?cur:RAD_DEF);let open=isRad(cur);
-  const Q1=['#ff2d2d','#ff7a00','#ffd400','#ff2fd0','#9e5ce6','#1e90ff','#18c964'],Q2=['transparent','#ffffff','#1e2024','#ffd400','#ff2d2d'];
+  let [A,B,MS,SM]=radParts(isRad(cur)?cur:RAD_DEF);let open=isRad(cur),slot='a';
   const box=document.createElement('div');box.className='palrad';
-  const draw=()=>{box.innerHTML=`<div class="palsp radbtn ${isRad(cur)?'on':''}" data-radtog title="Color que titila: alterna cada 0,5 s"><span class="radico">${RAD_SVG(14,'#1e2024')}</span>Radioactivo <span class="pn">titila cada 0,5 s</span><span style="margin-left:auto;opacity:.6">${open?'▲':'▼'}</span></div>`+
+  const sq=c=>c==='transparent'?'<span class="rsq tr"></span>':`<span class="rsq" style="background:${c}"></span>`;
+  const draw=()=>{box.innerHTML=`<div class="palsp radbtn ${isRad(cur)?'on':''}" data-radtog title="Color que titila"><span class="radico">${RAD_SVG(14,'#1e2024')}</span>Radioactivo <span class="pn">titila para destacar urgencias</span><span style="margin-left:auto;opacity:.6">${open?'▲':'▼'}</span></div>`+
     (open?`<div class="radopts">
-      <div class="radrow"><b>Color 1</b>${Q1.map(c=>`<span class="rsw ${A===c?'on':''}" data-a="${c}" style="background:${c}"></span>`).join('')}<input type="color" data-ac value="${A}" title="Otro color"></div>
-      <div class="radrow"><b>Color 2</b>${Q2.map(c=>`<span class="rsw ${c==='transparent'?'tr':''} ${B===c?'on':''}" data-b="${c}" ${c==='transparent'?'title="Transparente (respiración)"':`style="background:${c}"`}>${c==='transparent'?'∅':''}</span>`).join('')}<input type="color" data-bc value="${B==='transparent'?'#ffffff':B}" title="Otro color"></div>
-      <div class="radrow"><span class="radprev radsw ${B==='transparent'?'rtr':''}" style="--r1:${A};--r2:${B}">VISTA PREVIA</span><button class="btn pri" data-radok>Aplicar</button></div></div>`:'')};
+      <div class="radslots"><div class="radslot ${slot==='a'?'act':''}" data-slot="a">${sq(A)}Color base</div><div class="radslot ${slot==='b'?'act':''}" data-slot="b">${sq(B)}Respiración<span class="rtrb" data-trans title="Transparente: efecto respiración">∅ Transp.</span></div></div>
+      <div class="radhint">Elegí el color en la paleta de abajo para el recuadro marcado.</div>
+      <div class="radrow"><b>Velocidad</b><input type="range" min="150" max="2000" step="50" value="${MS}" data-ms><span class="rval">${(MS/1000).toFixed(2).replace('.',',')} s</span></div>
+      <div class="radrow"><b>Suavidad</b><div class="radseg">${RAD_SM.map((n,i)=>`<span class="${SM===i?'on':''}" data-sm="${i}">${n}</span>`).join('')}</div></div>
+      <div class="radrow"><span class="radprev" data-prev style="--r1:${A};--r2:${B};${radAnim(MS,SM)}">VISTA PREVIA</span><button class="btn pri" data-radok>Aplicar</button></div></div>`:'')};
+  const prev=()=>{const pv=box.querySelector('[data-prev]');if(!pv)return;pv.style.setProperty('--r1',A);pv.style.setProperty('--r2',B);pv.style.animation=radAnim(MS,SM).replace(/^animation:|;$/g,'')};
   draw();d.insertBefore(box,d.firstChild);
-  const place=()=>{const r=anchor.getBoundingClientRect(),h=d.offsetHeight;let y=r.bottom+4;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-4);d.style.top=y+'px'};place();
+  const place=()=>{const r=anchor.getBoundingClientRect(),h=d.offsetHeight;let y=r.bottom+4;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-4);if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);d.style.top=y+'px'};place();
+  // con Radioactivo abierto, la paleta de abajo carga el recuadro marcado (no cierra)
+  d.addEventListener('click',ev=>{if(!open||box.contains(ev.target))return;const s=ev.target.closest('[data-c]'),f=ev.target.closest('[data-fi]');if(!s&&!f)return;
+    let c=s?s.dataset.c:(UI.favColors||[])[+f.dataset.fi];if(c===NEU)return;if(!c||c===NONE)c='transparent';
+    ev.stopPropagation();ev.preventDefault();if(slot==='a')A=c;else B=c;draw();place()},true);
   box.addEventListener('click',ev=>{ev.stopPropagation();const t=ev.target;
     if(t.closest('[data-radtog]')){open=!open;draw();place();return}
-    const a=t.closest('[data-a]');if(a){A=a.dataset.a;draw();return}
-    const b=t.closest('[data-b]');if(b){B=b.dataset.b;draw();return}
-    if(t.closest('[data-radok]')){cb(`rad:${A},${B}`);d.remove()}});
-  box.addEventListener('input',ev=>{ev.stopPropagation();if(ev.target.dataset.ac!==undefined)A=ev.target.value.toLowerCase();else if(ev.target.dataset.bc!==undefined)B=ev.target.value.toLowerCase();else return;
-    const pv=box.querySelector('.radprev');pv.style.setProperty('--r1',A);pv.style.setProperty('--r2',B);pv.classList.toggle('rtr',B==='transparent')});
-  box.addEventListener('change',ev=>{if(ev.target.type==='color')draw()})}}
+    if(t.closest('[data-trans]')){B='transparent';slot='b';draw();return}
+    const sl=t.closest('[data-slot]');if(sl){slot=sl.dataset.slot;draw();return}
+    const sm=t.closest('[data-sm]');if(sm){SM=+sm.dataset.sm;draw();return}
+    if(t.closest('[data-radok]')){cb(radStr(A,B,MS,SM));d.remove()}});
+  box.addEventListener('input',ev=>{ev.stopPropagation();if(ev.target.dataset.ms===undefined)return;MS=+ev.target.value;ev.target.nextElementSibling.textContent=(MS/1000).toFixed(2).replace('.',',')+' s';prev()})}}
+
+/* ---------- desplegables: siempre completos (se abren hacia arriba o se ajustan) ---------- */
+function placeSmart(d){const ar=d._ar;if(!ar)return;d.style.maxHeight='';const h=Math.min(d.scrollHeight+2,innerHeight*.7),w=d.offsetWidth;
+  const below=innerHeight-ar.bottom-10,above=ar.top-10;let x=ar.left,y;
+  if(h<=below)y=ar.bottom+3;else if(h<=above)y=ar.top-h-3;else if(above>below){d.style.maxHeight=above+'px';y=8+Math.max(0,above-d.offsetHeight)}else{d.style.maxHeight=below+'px';y=ar.bottom+3}
+  if(x+w>innerWidth-8)x=Math.max(8,innerWidth-w-8);d.style.left=x+'px';d.style.top=Math.max(8,y)+'px'}
+function openPop(anchor,html,at,cls=''){
+  closePop();const d=document.createElement('div');d.className='pop '+cls;d.innerHTML=html;document.body.appendChild(d);
+  if(at){let x=at.x,y=at.y;const w=d.offsetWidth,hh=d.offsetHeight;if(x+w>innerWidth-8)x=innerWidth-w-8;if(y+hh>innerHeight-8)y=Math.max(8,innerHeight-hh-8);d.style.left=x+'px';d.style.top=y+'px'}
+  else{d._ar=anchor.getBoundingClientRect();placeSmart(d);if(window.ResizeObserver){let lastH=-1;const ro=new ResizeObserver(()=>{if(!d.isConnected){ro.disconnect();return}const sh=d.scrollHeight;if(sh!==lastH){lastH=sh;placeSmart(d)}});ro.observe(d);if(d.firstElementChild)ro.observe(d.firstElementChild)}}
+  POP=d;setTimeout(()=>document.addEventListener('mousedown',outside),0);return d}
+
+/* ---------- barra de herramientas ---------- */
+function renderToolbar(){
+  const v=V(),nf=v.filters.length,ns=v.sorts.length,nh=v.hidden.length,gc=v.groupBy&&col(v.groupBy),rc=v.rowColor&&col(v.rowColor);
+  $('#toolbar').innerHTML=`
+   <div class="tb" id="tbView" title="Vistas de esta tabla">${TB.grid}<span>Vistas</span><span style="font-size:10px;opacity:.6">▼</span></div>
+   <div class="tb ${nf?'on':''}" id="tbFilter">${TB.filter}${nf?nf+(nf>1?' Filtros':' Filtro'):'Filtro'}</div>
+   <div class="tb ${ns?'on':''}" id="tbSort">${TB.sort}${ns?ns+(ns>1?' Ordenaciones':' Ordenación'):'Ordenar'}</div>
+   <div class="tb ${gc?'on':''}" id="tbGroup">${TB.group}${gc?'Agrupado por '+esc(gc.name):'Grupo'}</div>
+   <div class="tb ${nh?'on':''}" id="tbHide" title="${nh?nh+(nh>1?' columnas ocultas':' columna oculta'):'Ocultar columnas'}">${TB.hide}${nh?`<span class="tbn">${nh}</span>`:''}</div>
+   <div class="tb" id="tbColor" title="Colores de fila${rc?' (por '+esc(rc.name)+')':''}">${TB.paint}</div>
+   <div class="tb" id="tbHeight" title="Altura de fila">${TB.height}</div>
+   <div class="tb" id="tbShare" title="Exportar, importar y respaldos">${TB.share}</div>
+   ${checked.size?`<div class="tb-sep"></div><div class="tb danger" id="tbDelChk">🗑 Eliminar ${checked.size} fila${checked.size>1?'s':''}</div><div class="tb" id="tbClrChk">Quitar selección</div>`:''}
+   <div class="tb-right"><input id="searchBox" placeholder="Buscar en la vista..." value="${esc(search)}"><div class="tb" id="tbSearch" title="Buscar (Ctrl+F)">${TB.search}</div></div>`;
+  if(search)$('#searchBox').style.display='block'}
+function shareMenu(anchor){const adm=ROLE==='admin';
+  menu(anchor,[{label:'⬇ Exportar vista a CSV (Excel)',fn:exportCSV},{label:'⬆ Importar CSV / Excel',cls:canWrite()?'':'dis',fn:()=>pickFile('.csv,.txt,.tsv',importCSV)},'-',
+    {label:'💾 Descargar respaldo completo (JSON)',fn:exportJSON},{label:'♻ Restaurar respaldo (JSON)',cls:adm?'':'dis',tip:adm?'':'Solo administradores',fn:()=>pickFile('.json',importJSON)}])}
+function moreMenu(anchor){shareMenu(anchor)}
+/* "+" de nueva tabla: misma altura que las solapas y cuadrado */
+function fitTabAdd(){const a=document.getElementById('addTable'),t=document.querySelector('#tabs .tab');if(!a||!t)return;const h=t.offsetHeight;if(!h)return;
+  a.style.setProperty('height',h+'px','important');a.style.setProperty('width',h+'px','important')}
+{const _rt=renderTop;renderTop=function(){_rt();fitTabAdd();requestAnimationFrame(fitTabAdd)}}
+/* doble clic en el número de fila: abre la ficha (reemplaza el botón "expandir") */
+document.addEventListener('dblclick',e=>{const td=e.target.closest&&e.target.closest('#grid td.rn');if(!td)return;const tr=td.closest('tr[data-r]');if(tr)recordModal(tr.dataset.r)});
+
+/* ---------- cuenta ---------- */
+function switchUser(){hideUCard&&hideUCard();logout();setTimeout(()=>{const u=document.getElementById('lgU'),p=document.getElementById('lgP');if(u){u.value='';u.focus()}if(p)p.value=''},60)}
+function showUCard(){hideUCard();if(!USER)return;const el=document.getElementById('ulab');const u=(S.auth.users||[]).find(x=>x.u===USER.u)||USER;
+  const c=document.createElement('div');c.id='ucard';
+  c.innerHTML=`${userAvatar(u,76)}<div class="ucn">${esc(u.n||u.u)}</div><div class="ucu">Usuario: ${esc(u.u)}</div><div class="ucr">${esc(ROLE_N[ROLE]||ROLE)}</div>
+    <div class="ucacts"><button data-sw>⇄ Cambiar de usuario</button><button class="red" data-lo>⏻ Cerrar sesión</button></div>`;
+  document.body.appendChild(c);const r=el.getBoundingClientRect();
+  c.style.left=Math.max(8,Math.min(window.innerWidth-c.offsetWidth-8,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=(r.bottom+8)+'px';
+  c.onmouseenter=()=>clearTimeout(ucT);c.onmouseleave=()=>{ucT=setTimeout(hideUCard,250)};
+  c.onclick=e=>{if(e.target.closest('[data-sw]')){hideUCard();switchUser()}else if(e.target.closest('[data-lo]')){hideUCard();logout()}}}
+
+/* ---------- banco de avatares (lo carga el administrador) ---------- */
+let AVBANK=[];
+function avbLocalSave(){if(!SB)try{localStorage.setItem('dw_avbank',JSON.stringify(AVBANK))}catch(e){}}
+async function loadAvBank(){try{if(SB){const {data}=await SB.from('planif_docs').select('id,data').eq('base',BASE_ID).eq('kind','avbank');AVBANK=(data||[]).map(x=>({id:x.id,img:x.data&&x.data.img})).filter(x=>x.img)}
+  else AVBANK=JSON.parse(localStorage.getItem('dw_avbank')||'[]')}catch(e){}}
+async function avbAdd(img){const it={id:'avb:'+uid(),img};AVBANK.push(it);
+  if(SB){const {error}=await SB.from('planif_docs').insert({base:BASE_ID,id:it.id,kind:'avbank',data:{img},updated_by:USER?USER.u:null,updated_at:new Date().toISOString()});if(error){AVBANK=AVBANK.filter(x=>x!==it);toast('No se pudo subir: '+error.message)}}else avbLocalSave()}
+async function avbDel(id){AVBANK=AVBANK.filter(x=>x.id!==id);if(SB){await SB.from('planif_docs').delete().eq('base',BASE_ID).eq('id',id)}else avbLocalSave()}
+function imgToAvatar(f){return new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=128;
+  cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);res(cv.toDataURL('image/jpeg',.85))};im.onerror=()=>res(null);im.src=rd.result};rd.onerror=()=>res(null);rd.readAsDataURL(f)})}
+function pickFiles(multi,cb){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=!!multi;inp.onchange=()=>cb([...(inp.files||[])]);inp.click()}
+function avatarChooser(cur,cb){
+  modal(`<h3>Elegir avatar</h3><div class="muted" style="margin-bottom:8px">Tocá una imagen del banco. Pasá el mouse por una imagen para borrarla del banco.</div><div class="avbank" data-bank></div>
+    <div class="avbtns"><button class="btn" data-up>＋ Subir imágenes al banco</button><button class="btn" data-own>Subir foto solo para este usuario</button><button class="btn" data-none>Quitar avatar</button><span style="flex:1"></span><button class="btn" data-x>Cerrar</button></div>`,(m,close)=>{
+    const B=m.querySelector('[data-bank]');
+    const draw=()=>{B.innerHTML=AVBANK.length?AVBANK.map(x=>`<div class="avi ${cur===x.img?'on':''}" data-id="${esc(x.id)}"><img src="${esc(x.img)}" alt=""><span class="avx" data-del title="Borrar del banco">✕</span></div>`).join(''):'<div class="muted">El banco está vacío. Subí imágenes con el botón de abajo.</div>'};draw();
+    m.onclick=async e=>{const t=e.target;
+      if(t.closest('[data-x]')){close();return}
+      if(t.closest('[data-none]')){cb(null);close();return}
+      if(t.closest('[data-up]')){pickFiles(true,async fs=>{for(const f of fs){const img=await imgToAvatar(f);if(img)await avbAdd(img)}draw();toast(`${fs.length} imagen(es) agregada(s) al banco`)});return}
+      if(t.closest('[data-own]')){pickFiles(false,async fs=>{if(!fs[0])return;const img=await imgToAvatar(fs[0]);if(img){cb(img);close()}});return}
+      const av_=t.closest('.avi');if(!av_)return;const it=AVBANK.find(x=>x.id===av_.dataset.id);if(!it)return;
+      if(t.closest('[data-del]')){if(await confirmBox('¿Borrar esta imagen del banco? Los usuarios que ya la tienen la conservan.','Borrar')){await avbDel(it.id);draw()}return}
+      cb(it.img);close()}})}
+{const _op=onPg;onPg=function(p){try{const rec=p.new||p.old||{};if((rec.kind||'')==='avbank'||(p.eventType==='DELETE'&&String(rec.id||'').startsWith('avb:'))){
+  if(p.eventType==='DELETE')AVBANK=AVBANK.filter(x=>x.id!==rec.id);else if(rec.data&&rec.data.img&&!AVBANK.some(x=>x.id===rec.id))AVBANK.push({id:rec.id,img:rec.data.img});return}}catch(e){}return _op(p)}}
+{const _si=sbInit;sbInit=async function(cfg){const r=await _si(cfg);loadAvBank();return r}}
+loadAvBank();
+
+/* ---------- avisos de chat: barra fija abajo hasta cerrarla ---------- */
+const CBARS=new Map();
+function chatPop(m){const conv=convOf(m);let W=document.getElementById('chatbars');
+  if(!W){W=document.createElement('div');W.id='chatbars';document.body.appendChild(W)}
+  let it=CBARS.get(conv);if(!it){const el=document.createElement('div');el.className='cbar';el.dataset.conv=conv;W.appendChild(el);it={el,n:0};CBARS.set(conv,it);
+    el.onclick=e=>{if(e.target.closest('.cbx')){e.stopPropagation();closeCBar(conv);return}closeCBar(conv);openChatConv(conv)}}
+  it.n++;const who=nameOf(m.from),txt=String(m.x||'');
+  it.el.innerHTML=`<span>💬</span><span class="cbt"><b>${esc(m.to==='grupo'?'Grupal · '+who:who)}:</b>${esc(txt.length>120?txt.slice(0,120)+'…':txt)}</span>${it.n>1?`<span class="cbn">${it.n}</span>`:''}<span class="cbx" title="Cerrar aviso">✕</span>`;
+  it.el.title=`${who}: ${txt.slice(0,300)}\nClic para abrir el chat`;
+  it.el.classList.remove('new');void it.el.offsetWidth;it.el.classList.add('new')}
+function closeCBar(conv){const it=CBARS.get(conv);if(it){it.el.remove();CBARS.delete(conv)}}
+{const _oc=openChatConv;openChatConv=function(conv){closeCBar(conv);return _oc(conv)}}
+
+/* ============================================================
+   v25 — Encabezado con íconos (ir arriba / ir abajo / estadísticas /
+   temas) y estadísticas con desglose por estado (cantidad y %)
+   ============================================================ */
+{const _rt=renderTop;renderTop=function(){_rt();try{const r=document.querySelector('#app .rt'),c=getComputedStyle(document.getElementById('baseTitle')).color;if(r&&c)r.style.setProperty('--hic',c)}catch(e){}}
+ const _at=applyUI;applyUI=function(){const x=_at.apply(this,arguments);try{renderTop()}catch(e){}return x}}
+{const go=top=>{const g=document.getElementById('gridWrap');if(!g)return;g.scrollTo({top:top?0:g.scrollHeight,behavior:'smooth'})};
+ document.getElementById('btnTop').onclick=()=>go(true);document.getElementById('btnBot').onclick=()=>go(false)}
+
+function statsModal(){
+  const t=T(),v=V();
+  const gcols=t.columns.filter(c=>['select','multiselect','collaborator','creator','modifier','responsable','text','checkbox','rating','date'].includes(c.type));
+  const ncols=t.columns.filter(c=>['number','duration','rating','formula','linkformula','autonumber'].includes(c.type));
+  const est=gcols.find(c=>c.type==='select'&&/estado/i.test(c.name))||gcols.find(c=>c.type==='select');
+  const cli=gcols.find(c=>/cliente/i.test(c.name))||gcols.find(c=>c!==est);
+  const fdesc=v.filters.map(f=>{const c=col(f.col);if(!c)return '';let x=f.val;if(c.type==='select')x=(opt(c,f.val)||{}).name||x;else if(Array.isArray(x))x=x.map(i=>(opt(c,i)||{}).name||i).join(', ');
+    const op=(OPS[fkind(c)]||[]).find(o=>o[0]===f.op);return `${esc(c.name)} ${esc(op?op[1]:f.op)}${x!=null&&x!==''?' <b>'+esc(String(x))+'</b>':''}`}).filter(Boolean);
+  const sel=(attr,list,def,extra='')=>`<select ${attr}>${extra}${list.map(c=>`<option value="${c.id}" ${def&&c.id===def.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
+  modal(`<h3>Estadísticas — ${esc(t.name)}</h3>
+    <div class="stbar">
+      <label>Agrupar por ${sel('data-g',gcols,cli)}</label>
+      <label>Desglosar por ${sel('data-s',gcols,est,'<option value="">(sin desglose)</option>')}</label>
+      <label>Valor <select data-m><option value="">Cantidad de registros</option>${ncols.map(c=>`<option value="${c.id}">Suma de ${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Mostrar <select data-sh><option value="both">Cantidad y %</option><option value="n">Solo cantidad</option><option value="p">Solo %</option></select></label>
+      <label>Gráfico <select data-k><option value="bar">Barras</option><option value="pie">Torta</option></select></label>
+      <label><input type="checkbox" data-all> Toda la tabla (ignorar filtros)</label></div>
+    <div class="stinfo"></div><div class="stkpi"></div><div class="stbody"></div>
+    <div class="mbtns"><button class="btn" data-csv>Copiar tabla</button><button class="btn pri" data-ok>Cerrar</button></div>`,(m,close)=>{
+    let last=[];
+    const cats=(c,r)=>{const x=val(r,c),E=[{key:'',label:'(vacío)',color:'#c8c8cc'}];
+      if(c.type==='select'){const o=opt(c,x);return o?[{key:o.id,label:o.name,color:o.bg}]:E}
+      if(c.type==='multiselect'){if(!x||!x.length)return E;return x.map(i=>opt(c,i)).filter(Boolean).map(o=>({key:o.id,label:o.name,color:o.bg}))}
+      if(c.type==='collaborator'){if(!x||!x.length)return E;return x.map(n=>({key:n,label:n,color:userColor(n)}))}
+      if(c.type==='creator'||c.type==='modifier'||c.type==='responsable'){return x?[{key:String(x),label:String(x),color:userColor(String(x))}]:E}
+      const s=text(c,r);return s?[{key:s,label:s,color:null}]:E};
+    const order=(c,list,tot)=>{if(c&&c.type==='select'){const ix=k=>{const i=c.options.findIndex(o=>o.id===k);return i<0?999:i};list.sort((a,b)=>ix(a.key)-ix(b.key))}else list.sort((a,b)=>tot(b)-tot(a));
+      const pal=[...PAL[1]];list.forEach((g,i)=>{if(!g.color||g.color===NONE)g.color=pal[i%pal.length];if(g.color===NEU)g.color='#9aa0a8';if(typeof isRad==='function'&&isRad(g.color))g.color=radParts(g.color)[0]});return list};
+    const draw=()=>{
+      const g=col(m.querySelector('[data-g]').value),s=col(m.querySelector('[data-s]').value),mc=col(m.querySelector('[data-m]').value),kind=m.querySelector('[data-k]').value,sh=m.querySelector('[data-sh]').value,allT=m.querySelector('[data-all]').checked;
+      const rows=allT?t.rows:VIS.rows;const B=m.querySelector('.stbody');
+      m.querySelector('.stinfo').innerHTML=allT?`Toda la tabla: <b>${t.rows.length}</b> registros (sin filtros)`:
+        `Vista <b>${esc(v.name)}</b>: <b>${rows.length}</b> de ${t.rows.length} registros${fdesc.length?' · Filtros: '+fdesc.join(' · '):' · sin filtros'}${search?' · Búsqueda: <b>'+esc(search)+'</b>':''}`;
+      if(!g){B.innerHTML='<div class="muted">No hay columnas para agrupar.</div>';return}
+      const w=r=>{if(!mc)return 1;const x=Number(val(r,mc));return isNaN(x)?0:x};
+      const fmt=x=>mc&&mc.type==='duration'?fmtDur(x,mc):fmtNum(Math.round(x*100)/100);
+      const pct=(a,b)=>b?(Math.round(a/b*1000)/10).toString().replace('.',',')+'%':'0%';
+      const show=(n,tot)=>sh==='n'?fmt(n):sh==='p'?pct(n,tot):`${fmt(n)} <i>${pct(n,tot)}</i>`;
+      const G=new Map(),SC=new Map();let grand=0;
+      rows.forEach(r=>{const ws=w(r);const sk=s?cats(s,r):[{key:'*',label:'Total',color:'#9aa0a8'}];
+        cats(g,r).forEach(gc=>{let x=G.get(gc.key);if(!x){x={...gc,cells:new Map(),tot:0};G.set(gc.key,x)}
+          sk.forEach(sc=>{if(!SC.has(sc.key))SC.set(sc.key,{...sc,tot:0});x.cells.set(sc.key,(x.cells.get(sc.key)||0)+ws);x.tot+=ws;SC.get(sc.key).tot+=ws;grand+=ws})})});
+      const gs=order(g,[...G.values()],x=>x.tot),ss=order(s,[...SC.values()],x=>x.tot);
+      // tarjetas por estado (o por grupo si no hay desglose)
+      const tiles=s?ss:gs;
+      m.querySelector('.stkpi').innerHTML=`<div class="kpi"><b>${rows.length}</b><span>registros</span></div>${mc?`<div class="kpi"><b>${fmt(grand)}</b><span>suma de ${esc(mc.name)}</span></div>`:''}`+
+        tiles.map(x=>`<div class="kpi kst" style="border-left-color:${esc(x.color)}"><b>${fmt(x.tot)}<i>${pct(x.tot,grand)}</i></b><span>${esc(x.label)}</span></div>`).join('');
+      if(!gs.length){B.innerHTML='<div class="muted">Sin datos para mostrar.</div>';last=[];return}
+      if(s){ // tabla cruzada + barra apilada al 100 %
+        const head=`<tr><th>${esc(g.name)}</th><th class="sbcol"></th>${ss.map(x=>`<th><span class="sdot" style="background:${esc(x.color)}"></span>${esc(x.label)}</th>`).join('')}<th>Total</th></tr>`;
+        const body=gs.map(x=>`<tr><td class="sgn" title="${esc(x.label)}"><span class="sdot" style="background:${esc(x.color)}"></span>${esc(x.label)}</td>
+          <td class="sbcol"><div class="sbar">${ss.map(y=>{const n=x.cells.get(y.key)||0;return n?`<span style="width:${(n/x.tot*100).toFixed(2)}%;background:${esc(y.color)}" title="${esc(y.label)}: ${fmt(n)} (${pct(n,x.tot)})"></span>`:''}).join('')}</div></td>
+          ${ss.map(y=>{const n=x.cells.get(y.key)||0;return `<td class="${n?'':'z'}">${n?show(n,x.tot):'—'}</td>`}).join('')}<td class="stt">${show(x.tot,grand)}</td></tr>`).join('');
+        const foot=`<tr class="sft"><td>Total</td><td class="sbcol"><div class="sbar">${ss.map(y=>y.tot?`<span style="width:${(y.tot/grand*100).toFixed(2)}%;background:${esc(y.color)}"></span>`:'').join('')}</div></td>${ss.map(y=>`<td>${show(y.tot,grand)}</td>`).join('')}<td class="stt">${fmt(grand)}</td></tr>`;
+        B.innerHTML=`<div class="xwrap"><table class="xtab"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div><div class="muted" style="margin-top:6px;font-size:11px">El % de cada fila es sobre el total de ese ${esc(g.name)}; el % de la fila Total es sobre el total general.</div>`;
+        last=[[g.name,...ss.map(y=>y.label+' (cant.)'),...ss.map(y=>y.label+' (%)'),'Total'],...gs.map(x=>[x.label,...ss.map(y=>x.cells.get(y.key)||0),...ss.map(y=>pct(x.cells.get(y.key)||0,x.tot)),x.tot]),['Total',...ss.map(y=>y.tot),...ss.map(y=>pct(y.tot,grand)),grand]];
+        return}
+      last=[[g.name,'Cantidad','%'],...gs.map(x=>[x.label,x.tot,pct(x.tot,grand)])];
+      const mx=Math.max(1,...gs.map(x=>x.tot));
+      if(kind==='pie'){let a=0;const R=70,C=2*Math.PI*R;const segs=gs.map(x=>{const f=grand?x.tot/grand:0;const sg=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${esc(x.color)}" stroke-width="44" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-a*C).toFixed(2)}" transform="rotate(-90 100 100)"><title>${esc(x.label)}: ${fmt(x.tot)}</title></circle>`;a+=f;return sg}).join('');
+        B.innerHTML=`<div class="pie"><svg viewBox="0 0 200 200" width="220" height="220">${segs}<text x="100" y="98" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${fmt(grand)}</text><text x="100" y="118" text-anchor="middle" font-size="11" fill="#888">${mc?'total':'registros'}</text></svg>
+          <div class="leg">${gs.map(x=>`<div><span class="ld" style="background:${esc(x.color)}"></span>${esc(x.label)}<b>${sh==='p'?'':fmt(x.tot)}</b><i>${sh==='n'?'':pct(x.tot,grand)}</i></div>`).join('')}</div></div>`}
+      else B.innerHTML=`<div class="bars">${gs.map(x=>`<div class="br"><span class="bl" title="${esc(x.label)}">${esc(x.label)}</span><span class="bt"><span class="bf" style="width:${(x.tot/mx*100).toFixed(1)}%;background:${esc(x.color)}"></span></span><b>${sh==='p'?'':fmt(x.tot)}</b><i>${sh==='n'?'':pct(x.tot,grand)}</i></div>`).join('')}</div>`};
+    draw();m.addEventListener('change',draw);m.querySelector('[data-ok]').onclick=close;
+    m.querySelector('[data-csv]').onclick=async()=>{const txt=last.map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Tabla copiada (pegala en Excel)')}catch(e){toast('No se pudo copiar')}}},true)}
 
 (async function boot(){
   const cfg=supaCfg();
