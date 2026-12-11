@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v22 (avatares, columna Responsable, botón HISTORIAL, resaltes sobre filas coloreadas) -->
+<!-- PLANIFICACION - LASER · v23 (color Radioactivo, avatares, columna Responsable, botón HISTORIAL) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -681,6 +681,27 @@ body.dark .paled{border-top-color:var(--bd)}
 .paled .btn{padding:4px 9px;font-size:12px}
 .sw.fed{outline:2px solid var(--ac);outline-offset:1px}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
+/* ---------- v23: color RADIOACTIVO (alterna cada 0,5 s con fundido rápido) ---------- */
+#grid td.rad{background-color:var(--r1)!important;color:#1e2024;transition:background-color .18s ease,color .18s ease}
+body.radB #grid td.rad{background-color:var(--r2)!important}
+body.radB #grid td.rad.rtr{color:inherit!important}
+.radsw{background-color:var(--r1)!important;transition:background-color .18s ease;background-image:none!important}
+body.radB .radsw{background-color:var(--r2)!important}
+.radsw.rtr{box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.radsw svg,.radico svg{display:block}
+.palrad{border-bottom:1px solid rgba(127,127,127,.2);padding-bottom:6px;margin-bottom:6px}
+.palrad .radbtn{display:flex;align-items:center;gap:7px;cursor:pointer;padding:4px 6px;border-radius:6px;font-weight:600}
+.palrad .radbtn:hover,.palrad .radbtn.on{background:rgba(255,200,0,.18)}
+.palrad .radico{width:20px;height:20px;border-radius:50%;background:#ffd400;color:#1e2024;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.palrad .pn{font-weight:400;opacity:.6;font-size:11px}
+.radopts{padding:6px 4px 2px}
+.radrow{display:flex;align-items:center;gap:5px;margin:5px 0;flex-wrap:wrap}
+.radrow>b{width:52px;font-size:11.5px;font-weight:600}
+.radrow .rsw{width:18px;height:18px;border-radius:4px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.radrow .rsw.on{outline:2px solid #7b2ff0;outline-offset:1px}
+.radrow .rsw.tr{background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 50%/8px 8px;color:#333}
+.radrow input[type=color]{width:26px;height:20px;padding:0;border:none;background:none;cursor:pointer}
+.radprev{flex:1;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#1e2024}
 /* ---------- v22: encabezado con usuario, avatares, botón HISTORIAL ---------- */
 .row1{height:50px}
 .title{top:6px}
@@ -2322,7 +2343,7 @@ function rowHTML(r,idx,ctx){
   let h=`<tr data-r="${r.id}" class="${ck?'chk':''}" style="height:${rh}px"><td class="rn"><span class="rdrag" title="Arrastrar para mover la fila">⠿</span><span class="n">${idx}</span>${r.cm&&r.cm.length?`<span class="cmb" title="${r.cm.length} comentario(s)">${r.cm.length}</span>`:''}<input type="checkbox" class="rchk" ${ck?'checked':''}><span class="exp" title="Expandir fila">⤢</span></td>`;
   cs.forEach((c,ci_)=>{const rb_=(ci_>=SPAN[0]&&ci_<=SPAN[1])?bg:'';let b=cellBg(c,r,rb_);if(b===NONE)b=rb_;const hl=q&&text(c,r).toLowerCase().includes(q);
     const cls=(['number','duration','autonumber'].includes(c.type)||(c.type==='formula'&&typeof val(r,c)==='number')||c.type==='linkformula'?'num':'')+(hl?' hl':'')+(COMPUTED.has(c.type)?' ro':'');
-    h+=`<td data-c="${c.id}" class="${cls}${b&&b!==NEU?' colored':''}" style="${b?'background-color:'+cssRow(b)+';'+(b!==NEU?'color:#1e2024;':''):''}${c.align?'text-align:'+c.align:''}">${cellHTML(c,r)}</td>`});
+    h+=`<td data-c="${c.id}" class="${cls}${b&&b!==NEU?' colored':''}${isRad(b)?' rad'+(radParts(b)[1]==='transparent'?' rtr':''):''}" style="${isRad(b)?radVars(b):b?'background-color:'+cssRow(b)+';'+(b!==NEU?'color:#1e2024;':''):''}${c.align?'text-align:'+c.align:''}">${cellHTML(c,r)}</td>`});
   return h+`<td class="fill"></td><td class="fill"></td></tr>`}
 function footerHTML(cs,rows,v){let h=`<tr><td class="rn">${rows.length} registros</td>`;
   for(const c of cs){const k=(v.summ||{})[c.id];const s=k?summary(c,rows,k):null;h+=`<td data-sm="${c.id}" class="sm" title="Clic para elegir resumen">${s?`<span class="lab">${s[0]}</span>${esc(s[1])}`:''}</td>`}
@@ -3060,7 +3081,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v22';
+const APP_VER='v23';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3474,6 +3495,48 @@ async function moveToHist(){
   moving.forEach(r=>{const nr=copyRowTo(src,r,dst);if(r.m)nr.m=clone(r.m);if(r.cm&&r.cm.length)nr.cm=clone(r.cm);dst.rows.push(nr)});
   src.rows=src.rows.filter(r=>!set.has(r.id));ids.forEach(i=>checked.delete(i));sel=null;selA=null;
   render();toast(`${moving.length} fila${moving.length>1?'s':''} movida${moving.length>1?'s':''} a ${dst.name} · Ctrl+Z para deshacer`)}
+
+/* ============================================================
+   v23 — Color RADIOACTIVO: alterna entre dos colores cada 0,5 s con un
+   fundido rápido (el 2.º puede ser transparente → efecto "respiración").
+   Disponible en colores de fila (reglas) y colores de celda.
+   Valor guardado: "rad:#ff2d2d,transparent"
+   ============================================================ */
+const isRad=c=>typeof c==='string'&&c.slice(0,4)==='rad:';
+function radParts(c){const p=String(c).slice(4).split(',');const ok=x=>/^#[0-9a-f]{3,8}$/i.test(x||'')||x==='transparent';return [ok(p[0])?p[0]:'#ff2d2d',ok(p[1])?p[1]:'transparent']}
+const radVars=c=>{const [a,b]=radParts(c);return `--r1:${a};--r2:${b};`};
+const RAD_DEF='rad:#ff2d2d,transparent';
+const RAD_SVG=(sz=14,fill='currentColor')=>{const w=(a0,a1)=>{const p=(r,a)=>[12+r*Math.cos(a*Math.PI/180),12+r*Math.sin(a*Math.PI/180)].map(n=>n.toFixed(2)).join(' ');
+  return `M${p(3.4,a0)} L${p(10.5,a0)} A10.5 10.5 0 0 1 ${p(10.5,a1)} L${p(3.4,a1)} A3.4 3.4 0 0 0 ${p(3.4,a0)} Z`};
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${fill}" d="${w(-120,-60)} ${w(0,60)} ${w(120,180)}"/><circle cx="12" cy="12" r="2.2" fill="${fill}"/></svg>`};
+setInterval(()=>{if(!document.hidden)document.body.classList.toggle('radB')},500);
+/* las muestras de color (reglas, paneles) que tengan un radioactivo se dibujan titilando */
+function radFix(root){(root.querySelectorAll?root:document).querySelectorAll('[style*="rad:"]').forEach(el=>{if(el.closest('#grid'))return;const m=/rad:[^;"]+/.exec(el.getAttribute('style')||'');if(!m)return;
+  const [a,b]=radParts(m[0]);el.classList.add('radsw');if(b==='transparent')el.classList.add('rtr');el.style.setProperty('--r1',a);el.style.setProperty('--r2',b);el.title=el.title||'Radioactivo';
+  if(!el.querySelector('svg')&&!el.textContent.trim()){el.innerHTML=RAD_SVG(11,'rgba(0,0,0,.55)');el.style.display=el.style.display||'inline-flex';el.style.alignItems='center';el.style.justifyContent='center'}})}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&!n.closest?.('#grid'))radFix(n)}).observe(document.body,{childList:true,subtree:true});
+/* selector de color: sección "Radioactivo" solo en colores de fila y de celda */
+{const _pc=pickColor;pickColor=function(anchor,cur,cb){
+  const radOK=!!(anchor&&anchor.closest&&anchor.closest('.rrule,.ccrule,[data-pf],[data-pe],[data-rs]'))&&!(anchor.closest&&anchor.closest('[data-p1],[data-p2],[data-pm]'));
+  _pc(anchor,isRad(cur)?'':cur,cb);if(!radOK)return;const d=document.getElementById('palpop');if(!d)return;
+  let [A,B]=radParts(isRad(cur)?cur:RAD_DEF);let open=isRad(cur);
+  const Q1=['#ff2d2d','#ff7a00','#ffd400','#ff2fd0','#9e5ce6','#1e90ff','#18c964'],Q2=['transparent','#ffffff','#1e2024','#ffd400','#ff2d2d'];
+  const box=document.createElement('div');box.className='palrad';
+  const draw=()=>{box.innerHTML=`<div class="palsp radbtn ${isRad(cur)?'on':''}" data-radtog title="Color que titila: alterna cada 0,5 s"><span class="radico">${RAD_SVG(14,'#1e2024')}</span>Radioactivo <span class="pn">titila cada 0,5 s</span><span style="margin-left:auto;opacity:.6">${open?'▲':'▼'}</span></div>`+
+    (open?`<div class="radopts">
+      <div class="radrow"><b>Color 1</b>${Q1.map(c=>`<span class="rsw ${A===c?'on':''}" data-a="${c}" style="background:${c}"></span>`).join('')}<input type="color" data-ac value="${A}" title="Otro color"></div>
+      <div class="radrow"><b>Color 2</b>${Q2.map(c=>`<span class="rsw ${c==='transparent'?'tr':''} ${B===c?'on':''}" data-b="${c}" ${c==='transparent'?'title="Transparente (respiración)"':`style="background:${c}"`}>${c==='transparent'?'∅':''}</span>`).join('')}<input type="color" data-bc value="${B==='transparent'?'#ffffff':B}" title="Otro color"></div>
+      <div class="radrow"><span class="radprev radsw ${B==='transparent'?'rtr':''}" style="--r1:${A};--r2:${B}">VISTA PREVIA</span><button class="btn pri" data-radok>Aplicar</button></div></div>`:'')};
+  draw();d.insertBefore(box,d.firstChild);
+  const place=()=>{const r=anchor.getBoundingClientRect(),h=d.offsetHeight;let y=r.bottom+4;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-4);d.style.top=y+'px'};place();
+  box.addEventListener('click',ev=>{ev.stopPropagation();const t=ev.target;
+    if(t.closest('[data-radtog]')){open=!open;draw();place();return}
+    const a=t.closest('[data-a]');if(a){A=a.dataset.a;draw();return}
+    const b=t.closest('[data-b]');if(b){B=b.dataset.b;draw();return}
+    if(t.closest('[data-radok]')){cb(`rad:${A},${B}`);d.remove()}});
+  box.addEventListener('input',ev=>{ev.stopPropagation();if(ev.target.dataset.ac!==undefined)A=ev.target.value.toLowerCase();else if(ev.target.dataset.bc!==undefined)B=ev.target.value.toLowerCase();else return;
+    const pv=box.querySelector('.radprev');pv.style.setProperty('--r1',A);pv.style.setProperty('--r2',B);pv.classList.toggle('rtr',B==='transparent')});
+  box.addEventListener('change',ev=>{if(ev.target.type==='color')draw()})}}
 
 (async function boot(){
   const cfg=supaCfg();
