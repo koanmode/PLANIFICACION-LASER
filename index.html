@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v27 (plazo con cronómetro y cumplimiento, menú ☰ en íconos, copiar en chat, avisos fijos) -->
+<!-- PLANIFICACION - LASER · v29 (visto en el chat) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -684,6 +684,45 @@ body.dark .paled{border-top-color:var(--bd)}
 .paled .btn{padding:4px 9px;font-size:12px}
 .sw.fed{outline:2px solid var(--ac);outline-offset:1px}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
+/* ---------- v29: visto en el chat ---------- */
+.cmd .tick{font-size:11px;letter-spacing:-2px;margin-left:3px;color:#9aa0a6;font-weight:700}
+.cmd .tick.seen{color:#34b7f1}
+.seenl{font-size:10.5px;color:#34b7f1;text-align:right;margin-top:2px;font-weight:600}
+/* ---------- v28: pedir insumos, chat estilo Facebook y plazo reabierto ---------- */
+#btnStats{display:none!important}
+#grid .plzold{opacity:.5}
+.reqpick{min-width:340px;max-width:420px}
+.reqsrch input{width:100%}
+.reqsug{max-height:180px;overflow:auto;margin:6px 0 8px;border-radius:6px}
+.reqsug .rsi{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:5px;cursor:pointer;font-size:13px}
+.reqsug .rsi:hover{background:rgba(127,127,127,.15)}
+.reqsug .rsi span:first-child{flex:1}
+.reqrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid rgba(127,127,127,.18);font-size:13px}
+.reqrow .rn{flex:1;font-weight:600}
+.reqrow input[data-qty]{width:64px!important;padding:3px 6px;text-align:right}
+.reqrow .x,.insrow .x{cursor:pointer;opacity:.6}.reqrow .x:hover,.insrow .x:hover{opacity:1}
+.insadd{display:flex;gap:8px;margin-bottom:10px}.insadd input{flex:1}
+.inslist{max-height:50vh;overflow:auto;min-width:min(420px,80vw)}
+.insrow{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid rgba(127,127,127,.15)}
+.insrow input{flex:1;padding:4px 7px}.insrow span:first-child{flex:1}
+.cm.reqcard{border:1.5px solid var(--ac,#78b242);border-radius:10px;padding:10px 12px;margin:8px 4px;background:rgba(127,127,127,.06);max-width:none}
+.cm.reqcard .rqh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cm.reqcard .rqt{font-weight:700;flex:1}
+.cm.reqcard .rqi{margin:0 0 8px;padding:0;list-style:none}
+.cm.reqcard .rqi li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed rgba(127,127,127,.25);font-size:13px}
+.cm.reqcard .rqs{font-size:12.5px;margin:6px 0 8px;line-height:1.45}
+.cm.reqcard .rqs.ok{color:var(--ac,#78b242);font-weight:700}
+.cm.reqcard .rqready{font-weight:800;letter-spacing:.3px}
+.cm.reqcard.cancel{opacity:.55;border-color:rgba(127,127,127,.4)}
+.cm.reqcard.ready{border-color:rgba(127,127,127,.4)}
+.cm.rqnote .cmb2{background:rgba(127,127,127,.12);border-left:3px solid var(--ac,#78b242);border-radius:4px;padding:6px 9px;font-size:12.5px}
+#chatbars{gap:8px;align-items:flex-end;transition:right .2s ease}
+.cbar.fb{width:210px;transition:none;height:38px;padding:0 10px 0 12px;border-radius:9px 9px 0 0;background:var(--ac,#78b242);color:#fff;gap:9px;font-weight:600;font-size:13.5px}
+.cbar.fb .fbdot{width:10px;height:10px;border-radius:50%;background:#9aa0a6;box-shadow:0 0 0 2px rgba(255,255,255,.85);flex:none}
+.cbar.fb .fbdot.on{background:#31d158}
+.cbar.fb .fbn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar.fb .fbc{min-width:20px;height:20px;border-radius:10px;background:#e5262e;color:#fff;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;flex:none}
+.cbar.fb .cbx{opacity:.8;font-size:12px}
 /* ---------- v27: plazo y cumplimiento ---------- */
 #grid .plz{display:inline-block;padding:1px 7px;border-radius:4px;font-size:12px;line-height:17px;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle}
 #grid .plz.cd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
@@ -3187,7 +3226,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v27';
+const APP_VER='v29';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3554,8 +3593,8 @@ function showUCard(){hideUCard();if(!USER)return;const el=document.getElementByI
    al quitar ese estado se borra. Pegar/copiar no la cambia (conserva al responsable).
    En la tabla HISTORIAL solo se completa si está vacía: nunca se borra ni se pisa. */
 const isHistT=t=>!!t&&/historial/i.test(t.name||'');
-const watchesFin=c=>!!c&&c.type==='select'&&(c.options||[]).some(o=>/FINALIZAD/i.test(o.name||''));
-function isFinOpt(c,v){if(!c||c.type!=='select'||v==null)return false;const o=opt(c,v);return !!o&&/FINALIZAD/i.test(o.name||'')}
+const watchesFin=c=>!!c&&c.type==='select'&&(c.options||[]).some(o=>/FINALIZAD|REALIZAD/i.test(o.name||''));
+function isFinOpt(c,v){if(!c||c.type!=='select'||v==null)return false;const o=opt(c,v);return !!o&&/FINALIZAD|REALIZAD/i.test(o.name||'')}
 function respApply(t,r,c,old,nw){if(!watchesFin(c))return 0;const rcs=(t||T()).columns.filter(x=>x.type==='responsable');if(!rcs.length)return 0;
   const a=isFinOpt(c,old),b=isFinOpt(c,nw);if(a===b)return 0;const who=USER?(USER.n||USER.u):ME;let n=0;
   rcs.forEach(rc=>{if(isHistT(t)){if(b&&isEmptyV(r.v[rc.id])){setCell(r,rc.id,who);n++}return}setCell(r,rc.id,b?who:null);n++});return n}
@@ -3986,6 +4025,200 @@ document.getElementById('btnMenu').onclick=()=>{if(USER)toggleStrip()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.mbg,.pop'))toggleStrip(false)});
 {const _ub=updateChatBadge;updateChatBadge=function(){_ub();try{const n=USER?unread():0;const b=document.getElementById('msChatBadge');if(b){b.textContent=n>99?'99+':n||'';b.style.display=n?'':'none'}
   const mb=document.getElementById('menuBadge');if(mb){const open=document.getElementById('mstrip')?.classList.contains('open');mb.style.display=n&&!open?'':'none'}}catch(e){}}}
+
+/* ============================================================
+   v28 — Plazo reabierto/re-finalizado, menú ☰ con estadísticas,
+   botón "+" para pedir insumos (solicitud de OF interactiva por chat)
+   ============================================================ */
+
+/* ---------- PLAZO: el reloj solo se congela mientras la fila está finalizada ---------- */
+function cumplApply(t,r,c,old,nw){if(!watchesFin(c)||isFinOpt(c,old)||!isFinOpt(c,nw))return 0;let n=0;
+  t.columns.filter(x=>x.type==='plazo').forEach(p=>{const cc=cumplOf(p,t);if(!cc)return;if(isHistT(t)&&!isEmptyV(r.v[cc.id]))return;
+    const ms=plzMs(r.v[p.id]);if(isNaN(ms))return;setCell(r,cc.id,{d:Date.now(),l:ms});n++});return n}
+function plazoHTML(c,r){const t=tableOfRow(r);const v=r.v[c.id];const ms=plzMs(v);if(isNaN(ms))return '';
+  const cu=rowCumpl(t,r,c);const fin=rowFinal(t,r);const frozen=fin||(isHistT(t)&&!!(cu&&cu.d!=null));const st=plzStage(c,ms,frozen);
+  if(frozen){const sub=cu&&cu.d!=null?'cortado '+fdtShort(cu.d):'finalizado';return `<span class="plz" data-st="${st.key}" style="${colorStyle(st.color)}">${fdtShort(ms)}</span><span class="plzs">${sub}</span>`}
+  const left=ms-Date.now();
+  return `<span class="plz cd" data-dl="${ms}" data-cid="${c.id}" data-st="${st.key}" style="${colorStyle(st.color)}">${left<=0?'VENCIDO −':''}${fmtCount(left)}</span><span class="plzs">${left<=0?'venció':'vence'} ${fdtShort(ms)}</span>`}
+{const _chh=cumplHTML;cumplHTML=function(c,r){const h=_chh(c,r);if(!h)return h;const t=tableOfRow(r);const x=cumplVal(r.v[c.id]);
+  if(x&&x.d!=null&&!isHistT(t)&&!rowFinal(t,r))return `<span class="plzold" title="La fila se reabrió: se recalcula al volver a finalizar">${h.replace(/<span class="plzs">[^<]*<\/span>/,'')}<span class="plzs">reabierto</span></span>`;return h}}
+
+/* ---------- menú ☰: sin cuenta (está en la tarjeta de usuario) y con estadísticas ---------- */
+(function(){const s=document.getElementById('mstrip');if(!s)return;s.querySelectorAll('[data-ma="switch"],[data-ma="logout"]').forEach(x=>x.remove());
+  const st=document.createElement('span');st.className='hb hico';st.dataset.ma='stats';st.title='Estadísticas y gráficos';
+  st.innerHTML='<svg width="18" height="18" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><rect x="1.5" y="9" width="3" height="5.5" rx=".6"/><rect x="6.5" y="5.5" width="3" height="9" rx=".6"/><rect x="11.5" y="2" width="3" height="12.5" rx=".6"/></svg>';
+  const first=s.querySelector('[data-ma]');s.insertBefore(st,first);
+  const ins=document.createElement('span');ins.className='hb hico';ins.dataset.ma='insumos';ins.title='Insumos (ítems para pedir)';
+  ins.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>';
+  s.insertBefore(ins,st.nextSibling);
+  s.addEventListener('click',e=>{if(!USER)return;if(e.target.closest('[data-ma="stats"]'))statsModal();else if(e.target.closest('[data-ma="insumos"]'))insumosModal()})})();
+
+/* ============================================================
+   PEDIR INSUMOS — solicitud de OF interactiva
+   req: {id,from,items:[{n,q}],t,st:'open'|'acc'|'ready'|'cancel',by,accT,readyT}
+   ============================================================ */
+let REQS=new Map(),INSUMOS=[];
+const REQ_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+(function addReqBtn(){const rt=document.querySelector('#app .rt');const top=document.getElementById('btnTop');if(!rt||document.getElementById('btnReq'))return;
+  const b=document.createElement('span');b.id='btnReq';b.className='hb hico';b.title='Pedir insumos (solicitud de OF)';b.innerHTML=REQ_ICON;rt.insertBefore(b,top||rt.firstChild);
+  const sp=document.createElement('span');sp.className='hsep';rt.insertBefore(sp,top||b.nextSibling);
+  b.onclick=()=>{if(USER)reqPicker(b)}})();
+const reqSeenK=()=>'dw_reqseen_'+(USER?USER.u:'');
+function reqSeen(){try{return new Set(JSON.parse(localStorage.getItem(reqSeenK())||'[]'))}catch(e){return new Set()}}
+function reqMarkSeen(k){const s=reqSeen();s.add(k);try{localStorage.setItem(reqSeenK(),JSON.stringify([...s].slice(-400)))}catch(e){}}
+const reqItemsTxt=d=>(d.items||[]).map(i=>`• ${i.n} × ${i.q}`).join('\n');
+/* catálogo de ítems (compartido) */
+async function loadInsumos(){try{if(SB){const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('id','insumos').maybeSingle();INSUMOS=(data&&data.data&&data.data.items)||[]}
+  else INSUMOS=JSON.parse(localStorage.getItem('dw_insumos')||'[]')}catch(e){}}
+async function saveInsumos(){INSUMOS=[...new Set(INSUMOS.map(s=>String(s).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  if(SB){await SB.from('planif_docs').upsert({base:BASE_ID,id:'insumos',kind:'insumos',table_id:null,data:{items:INSUMOS},updated_by:USER?USER.u:null,updated_at:new Date().toISOString()},{onConflict:'base,id'})}
+  else try{localStorage.setItem('dw_insumos',JSON.stringify(INSUMOS))}catch(e){}}
+/* apartado INSUMOS: acá se cargan los ítems que después se piden */
+function insumosModal(){if(!USER)return;const ed=canWrite();let W=[...INSUMOS];
+  modal(`<h3>Insumos</h3><div class="muted" style="margin-bottom:8px">Ítems que se pueden pedir con el botón «+».${ed?'':' Solo los editores pueden modificar la lista.'}</div>
+    ${ed?`<div class="insadd"><input type="text" data-new placeholder="Nombre del ítem (ej.: Chapa DD 1.25)"><button class="btn pri" data-add>Agregar</button></div>`:''}
+    <div class="inslist" data-list></div><div class="mbtns"><button class="btn" data-x>${ed?'Cancelar':'Cerrar'}</button>${ed?'<button class="btn pri" data-ok>Guardar</button>':''}</div>`,(m,close)=>{
+    const L=m.querySelector('[data-list]'),N=m.querySelector('[data-new]');
+    const draw=()=>{W.sort((a,b)=>a.localeCompare(b,'es'));L.innerHTML=W.length?W.map((n,i)=>`<div class="insrow" data-i="${i}">${ed?`<input type="text" value="${esc(n)}" data-ren>`:`<span>${esc(n)}</span>`}${ed?'<span class="x" data-del title="Quitar">✕</span>':''}</div>`).join(''):'<div class="muted" style="padding:10px 0">Todavía no hay ítems cargados.</div>'};draw();
+    const add=()=>{const v=N.value.trim();if(!v)return;if(!W.some(x=>x.toLowerCase()===v.toLowerCase()))W.push(v);N.value='';draw();N.focus()};
+    if(N){N.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};setTimeout(()=>N.focus(),30)}
+    L.addEventListener('input',e=>{const r=e.target.closest('[data-ren]');if(r)W[+r.closest('[data-i]').dataset.i]=r.value});
+    m.onclick=async e=>{const t=e.target;if(t.closest('[data-add]')){add();return}
+      if(t.closest('[data-del]')){W.splice(+t.closest('[data-i]').dataset.i,1);draw();return}
+      if(t.closest('[data-x]')){close();return}
+      if(t.closest('[data-ok]')){INSUMOS=W.map(s=>s.trim()).filter(Boolean);await saveInsumos();close();toast('Lista de insumos guardada')}}})}
+/* selector de ítems + cantidad (elige de la lista de Insumos) */
+function reqPicker(anchor){let rows=[];
+  const d=openPop(anchor,`<div class="pbox reqpick"><h4>Pedir insumos</h4>
+    <div class="reqsrch"><input type="text" data-q placeholder="Buscar ítem…" autocomplete="off"><div class="reqsug" data-sug></div></div>
+    <div data-rows></div><div class="lerr" data-e></div>
+    <div style="display:flex;gap:6px;margin-top:10px;align-items:center"><span class="addlink" data-ins>Administrar insumos</span><span style="flex:1"></span><button class="btn" data-x>Cancelar</button><button class="btn pri" data-go>SOLICITAR</button></div></div>`);
+  const Q=d.querySelector('[data-q]'),SG=d.querySelector('[data-sug]'),RW=d.querySelector('[data-rows]');
+  const drawSug=()=>{const q=Q.value.trim().toLowerCase();const have=new Set(rows.map(r=>r.n.toLowerCase()));
+    const list=INSUMOS.filter(n=>!have.has(n.toLowerCase())&&(!q||n.toLowerCase().includes(q))).slice(0,60);
+    SG.innerHTML=list.map(n=>`<div class="rsi" data-n="${esc(n)}"><span>${esc(n)}</span></div>`).join('')||
+      `<div class="muted" style="padding:6px">${INSUMOS.length?'Sin coincidencias.':'No hay ítems cargados. Cargalos en «Administrar insumos».'}</div>`};
+  const drawRows=()=>{RW.innerHTML=rows.length?rows.map((r,i)=>`<div class="reqrow" data-i="${i}"><span class="rn">${esc(r.n)}</span><input type="number" min="1" step="1" value="${r.q}" data-qty><span class="x" data-rm title="Quitar">✕</span></div>`).join(''):'<div class="muted" style="padding:4px 0 2px">Elegí los ítems de la lista.</div>'};
+  const add=n=>{if(!rows.some(r=>r.n===n))rows.push({n,q:1});Q.value='';drawRows();drawSug();const last=RW.querySelector('.reqrow:last-child [data-qty]');if(last){last.focus();last.select()}};
+  drawSug();drawRows();setTimeout(()=>Q.focus(),30);
+  Q.oninput=drawSug;Q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=SG.querySelector('.rsi');if(f)add(f.dataset.n)}};
+  RW.addEventListener('input',e=>{const q=e.target.closest('[data-qty]');if(q)rows[+q.closest('[data-i]').dataset.i].q=Math.max(1,Math.round(Number(q.value)||1))});
+  RW.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-qty]')){e.preventDefault();Q.focus()}});
+  d.addEventListener('click',async e=>{const t=e.target;
+    const s=t.closest('.rsi');if(s){add(s.dataset.n);return}
+    if(t.closest('[data-rm]')){rows.splice(+t.closest('[data-i]').dataset.i,1);drawRows();drawSug();return}
+    if(t.closest('[data-ins]')){closePop();insumosModal();return}
+    if(t.closest('[data-x]')){closePop();return}
+    if(t.closest('[data-go]')){if(!rows.length){d.querySelector('[data-e]').textContent='Elegí al menos un ítem';return}closePop();await reqCreate(rows)}})}
+/* acciones */
+async function reqCreate(items){if(!USER)return;if(!SB){toast('El pedido necesita la conexión en línea (Supabase)');return}
+  const d={id:'req_'+uid()+uid(),from:USER.u,items:items.map(i=>({n:i.n,q:i.q})),t:new Date().toISOString(),st:'open'};
+  const {error}=await SB.from('planif_docs').insert({base:BASE_ID,id:d.id,kind:'req',table_id:null,data:d,updated_by:USER.u,updated_at:d.t});
+  if(error){toast('No se pudo enviar la solicitud: '+error.message);return}
+  reqApply(d,true);toast('Solicitud enviada')}
+async function reqUpdate(id,patch,cond){const cur=REQS.get(id);if(!cur||!SB)return null;const nd={...cur,...patch};
+  let q=SB.from('planif_docs').update({data:nd,updated_by:USER.u,updated_at:new Date().toISOString()}).eq('base',BASE_ID).eq('id',id);
+  Object.entries(cond||{}).forEach(([k,v])=>{q=q.eq('data->>'+k,v)});
+  const {data,error}=await q.select('id,data');if(error){toast('No se pudo actualizar: '+error.message);return null}
+  if(!data||!data.length){await reqRefetch(id);return false}reqApply(data[0].data,true);return true}
+async function reqRefetch(id){const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('id',id).maybeSingle();if(data&&data.data)reqApply(data.data,true)}
+async function reqAccept(id){const r=await reqUpdate(id,{st:'acc',by:USER.u,accT:new Date().toISOString()},{st:'open'});if(r===false)toast('Otro usuario ya aceptó esta solicitud')}
+async function reqReady(id){await reqUpdate(id,{st:'ready',readyT:new Date().toISOString()},{st:'acc',by:USER.u})}
+async function reqCancel(id){if(!await confirmBox('¿Cancelar esta solicitud?','Cancelar solicitud'))return;const r=await reqUpdate(id,{st:'cancel'},{st:'open'});if(r===false)toast('No se puede cancelar: ya fue aceptada')}
+/* cada cambio llega como un mensaje del chat grupal (con barra y notificación) */
+function reqNote(d,ev,from,x){const k=d.id+':'+ev;if(reqSeen().has(k))return;reqMarkSeen(k);
+  onMsg({id:'rq_'+d.id+'_'+ev,from,to:'grupo',x,t:new Date().toISOString(),rq:d.id},from!==USER.u)}
+function reqApply(d,live){if(!d||!d.id)return;const old=REQS.get(d.id);REQS.set(d.id,d);if(!USER)return;const me=USER.u,N=u=>nameOf(u);
+  if(!MSGS.some(x=>x.id==='rqc_'+d.id)){MSGS.push({id:'rqc_'+d.id,from:d.from,to:'grupo',x:'Solicitud de OF:\n'+reqItemsTxt(d),t:d.t,rqc:d.id});MSGS.sort((a,b)=>a.t<b.t?-1:1)}
+  const fresh=Date.now()-new Date(d.accT||d.t).getTime()<24*36e5;if(!live&&!fresh){['new','acc','ready','cancel'].forEach(e=>reqMarkSeen(d.id+':'+e))}
+  else{
+    if(d.from===me)reqNote(d,'sent',me,'La solicitud fue enviada. Aguardá la confirmación.');
+    else if(!old||live)reqNote(d,'new',d.from,'Solicitud de OF:\n'+reqItemsTxt(d));
+    if(d.st==='acc'||d.st==='ready'){
+      if(me===d.from)reqNote(d,'acc',d.by,`Tu solicitud fue aceptada por ${N(d.by)}. Aguardá la notificación para ir a buscarla (no hace falta tener el chat abierto).`);
+      else if(me===d.by)reqNote(d,'acc',me,`${N(d.from)} fue notificado de que estás armando la OF. Confirmá cuando esté lista con «YA ESTÁ LISTO».`);
+      else reqNote(d,'acc',d.by,`${N(d.by)} aceptó la solicitud de ${N(d.from)}.`)}
+    if(d.st==='ready'){if(me===d.from)reqNote(d,'ready',d.by,`¡Listo! ${N(d.by)} terminó la OF. Ya podés ir a buscarla.`);else if(me===d.by)reqNote(d,'ready',me,`Marcaste la OF como lista. ${N(d.from)} fue notificado.`)}
+    if(d.st==='cancel'&&me!==d.from&&reqSeen().has(d.id+':new'))reqNote(d,'cancel',d.from,`${N(d.from)} canceló su solicitud.`)}
+  if(chatOpen)drawChat();updateChatBadge()}
+/* tarjeta interactiva dentro del chat grupal */
+function reqCardHTML(d){const me=USER.u,N=u=>esc(nameOf(u));let st='';
+  if(d.st==='open')st=me===d.from?`<div class="rqs">Solicitud enviada. Aguardá la confirmación.</div><button class="btn" data-rqa="cancel" data-id="${esc(d.id)}">Cancelar solicitud</button>`
+    :`<button class="btn pri" data-rqa="acc" data-id="${esc(d.id)}">Aceptar — yo armo la OF</button>`;
+  else if(d.st==='acc')st=me===d.by?`<div class="rqs">${N(d.from)} fue notificado de que estás armando la OF. Confirmá a continuación cuando esté lista:</div><button class="btn pri rqready" data-rqa="ready" data-id="${esc(d.id)}">YA ESTÁ LISTO</button>`
+    :me===d.from?`<div class="rqs">Tu solicitud fue aceptada por <b>${N(d.by)}</b>. Aguardá la notificación para ir a buscarla.</div>`:`<div class="rqs">${N(d.by)} aceptó la solicitud.</div>`;
+  else if(d.st==='ready')st=me===d.from?`<div class="rqs ok">¡Lista! ${N(d.by)} terminó la OF. Ya podés ir a buscarla.</div>`:me===d.by?`<div class="rqs ok">Marcaste la OF como lista ✓</div>`:`<div class="rqs">${N(d.by)} aceptó la solicitud.</div>`;
+  else if(d.st==='cancel')st='<div class="rqs muted">Solicitud cancelada</div>';
+  return `<div class="cm reqcard ${d.st}"><div class="rqh">${av(nameOf(d.from))}<span class="rqt">Solicitud de OF</span><span class="cmd">${esc(fmtDate(d.t))}</span></div>
+    <ul class="rqi">${(d.items||[]).map(i=>`<li><span>${esc(i.n)}</span><b>× ${esc(String(i.q))}</b></li>`).join('')}</ul>${st}</div>`}
+{const _mh=msgHTML;msgHTML=function(x,inFav){if(x&&x.rqc){const d=REQS.get(x.rqc);return d?reqCardHTML(d):''}
+  if(x&&x.rq&&!inFav){if(/_(new|sent)$/.test(x.id))return '';return `<div class="cm rqnote ${x.from===USER.u?'me':''}"><div class="cmb2">${esc(x.x).replace(/\n/g,'<br>')}</div><div class="cmd">${esc(fmtDate(x.t))}</div></div>`}return _mh(x,inFav)}}
+function unread(conv){if(!USER)return 0;const rm=readMap();return MSGS.filter(x=>!x.rqc&&visibleMsg(x)&&x.from!==USER.u&&(!conv||convOf(x)===conv)&&new Date(x.t).getTime()>(rm[convOf(x)]||0)).length}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rqa]');if(!b||!USER)return;e.stopPropagation();const id=b.dataset.id,a=b.dataset.rqa;
+  b.disabled=true;(a==='acc'?reqAccept(id):a==='ready'?reqReady(id):reqCancel(id)).finally(()=>{b.disabled=false})},true);
+/* carga, tiempo real y resincronización */
+async function loadReqs(){if(!SB||!USER)return;const since=new Date(Date.now()-7*864e5).toISOString();
+  const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('kind','req').gt('updated_at',since);(data||[]).sort((a,b)=>a.data.t<b.data.t?-1:1).forEach(x=>reqApply(x.data,false))}
+{const _op=onPg;onPg=function(p){try{const rec=p.new||p.old||{};
+  if(rec.kind==='req'&&p.new){reqApply(p.new.data,true);return}if(rec.kind==='insumos'&&p.new){INSUMOS=(p.new.data&&p.new.data.items)||[];return}}catch(e){console.error(e)}return _op(p)}}
+{const _si=sbInit;sbInit=async function(cfg){const r=await _si(cfg);loadInsumos();return r}}
+{const _rs=resync;resync=async function(){await _rs();try{if(SB&&USER){const since=new Date(Date.now()-2*864e5).toISOString();
+  const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('kind','req').gt('updated_at',since);
+  (data||[]).forEach(x=>{const o=REQS.get(x.data.id);if(!o||canon(o)!==canon(x.data))reqApply(x.data,true)})}}catch(e){}}}
+{const _ss=startSession;startSession=function(){const r=_ss.apply(this,arguments);setTimeout(()=>{loadReqs();loadInsumos()},300);return r}}
+loadInsumos();
+
+/* ---------- chat emergente estilo Facebook: un rectángulo por conversación ---------- */
+function chatPop(m){const conv=convOf(m);let W=document.getElementById('chatbars');
+  if(!W){W=document.createElement('div');W.id='chatbars';document.body.appendChild(W)}
+  let it=CBARS.get(conv);
+  if(!it){const el=document.createElement('div');el.className='cbar fb';el.dataset.conv=conv;W.appendChild(el);it={el,n:0};CBARS.set(conv,it);
+    el.onclick=e=>{if(e.target.closest('.cbx')){e.stopPropagation();closeCBar(conv);return}closeCBar(conv);openChatConv(conv)}}
+  it.n++;const nm=conv==='grupo'?'Grupal':nameOf(conv);const on=conv==='grupo'||onlineUsers().some(x=>x.u===conv);
+  it.el.innerHTML=`<span class="fbdot ${on?'on':''}" title="${on?'Conectado':'Desconectado'}"></span><span class="fbn">${esc(nm)}</span><span class="fbc">${it.n>99?'99+':it.n}</span><span class="cbx" title="Cerrar">✕</span>`;
+  it.el.title=`${nameOf(m.from)}: ${String(m.x||'').slice(0,300)}\nClic para abrir el chat`;
+  it.el.classList.remove('new');void it.el.offsetWidth;it.el.classList.add('new')}
+{const _dc=drawChat;drawChat=function(){const r=_dc.apply(this,arguments);try{if(chatOpen&&chatConv&&chatConv!=='fav')closeCBar(chatConv)}catch(e){}placeBars();return r}}
+/* con el chat abierto, los rectángulos se corren a la izquierda del panel */
+function placeBars(){const W=document.getElementById('chatbars');if(!W)return;const P=document.getElementById('chatp');
+  if(P&&chatOpen){const r=P.getBoundingClientRect();W.style.right=Math.max(84,Math.round(innerWidth-r.left+10))+'px';W.style.maxWidth=Math.max(220,Math.round(r.left-20))+'px'}
+  else{W.style.right='';W.style.maxWidth=''}}
+{const _cp=chatPanel;chatPanel=function(){const r=_cp.apply(this,arguments);placeBars();return r}}
+{const _pp=chatPop;chatPop=function(m){const r=_pp(m);placeBars();return r}}
+window.addEventListener('resize',placeBars);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#chatp [data-close]'))setTimeout(placeBars,0)});
+
+/* ============================================================
+   v29 — "Visto" en el chat (✓ enviado · ✓✓ visto · "Visto por …")
+   Cada usuario publica hasta cuándo leyó cada conversación: doc "seen:<usuario>"
+   ============================================================ */
+let SEEN={},_seenMine={},_seenT=null;
+const seenTs=(u,conv)=>{const x=SEEN[u]&&SEEN[u][conv];return x?new Date(x).getTime():0};
+function publishSeen(conv){if(!USER||!conv||conv==='fav')return;if(document.hidden||!document.hasFocus())return;
+  _seenMine[conv]=new Date().toISOString();SEEN[USER.u]={...(SEEN[USER.u]||{}),..._seenMine};clearTimeout(_seenT);
+  _seenT=setTimeout(async()=>{if(!SB)return;try{await SB.from('planif_docs').upsert({base:BASE_ID,id:'seen:'+USER.u,kind:'seen',table_id:null,data:SEEN[USER.u],updated_by:USER.u,updated_at:new Date().toISOString()},{onConflict:'base,id'})}catch(e){}},700)}
+{const _mr=markRead;markRead=function(conv){_mr(conv);publishSeen(conv)}}
+window.addEventListener('focus',()=>{if(chatOpen&&chatConv&&chatConv!=='fav')markRead(chatConv)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&chatOpen&&chatConv&&chatConv!=='fav')markRead(chatConv)});
+async function loadSeen(){if(!SB)return;try{const {data}=await SB.from('planif_docs').select('id,data').eq('base',BASE_ID).eq('kind','seen');
+  (data||[]).forEach(d=>{const u=d.id.slice(5);if(USER&&u===USER.u)_seenMine={...(d.data||{}),..._seenMine};SEEN[u]={...(d.data||{}),...(USER&&u===USER.u?_seenMine:{})}});if(chatOpen)drawChat()}catch(e){}}
+{const _op=onPg;onPg=function(p){try{const rec=p.new||{};if(rec.kind==='seen'){const u=String(rec.id).slice(5);if(!(USER&&u===USER.u)){SEEN[u]=rec.data||{};if(chatOpen)drawChat()}return}}catch(e){}return _op(p)}}
+{const _ss=startSession;startSession=function(){const r=_ss.apply(this,arguments);setTimeout(loadSeen,400);return r}}
+{const _rs=resync;resync=async function(){await _rs();await loadSeen()}}
+/* quién vio un mensaje mío */
+function seenBy(x){const conv=convOf(x),t=new Date(x.t).getTime();
+  if(conv==='grupo')return (S.auth.users||[]).filter(u=>u.u!==USER.u&&u.active!==false&&seenTs(u.u,'grupo')>=t).map(u=>u.n||u.u);
+  return seenTs(conv,USER.u)>=t?[nameOf(conv)]:[]}
+{const _mh=msgHTML;msgHTML=function(x,inFav){let h=_mh(x,inFav);
+  if(!h||inFav||!x||x.rq||x.rqc||!USER||x.from!==USER.u)return h;
+  const who=seenBy(x),seen=who.length>0;
+  const tick=`<span class="tick ${seen?'seen':''}" title="${seen?'Visto':'Enviado'}">${seen?'✓✓':'✓'}</span>`;
+  h=h.replace(/<div class="cmd">([^<]*)<\/div>(\s*<\/div>)$/,(m0,d,end)=>`<div class="cmd">${d} ${tick}</div>${end}`);
+  const conv=convOf(x);const mine=MSGS.filter(m=>m.from===USER.u&&!m.rq&&!m.rqc&&visibleMsg(m)&&convOf(m)===conv);
+  if(mine.length&&mine[mine.length-1].id===x.id&&seen){
+    const txt=conv==='grupo'?`Visto por ${who.map(esc).join(', ')}`:`Visto ${(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(seenTs(conv,USER.u)))}`;
+    h=h.replace(/(\s*<\/div>)$/,`<div class="seenl">${txt}</div>$1`)}
+  return h}}
 
 (async function boot(){
   const cfg=supaCfg();
