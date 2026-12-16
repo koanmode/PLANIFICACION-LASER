@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v26 (ícono de pestaña) -->
+<!-- PLANIFICACION - LASER · v27 (plazo con cronómetro y cumplimiento, menú ☰ en íconos, copiar en chat, avisos fijos) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -684,6 +684,32 @@ body.dark .paled{border-top-color:var(--bd)}
 .paled .btn{padding:4px 9px;font-size:12px}
 .sw.fed{outline:2px solid var(--ac);outline-offset:1px}
 @media print{.topbar,.toolbar{display:none}.grid-wrap{overflow:visible}html,body{overflow:visible}th,tfoot td{position:static!important}}
+/* ---------- v27: plazo y cumplimiento ---------- */
+#grid .plz{display:inline-block;padding:1px 7px;border-radius:4px;font-size:12px;line-height:17px;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle}
+#grid .plz.cd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+#grid .plzs{font-size:10.5px;opacity:.65;margin-left:6px;white-space:nowrap}
+.plzrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.plzrow .plzsw{width:22px;height:22px;border-radius:5px;cursor:pointer;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.plzrow .plzpv{margin-left:auto;padding:2px 8px;border-radius:4px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.plzrow .x{cursor:pointer;opacity:.6;padding:0 3px}.plzrow .x:hover{opacity:1}
+.mbg .plzrow input[data-h]{width:64px!important;flex:none;padding:4px 6px}
+/* ---------- v27: columna OF achicable ---------- */
+.grid th .th-in{min-width:0;overflow:hidden}
+.grid th .th-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.grid th .tic,.grid th .th-caret{flex:none}
+/* ---------- v27: menú ☰ como tira de íconos ---------- */
+.mstrip{display:inline-flex;align-items:center;gap:2px;max-width:0;overflow:hidden;opacity:0;transition:max-width .28s ease,opacity .2s ease;white-space:nowrap}
+.mstrip.open{max-width:420px;opacity:1}
+.mstrip .hsep{margin:0 6px 0 4px}
+.mstrip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.mstrip .hico{position:relative}
+.mstrip .mshelp{color:#ff6b6b!important;opacity:.9}
+.msbadge{position:absolute;top:0;right:0;min-width:15px;height:15px;border-radius:8px;background:#e5262e;color:#fff;font-size:9.5px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 3px;line-height:15px;text-align:center}
+#btnMenu{position:relative}
+#app .rt #btnMenu.hmenu,body.dark #app .rt #btnMenu.hmenu{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--hic,inherit)!important;opacity:.8;padding:6px 7px!important;transition:color .15s}
+#app .rt #btnMenu.hmenu svg rect{fill:currentColor!important}
+body #app .rt #btnMenu.hmenu:hover,body #app .rt #btnMenu.hmenu.mopen,body #app .rt #btnMenu.hmenu:active,body.dark #app .rt #btnMenu.hmenu:hover,body.dark #app .rt #btnMenu.hmenu.mopen,body.dark #app .rt #btnMenu.hmenu:active,body.mid #app .rt #btnMenu.hmenu.mopen,body.soft #app .rt #btnMenu.hmenu.mopen{color:var(--ac,#78b242)!important;opacity:1}
+#drawer,#drawerbg{display:none!important}
 /* ---------- v25: íconos del encabezado ---------- */
 #app .rt .hico,body.dark #app .rt .hico,body.mid #app .rt .hico,body.soft #app .rt .hico{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--hic,inherit)!important;opacity:.72;padding:6px 7px!important;border-radius:6px}
 #app .rt .hico:hover,body.dark #app .rt .hico:hover{opacity:1;background:rgba(127,127,127,.18)!important}
@@ -3161,7 +3187,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v26';
+const APP_VER='v27';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3371,7 +3397,7 @@ async function resync(){if(!SB||!SBREADY||RESYNC)return;RESYNC=true;lastResync=D
     for(const [id,k] of [...SRV])if(!seen.has(id)&&['row','base','users'].includes(k.kind)){captureOpen();TOMB.set(id,k.at);SRV.delete(id);if(k.kind==='row'&&ingestDelRow(id))ch=true}
     for(let i=0;i<need.length;i+=150){const {data,error}=await SB.from('planif_docs').select('id,kind,table_id,data,updated_at').eq('base',BASE_ID).in('id',need.slice(i,i+150));if(error)throw error;
       (data||[]).forEach(rec=>{if(ingest(rec,true)){ch=true;if(rec.kind==='base')full=true}})}
-    if(USER){const since=new Date(Date.now()-15*60000).toISOString();const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('kind','msg').gt('updated_at',since);(data||[]).forEach(d=>{if(d.data&&!MSGS.some(x=>x.id===d.data.id))onMsg(d.data,false)})}}
+    if(USER){const since=new Date(Date.now()-15*60000).toISOString();const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('kind','msg').gt('updated_at',since);(data||[]).forEach(d=>{if(d.data&&!MSGS.some(x=>x.id===d.data.id))onMsg(d.data,'db')})}}
   catch(e){console.error(e)}finally{RESYNC=false}
   if(ch)scheduleRender(full)}
 async function fetchAll(){let all=[],from=0;for(;;){const {data,error}=await SB.from('planif_docs').select('id,kind,table_id,data,updated_at').eq('base',BASE_ID).neq('kind','upref').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}return all}
@@ -3396,7 +3422,7 @@ async function sbInit(cfg){
       else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){subscribed=false;tracked=false;wasDown=true;setSync('⚠ Reconectando…')}});
   window.addEventListener('online',()=>{resync();schedulePush()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastResync>10000)resync()});
-  setInterval(()=>{if(!document.hidden)resync()},20000);
+  {let _rk=0;setInterval(()=>{_rk++;if(!document.hidden||_rk%3===0)resync()},20000)}
   setSync('✓ En línea');const sy=document.getElementById('sync');if(sy)sy.title='PLANIFICACION - LASER '+APP_VER}
 
 /* ============================================================
@@ -3793,6 +3819,173 @@ function statsModal(){
       else B.innerHTML=`<div class="bars">${gs.map(x=>`<div class="br"><span class="bl" title="${esc(x.label)}">${esc(x.label)}</span><span class="bt"><span class="bf" style="width:${(x.tot/mx*100).toFixed(1)}%;background:${esc(x.color)}"></span></span><b>${sh==='p'?'':fmt(x.tot)}</b><i>${sh==='n'?'':pct(x.tot,grand)}</i></div>`).join('')}</div>`};
     draw();m.addEventListener('change',draw);m.querySelector('[data-ok]').onclick=close;
     m.querySelector('[data-csv]').onclick=async()=>{const txt=last.map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Tabla copiada (pegala en Excel)')}catch(e){toast('No se pudo copiar')}}},true)}
+
+/* ============================================================
+   v27 — PLAZO con cronómetro + CUMPLIMIENTO, copiar/pegar en chat,
+   avisos fijos fuera de la plataforma, menú ☰ como tira de íconos,
+   columna OF achicable
+   ============================================================ */
+
+/* ---------- copiar / cortar: si hay texto marcado fuera de la tabla, se copia ese texto ---------- */
+let _downInGrid=false;document.addEventListener('pointerdown',e=>{_downInGrid=!!(e.target.closest&&e.target.closest('#grid'))},true);
+function _selTextOutsideGrid(){if(_downInGrid)return false;try{const s=window.getSelection();if(!s||s.isCollapsed||!String(s).trim())return false;
+  const n=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);return !(n&&n.closest&&n.closest('#grid'))}catch(e){return false}}
+document.addEventListener('copy',e=>{if(_selTextOutsideGrid()||(e.target&&e.target.closest&&e.target.closest('#chatp,.chatp,#ucard,.mbg,.pop')))e.stopImmediatePropagation()},true);
+document.addEventListener('cut',e=>{if(_selTextOutsideGrid()||(e.target&&e.target.closest&&e.target.closest('#chatp,.chatp,.mbg,.pop')))e.stopImmediatePropagation()},true);
+
+/* ---------- avisos de chat cuando estás fuera ---------- */
+const _BASE_TITLE=document.title;let _attnT=null,_attnOn=false,_favOrig=null;
+const _away=()=>document.hidden||!document.hasFocus();
+function setFavBadge(n){try{const l=document.querySelector('link[rel="icon"]');if(!l)return;if(_favOrig==null)_favOrig=l.href;
+  if(!n){l.href=_favOrig;return}
+  const cv=document.createElement('canvas');cv.width=cv.height=32;const g=cv.getContext('2d');
+  [[3,'#eac187'],[9,'#eac187'],[15,'#5d8bbe'],[21,'#f48b7b'],[27,'#f48b7b']].forEach(([y,c])=>{g.fillStyle=c;g.fillRect(0,y,32,3)});
+  g.fillStyle='#e5262e';g.beginPath();g.arc(22,10,10,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='bold 14px sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(n>9?'9+':String(n),22,11);l.href=cv.toDataURL('image/png')}catch(e){}}
+function attnStart(from){const n=Math.max(1,unread());setFavBadge(n);if(_attnT)return;
+  _attnT=setInterval(()=>{const k=Math.max(1,unread());_attnOn=!_attnOn;document.title=_attnOn?`💬 (${k}) ${from||'Nuevo mensaje'}`:_BASE_TITLE;setFavBadge(k)},1000)}
+function attnStop(){clearInterval(_attnT);_attnT=null;document.title=_BASE_TITLE;setFavBadge(0)}
+window.addEventListener('focus',attnStop);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus())attnStop()});
+function chatSysNotify(m){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const conv=convOf(m);
+  const n=new Notification((m.to==='grupo'?'💬 Grupal · ':'💬 ')+nameOf(m.from),{body:String(m.x||'').slice(0,180),tag:'dw-chat-'+conv,renotify:true,requireInteraction:true,icon:_favOrig||undefined});
+  n.onclick=()=>{try{window.focus()}catch(e){}n.close();attnStop();openChatConv(conv)}}catch(e){}}
+function chatIncoming(m){const conv=convOf(m);const away=_away();
+  if(away){chatSysNotify(m);attnStart(nameOf(m.from)+' te escribió')}
+  if(!(chatOpen&&chatConv===conv)||away)chatPop(m)}
+document.addEventListener('pointerdown',()=>{try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}},{once:true});
+
+/* ---------- columnas PLAZO y CUMPLIMIENTO ---------- */
+TYPES.plazo={n:'Plazo (cronómetro)',i:SV.clock};
+TYPES.cumplimiento={n:'Cumplimiento de plazo',i:SV.chk};
+EDIT_LABEL.plazo='Editar plazo y colores';EDIT_LABEL.cumplimiento='Editar colores de cumplimiento';
+const PLZ_DEF={rules:[{id:'p1',h:24,color:'#c9f1d5'},{id:'p2',h:0,color:'#ffe08a'}],venc:'#f3677b',cort:'#d9d9de',ok:'#c9f1d5',late:'#f3677b'};
+const plzCfg=c=>{const d=c&&c.plz||{};return {rules:(d.rules&&d.rules.length?d.rules:PLZ_DEF.rules).slice().sort((a,b)=>b.h-a.h),venc:d.venc||PLZ_DEF.venc,cort:d.cort||PLZ_DEF.cort,ok:d.ok||PLZ_DEF.ok,late:d.late||PLZ_DEF.late}};
+const plzMs=v=>{if(v==null||v==='')return NaN;if(typeof v==='number')return v;const s=String(v);const t=/^\d{4}-\d{2}-\d{2}$/.test(s)?Date.parse(s+'T23:59'):Date.parse(s);return t};
+const _p2=n=>String(n).padStart(2,'0');
+const fdtShort=t=>{const d=new Date(t);return _p2(d.getDate())+'/'+_p2(d.getMonth()+1)+' '+_p2(d.getHours())+':'+_p2(d.getMinutes())};
+const fdtLong=t=>{const d=new Date(t);return _p2(d.getDate())+'/'+_p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+_p2(d.getHours())+':'+_p2(d.getMinutes())};
+function fmtCount(ms){ms=Math.abs(ms);const D=864e5,H=36e5,d=Math.floor(ms/D),h=Math.floor(ms%D/H),m=Math.floor(ms%H/6e4),s=Math.floor(ms%6e4/1e3);return (d?d+'d ':'')+_p2(h)+':'+_p2(m)+':'+_p2(s)}
+function fmtLate(ms){const D=864e5,H=36e5,d=Math.floor(ms/D),h=Math.floor(ms%D/H),m=Math.floor(ms%H/6e4);return d?`+${d}d ${h}h`:h?`+${h}h ${m}m`:`+${Math.max(1,m)}m`}
+function plazoOf(cc,t){t=t||T();if(!cc)return null;return t.columns.find(x=>x.id===cc.plazo&&x.type==='plazo')||(()=>{const i=t.columns.indexOf(cc);for(let j=i-1;j>=0;j--)if(t.columns[j].type==='plazo')return t.columns[j];return t.columns.find(x=>x.type==='plazo')||null})()}
+function cumplOf(pc,t){t=t||T();return t.columns.find(x=>x.type==='cumplimiento'&&plazoOf(x,t)===pc)||null}
+function cumplVal(v){if(v==null||v==='')return null;if(typeof v==='object'&&v.d!=null)return v;if(typeof v==='object'&&v.txt)return v;return {txt:String(v)}}
+function cumplText(v){const x=cumplVal(v);if(!x)return '';if(x.txt)return x.txt;const dif=x.d-x.l;return isNaN(dif)?'':dif<=0?'A TIEMPO':fmtLate(dif)}
+function colorStyle(col_){if(isRad(col_)){const [a,b,ms,sm]=radParts(col_);return `--r1:${a};--r2:${b};`+radAnim(ms,sm)+`color:#1e2024`}
+  if(!col_||col_===NONE)return '';if(col_===NEU)return 'background:var(--neu);color:var(--neu-fg)';return `background:${col_};color:${autoFg(col_)}`}
+function plzStage(c,ms,frozen){const k=plzCfg(c);if(frozen)return {key:'c',color:k.cort};const left=ms-Date.now();if(left<=0)return {key:'v',color:k.venc};
+  const h=left/36e5;for(const r of k.rules){if(h>r.h)return {key:'r'+r.id,color:r.color}}return {key:'v0',color:(k.rules[k.rules.length-1]||{}).color||k.venc}}
+function rowCumpl(t,r,c){const cc=cumplOf(c,t);return cc?cumplVal(r.v[cc.id]):null}
+function rowFinal(t,r){return t.columns.some(c=>watchesFin(c)&&isFinOpt(c,r.v[c.id]))}
+function plazoHTML(c,r){const t=tableOfRow(r);const v=r.v[c.id];const ms=plzMs(v);if(isNaN(ms))return '';
+  const cu=rowCumpl(t,r,c);const frozen=!!(cu&&cu.d!=null)||rowFinal(t,r);const st=plzStage(c,ms,frozen);
+  if(frozen){const sub=cu&&cu.d!=null?'cortado '+fdtShort(cu.d):'finalizado';return `<span class="plz" data-st="${st.key}" style="${colorStyle(st.color)}">${fdtShort(ms)}</span><span class="plzs">${sub}</span>`}
+  const left=ms-Date.now();
+  return `<span class="plz cd" data-dl="${ms}" data-cid="${c.id}" data-st="${st.key}" style="${colorStyle(st.color)}">${left<=0?'VENCIDO −':''}${fmtCount(left)}</span><span class="plzs">${left<=0?'venció':'vence'} ${fdtShort(ms)}</span>`}
+function cumplHTML(c,r){const t=tableOfRow(r);const x=cumplVal(r.v[c.id]);if(!x)return '';const p=plazoOf(c,t);const k=plzCfg(p);
+  if(x.txt)return `<span class="plz" style="${colorStyle(/A TIEMPO/i.test(x.txt)?k.ok:k.late)}">${esc(x.txt)}</span>`;
+  const dif=x.d-x.l;if(dif<=0)return `<span class="plz" style="${colorStyle(k.ok)}">A TIEMPO</span><span class="plzs">cortado ${fdtShort(x.d)}</span>`;
+  return `<span class="plz" style="${colorStyle(k.late)}">${fmtLate(dif)}</span><span class="plzs">venció ${fdtShort(x.l)}</span>`}
+/* reloj: actualiza solo los cronómetros, una vez por segundo */
+setInterval(()=>{if(document.hidden)return;const now=Date.now();document.querySelectorAll('#grid .plz.cd[data-dl]').forEach(el=>{const ms=+el.dataset.dl,left=ms-now;
+  el.textContent=(left<=0?'VENCIDO −':'')+fmtCount(left);const c=col(el.dataset.cid);if(!c)return;const st=plzStage(c,ms,false);
+  if(st.key!==el.dataset.st){el.dataset.st=st.key;el.setAttribute('style',colorStyle(st.color));const s=el.nextElementSibling;if(s)s.textContent=(left<=0?'venció ':'vence ')+fdtShort(ms)}})},1000);
+/* valores: se copian como texto (dd/mm/aaaa hh:mm) y se pegan desde texto */
+{const _ct=cellText;cellText=function(c,v,t){if(c&&c.type==='plazo'){const ms=plzMs(v);return isNaN(ms)?'':fdtLong(ms)}if(c&&c.type==='cumplimiento')return cumplText(v);return _ct(c,v,t)}}
+{const _pv=parseVal;parseVal=function(c,s){if(c&&c.type==='plazo'){s=String(s??'').trim();if(!s)return null;
+   let m=/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?(?:\s+(\d{1,2})[:.](\d{2}))?/.exec(s);
+   if(m){const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):String(new Date().getFullYear());return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${(m[4]||'23').padStart(2,'0')}:${m[4]?m[5]:'59'}`}
+   m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(s);if(m)return `${m[1]}-${m[2]}-${m[3]}T${m[4]||'23'}:${m[5]||'59'}`;return null}
+  if(c&&c.type==='cumplimiento'){s=String(s??'').trim();return s?{txt:s.toUpperCase()}:null}return _pv(c,s)}}
+{const _fk=fkind;fkind=function(c){return c&&c.type==='plazo'?'date':_fk(c)}}
+{const _ch=cellHTML;cellHTML=function(c,r){if(c.type==='plazo')return plazoHTML(c,r);if(c.type==='cumplimiento')return cumplHTML(c,r);return _ch(c,r)}}
+/* editor del plazo: día y horario */
+function plazoEditor(r,c){const td=document.querySelector(`#grid tr[data-r="${r.id}"] td[data-c="${c.id}"]`);if(!td)return;const v=r.v[c.id];const ms=plzMs(v);
+  const loc=isNaN(ms)?'':(d=>`${d.getFullYear()}-${_p2(d.getMonth()+1)}-${_p2(d.getDate())}T${_p2(d.getHours())}:${_p2(d.getMinutes())}`)(new Date(ms));
+  const d=openPop(td,`<div class="pbox" style="min-width:250px"><h4>Plazo — día y horario</h4><input type="datetime-local" class="minp" data-dt value="${loc}" style="width:100%">
+    <div style="display:flex;gap:6px;margin-top:10px"><button class="btn" data-clr>Quitar plazo</button><span style="flex:1"></span><button class="btn pri" data-ok>Guardar</button></div></div>`);
+  const inp=d.querySelector('[data-dt]');setTimeout(()=>inp.focus(),30);
+  const ok=()=>{const x=inp.value;closePop();commit(r,c,x?x.slice(0,16):null);renderGrid()};
+  d.querySelector('[data-ok]').onclick=ok;d.querySelector('[data-clr]').onclick=()=>{closePop();commit(r,c,null);renderGrid()};inp.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')closePop()}}
+{const _se=startEdit;startEdit=function(rid,cid,initial){const c=col(cid);
+  if(c&&c.type==='plazo'){const r=rowById(rid);if(!r)return;if(!canEdit(c)){deny(c);return}plazoEditor(r,c);return}
+  if(c&&c.type==='cumplimiento'){toast('Cumplimiento: se completa solo al poner FINALIZADO (no se edita a mano)');return}return _se(rid,cid,initial)}}
+/* al FINALIZAR se registra el corte (queda aunque después cambie el estado) */
+function cumplApply(t,r,c,old,nw){if(!watchesFin(c)||isFinOpt(c,old)||!isFinOpt(c,nw))return 0;let n=0;
+  t.columns.filter(x=>x.type==='plazo').forEach(p=>{const cc=cumplOf(p,t);if(!cc||!isEmptyV(r.v[cc.id]))return;const ms=plzMs(r.v[p.id]);if(isNaN(ms))return;setCell(r,cc.id,{d:Date.now(),l:ms});n++});return n}
+function commit(r,c,v){if(!canEdit(c)){deny(c);return false}const old=r.v[c.id]??null;if(JSON.stringify(old)===JSON.stringify(v??null))return false;
+  snap();setCell(r,c.id,v);const t=tableOfRow(r);respApply(t,r,c,old,v??null);cumplApply(t,r,c,old,v??null);save();return true}
+function clearRange(){if(!canEditAny()){deny();return}const t=T();const all=rangeCells();const auto=x=>x.c.type==='responsable'||x.c.type==='cumplimiento';
+  const cells=all.filter(x=>!COMPUTED.has(x.c.type)&&!auto(x)&&canEdit(x.c)&&!isEmptyV(x.r.v[x.c.id]));
+  if(!cells.length){if(all.some(auto))toast('Esa columna se completa sola: no se borra a mano');return}
+  snap();cells.forEach(x=>{const old=x.r.v[x.c.id],nv=x.c.type==='checkbox'?false:null;setCell(x.r,x.c.id,nv);respApply(t,x.r,x.c,old,nv)});
+  save();renderGrid();if(cells.length>1)toast(`${cells.length} celdas borradas · Ctrl+Z para deshacer`)}
+/* al crear una columna PLAZO, se crea CUMPLIMIENTO justo al lado (después son independientes) */
+function ensurePlazoPairs(){if(!USER||!canCols())return false;let ch=false;
+  S.tables.forEach(t=>t.columns.slice().forEach(p=>{if(p.type!=='plazo'||p.paired)return;p.paired=true;if(!p.plz)p.plz=clone(PLZ_DEF);ch=true;
+    if(cumplOf(p,t)&&t.columns.find(x=>x.type==='cumplimiento'&&x.plazo===p.id))return;
+    const nc={id:uid(),name:'CUMPLIMIENTO',type:'cumplimiento',plazo:p.id,width:120};t.columns.splice(t.columns.indexOf(p)+1,0,nc)}));
+  return ch}
+{const _r=render;render=function(){ensurePlazoPairs();return _r.apply(this,arguments)}}
+/* configuración de colores por etapa (mismo selector de colores que el resto, incluido Radioactivo) */
+function plazoSettings(c0){const t=T();const p=c0.type==='plazo'?c0:plazoOf(c0,t);if(!p){toast('No hay una columna Plazo para esta columna');return}
+  if(!canCols()){deny();return}const k=plzCfg(p);let W={rules:k.rules.map(x=>({...x})),venc:k.venc,cort:k.cort,ok:k.ok,late:k.late};
+  modal(`<h3>Plazo — colores por etapa · ${esc(p.name)}</h3><div class="muted" style="margin-bottom:10px">Las etapas se evalúan de mayor a menor. Tocá cada muestra para elegir el color (también Radioactivo).</div><div data-body></div>
+    <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Guardar</button></div>`,(m,close)=>{
+    const B=m.querySelector('[data-body]');const sw=(key,colr)=>`<span class="sw plzsw" data-pe="${key}" style="${colorStyle(colr)}"></span>`;
+    const draw=()=>{W.rules.sort((a,b)=>b.h-a.h);B.innerHTML=`<div class="lbl">Mientras corre el reloj</div>`+
+      W.rules.map((r,i)=>`<div class="ccrule plzrow" data-i="${i}">Faltan más de <input type="number" min="0" step="1" value="${r.h}" data-h style="width:64px"> h ${sw('r'+i,r.color)}<span class="plzpv" style="${colorStyle(r.color)}">2d 05:14:32</span>${W.rules.length>1?'<span class="x" data-del title="Quitar etapa">✕</span>':''}</div>`).join('')+
+      `<span class="addlink" data-add>+ Agregar etapa</span>
+      <div class="lbl" style="margin-top:12px">Vencido y cortado</div>
+      <div class="ccrule plzrow">Vencido ${sw('venc',W.venc)}<span class="plzpv" style="${colorStyle(W.venc)}">VENCIDO −04:12:00</span></div>
+      <div class="ccrule plzrow">Cortado (reloj detenido) ${sw('cort',W.cort)}<span class="plzpv" style="${colorStyle(W.cort)}">15/12 18:00</span></div>
+      <div class="lbl" style="margin-top:12px">Columna Cumplimiento</div>
+      <div class="ccrule plzrow">A tiempo ${sw('ok',W.ok)}<span class="plzpv" style="${colorStyle(W.ok)}">A TIEMPO</span></div>
+      <div class="ccrule plzrow">Con demora ${sw('late',W.late)}<span class="plzpv" style="${colorStyle(W.late)}">+1d 6h</span></div>`};draw();
+    m.addEventListener('input',e=>{const h=e.target.closest('[data-h]');if(h){W.rules[+h.closest('[data-i]').dataset.i].h=Math.max(0,Number(h.value)||0)}});
+    m.addEventListener('change',e=>{if(e.target.closest('[data-h]'))draw()});
+    m.onclick=e=>{const t_=e.target;if(t_.closest('[data-x]')){close();return}
+      if(t_.closest('[data-ok]')){snap();p.plz={rules:W.rules.map(x=>({id:x.id||uid(),h:x.h,color:x.color})),venc:W.venc,cort:W.cort,ok:W.ok,late:W.late};close();save();renderGrid();return}
+      if(t_.closest('[data-add]')){const mn=Math.min(...W.rules.map(x=>x.h));W.rules.push({id:uid(),h:Math.max(0,mn>0?Math.floor(mn/2):0)+(mn>0?0:1),color:'#ffd8a8'});draw();return}
+      if(t_.closest('[data-del]')){W.rules.splice(+t_.closest('[data-i]').dataset.i,1);draw();return}
+      const s=t_.closest('[data-pe]');if(s){const key=s.dataset.pe;const cur=key[0]==='r'&&/^r\d+$/.test(key)?W.rules[+key.slice(1)].color:W[key];
+        pickColor(s,cur,col_=>{if(/^r\d+$/.test(key))W.rules[+key.slice(1)].color=col_;else W[key]=col_;draw()})}}})}
+{const _ec=editColumn;editColumn=function(c){if(c&&(c.type==='plazo'||c.type==='cumplimiento'))return plazoSettings(c);return _ec(c)}}
+
+/* ---------- columna OF: se puede achicar (el encabezado y los números se recortan) ---------- */
+{const _cm=colMinWidth;colMinWidth=function(c){if(c&&(c.id==='of'||/^of$/i.test(String(c.name).trim())))return 32;return _cm(c)}}
+
+/* ---------- menú ☰: tira de íconos que se despliega hacia la izquierda ---------- */
+const MS_IC={adm:'<path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/>',
+  chat:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',
+  help:'<path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z"/><circle cx="12" cy="9" r="2.5"/>',
+  sw:'<path d="M16 3l4 4-4 4"/><path d="M20 7H8"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h12"/>',
+  out:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'};
+const msSvg=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+(function buildStrip(){const btn=document.getElementById('btnMenu');if(!btn||document.getElementById('mstrip'))return;
+  const s=document.createElement('span');s.id='mstrip';s.className='mstrip';
+  s.innerHTML=`<span class="hsep"></span>
+    <span class="hb hico" data-ma="admin" title="Administrador">${msSvg(MS_IC.adm)}</span>
+    <span class="hb hico" data-ma="prefs" title="Preferencias">${typeof PREF_IC==='string'?PREF_IC:msSvg('<circle cx="12" cy="12" r="3"/>')}</span>
+    <span class="hb hico" data-ma="chat" title="Chat">${msSvg(MS_IC.chat)}<b class="msbadge" id="msChatBadge"></b></span>
+    <span class="hb hico mshelp" data-ma="help" title="Necesito asistencia">${msSvg(MS_IC.help)}</span>
+    <span class="hb hico" data-ma="switch" title="Cambiar de usuario">${msSvg(MS_IC.sw)}</span>
+    <span class="hb hico" data-ma="logout" title="Cerrar sesión">${msSvg(MS_IC.out)}</span>`;
+  btn.parentNode.insertBefore(s,btn);
+  if(!document.getElementById('menuBadge')){const b=document.createElement('b');b.id='menuBadge';b.className='msbadge mbon';btn.appendChild(b)}
+  s.addEventListener('click',e=>{const it=e.target.closest('[data-ma]');if(!it||!USER)return;const a=it.dataset.ma;
+    if(a==='admin')adminGate();else if(a==='prefs')prefsModal();else if(a==='chat'){if(!chatOpen)chatPanel()}
+    else if(a==='switch'){toggleStrip(false);switchUser()}else if(a==='logout'){toggleStrip(false);logout()}
+    else if(a==='help'){notifyAsk();const on=onlineUsers().filter(x=>x.u!==USER.u);
+      const d=openPop(it,`<div class="pbox" style="min-width:240px"><h4>Necesito asistencia</h4><div class="muted" style="margin-bottom:6px">Elegí a quién avisar.</div>${on.length?on.map(x=>`<div class="callu" data-u="${esc(x.u)}">${av(x.n||nameOf(x.u))}<span style="flex:1"></span><span class="callgo">Avisar</span></div>`).join(''):'<div class="muted">No hay otros usuarios conectados.</div>'}</div>`);
+      d.onclick=ev=>{const u=ev.target.closest('.callu');if(u){closePop();sendAlert(u.dataset.u)}}}});
+})();
+function toggleStrip(open){const s=document.getElementById('mstrip'),b=document.getElementById('btnMenu');if(!s)return;const o=open==null?!s.classList.contains('open'):open;
+  s.classList.toggle('open',o);if(b)b.classList.toggle('mopen',o);updateChatBadge()}
+function drawer(){if(!USER)return;toggleStrip()}
+document.getElementById('btnMenu').onclick=()=>{if(USER)toggleStrip()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.mbg,.pop'))toggleStrip(false)});
+{const _ub=updateChatBadge;updateChatBadge=function(){_ub();try{const n=USER?unread():0;const b=document.getElementById('msChatBadge');if(b){b.textContent=n>99?'99+':n||'';b.style.display=n?'':'none'}
+  const mb=document.getElementById('menuBadge');if(mb){const open=document.getElementById('mstrip')?.classList.contains('open');mb.style.display=n&&!open?'':'none'}}catch(e){}}}
 
 (async function boot(){
   const cfg=supaCfg();
