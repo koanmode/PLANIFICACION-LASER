@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v35 (chat en vivo: escribiendo…, lista ordenada · insumos con botones) -->
+<!-- PLANIFICACION - LASER · v37 (insumos: guardado automático al instante) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -935,6 +935,7 @@ body:not(.dark) .reqav .rqb:hover{filter:brightness(.95)}
 .insbox input:focus{background:rgba(0,0,0,.12)!important;border-radius:5px}
 .insbox span:first-child{flex:1;padding:3px 6px}
 .modal:has(.inslist){max-width:min(900px,94vw)!important;width:max-content}.inslist{min-width:min(700px,86vw)!important}
+.inssv{font-size:12px;margin-left:6px;color:#9aa0a6}.inssv.ok{color:#3ec46d}.inssv.err{color:#e5484d;font-weight:600}
 </style>
 </head>
 <body>
@@ -3304,7 +3305,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v35';
+const APP_VER='v37';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -4474,6 +4475,101 @@ function reqPicker(anchor){let rows=[];
     if(t.closest('[data-ins]')){closePop();insumosModal();return}
     if(t.closest('[data-x]')){closePop();return}
     if(t.closest('[data-go]')){if(!rows.length){d.querySelector('[data-e]').textContent='Elegí al menos un ítem';return}closePop();await reqCreate(rows)}})}
+
+
+/* ============================================================
+   v36 — Insumos a prueba de pérdidas:
+   · nunca se reemplaza la lista con una vacía por no haber cargado
+   · al guardar se relee la base y solo se aplican los cambios hechos
+     (agregados / renombrados / eliminados con confirmación)
+   · historial de versiones anteriores + copia local + recuperar ítems
+   ============================================================ */
+let INS_OK=false,INS_HIST=[];
+const INSBK=()=>'dw_insumos_bak_'+BASE_ID;
+function insBackup(){try{if(INSUMOS.length)localStorage.setItem(INSBK(),JSON.stringify({t:Date.now(),items:INSUMOS,cfg:INSCFG}))}catch(e){}}
+function setInsData(d){if(!d||typeof d!=='object')return;
+  if(Array.isArray(d.items))INSUMOS=d.items.map(x=>typeof x==='string'?x:(x&&(x.n||x.name))||'').filter(Boolean);
+  const c=d.cfg||{};INSCFG={av:c.av||'',sel:c.sel||'',colors:c.colors&&typeof c.colors==='object'?c.colors:{}};
+  INS_HIST=Array.isArray(d.hist)?d.hist:[];insBackup()}
+async function insFetch(){if(!SB)return {ok:true,data:JSON.parse(localStorage.getItem('dw_insumos_v35')||'null')||{items:JSON.parse(localStorage.getItem('dw_insumos')||'[]')},at:null,exists:true};
+  const {data,error}=await SB.from('planif_docs').select('data,updated_at').eq('base',BASE_ID).eq('id','insumos').maybeSingle();
+  if(error)return {ok:false};return {ok:true,data:data?data.data:null,at:data?data.updated_at:null,exists:!!data}}
+async function loadInsumos(){try{const r=await insFetch();if(!r.ok)return false;if(r.data)setInsData(r.data);else INSUMOS=INSUMOS||[];INS_OK=true;return true}catch(e){return false}}
+async function saveInsumos(ops){if(!adminOK){toast('Solo el administrador puede modificar los insumos');return false}
+  ops=ops||{add:[],del:[],ren:{}};const low=x=>String(x).trim().toLowerCase();
+  const del=new Set((ops.del||[]).map(low)),renOld=new Set(Object.keys(ops.ren||{}).map(low));
+  for(let tries=0;tries<6;tries++){
+    const r=await insFetch();if(!r.ok){toast('No se pudo leer la lista actual. No se guardó nada; probá de nuevo.');return false}
+    const cur=(r.data&&Array.isArray(r.data.items)?r.data.items:[]).map(String);
+    const keep=cur.filter(n=>!del.has(low(n))&&!renOld.has(low(n)));
+    const map=new Map();[...keep,...INSUMOS.filter(n=>!del.has(low(n))&&!renOld.has(low(n))),...(ops.add||[]),...Object.values(ops.ren||{})].forEach(n=>{n=String(n).trim();if(n&&!map.has(low(n)))map.set(low(n),n)});
+    const items=[...map.values()].sort((a,b)=>a.localeCompare(b,'es'));
+    const colors={};items.forEach(n=>{if(INSCFG.colors[n])colors[n]=INSCFG.colors[n]});
+    let hist=Array.isArray(r.data&&r.data.hist)?r.data.hist.slice():[];
+    if(cur.length&&JSON.stringify(cur)!==JSON.stringify(items))hist=[{t:new Date().toISOString(),by:USER?USER.u:null,items:cur},...hist].slice(0,15);
+    const data={items,cfg:{av:INSCFG.av||'',sel:INSCFG.sel||'',colors},hist};
+    if(!SB){try{localStorage.setItem('dw_insumos_v35',JSON.stringify(data))}catch(e){}setInsData(data);return true}
+    const now=new Date().toISOString();
+    if(!r.exists){const {error}=await SB.from('planif_docs').insert({base:BASE_ID,id:'insumos',kind:'insumos',table_id:null,data,updated_by:USER?USER.u:null,updated_at:now});
+      if(!error){setInsData(data);return true}if(String(error.code)==='23505'||/duplicate/i.test(error.message||''))continue;toast('No se pudo guardar la lista de insumos');return false}
+    const {data:up,error}=await SB.from('planif_docs').update({data,updated_by:USER?USER.u:null,updated_at:now}).eq('base',BASE_ID).eq('id','insumos').eq('updated_at',r.at).select('id');
+    if(error){toast('No se pudo guardar la lista de insumos');return false}
+    if(up&&up.length){setInsData(data);return true}
+    await new Promise(res=>setTimeout(res,80+Math.random()*200))}
+  toast('La lista cambió varias veces a la vez; probá de nuevo');return false}
+/* candidatos para recuperar: versiones anteriores, copia local y pedidos hechos */
+async function insCandidates(){const out=new Map();const add=(n,src)=>{n=String(n||'').trim();if(!n)return;const k=n.toLowerCase();if(!out.has(k))out.set(k,{n,src})};
+  (INS_HIST||[]).forEach(h=>(h.items||[]).forEach(n=>add(n,'versión anterior '+fdtLong(h.t))));
+  try{const b=JSON.parse(localStorage.getItem(INSBK())||'null');if(b&&b.items)b.items.forEach(n=>add(n,'copia de este equipo '+fdtLong(b.t)))}catch(e){}
+  try{if(SB){const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('kind','req');(data||[]).forEach(d=>((d.data&&d.data.items)||[]).forEach(i=>add(i.n,'pedido del '+fdtShort((d.data&&d.data.t)||Date.now()))))}}catch(e){}
+  REQS.forEach(d=>(d.items||[]).forEach(i=>add(i.n,'pedido del '+fdtShort(d.t||Date.now()))));
+  return [...out.values()]}
+function insumosModal(){if(!USER)return;(async()=>{
+  const okLoad=await loadInsumos();if(!okLoad){toast('No se pudo leer la lista de insumos (sin conexión). Probá de nuevo en un momento.');return}
+  const ed=!!adminOK;let W=[...INSUMOS];let C={av:INSCFG.av,sel:INSCFG.sel,colors:{...INSCFG.colors}};const OPS={add:[],del:[],ren:{}};
+  modal(`<h3>Administrar insumos</h3><div class="muted" style="margin-bottom:8px">Ítems que se pueden pedir con el botón «+». <b>Cada cambio se guarda solo, al instante.</b> <span class="inssv" data-sv></span></div>
+    ${ed?`<div class="insadd"><input type="text" data-new placeholder="Nombre del ítem (ej.: 19596 - Lente de protección)"><button class="btn pri" data-add>Agregar</button></div>`:''}
+    <div class="inslist" data-list></div>
+    ${ed?'<div style="margin-top:8px"><span class="addlink" data-rec>↺ Recuperar ítems eliminados</span></div>':''}
+    <div class="lbl" style="margin-top:12px">Colores</div>
+    <div class="ccrule plzrow" data-cfgrow></div>
+    <div class="mbtns"><button class="btn pri" data-x>Listo</button></div>`,(m,close)=>{
+    const L=m.querySelector('[data-list]'),N=m.querySelector('[data-new]'),CF=m.querySelector('[data-cfgrow]'),SV=m.querySelector('[data-sv]');
+    let q=Promise.resolve();
+    m._onclose=()=>{try{if(N&&N.value.trim()){const v=N.value.trim();N.value='';addName(v);persist({add:[v]})}}catch(e){}};
+    const persist=(ops)=>{if(!ed)return q;SV.textContent='Guardando…';SV.className='inssv';
+      q=q.then(async()=>{INSUMOS=W.map(x=>String(x).trim()).filter(Boolean);INSCFG={av:C.av||'',sel:C.sel||'',colors:{...C.colors}};
+        const okS=await saveInsumos({add:ops.add||[],del:ops.del||[],ren:ops.ren||{}});
+        if(okS){SV.textContent='✓ Guardado';SV.className='inssv ok';const foc=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[data-list]');
+          const before=JSON.stringify(W);W=[...INSUMOS];if(!foc&&JSON.stringify(W)!==before)draw()}
+        else{SV.textContent='⚠ No se guardó — revisá la conexión';SV.className='inssv err'}});return q};
+    const sw=(key,colr,t)=>`<span class="sw plzsw ${colr?'':'nocol'}" data-pe="${esc(key)}" style="${colorStyle(colr)}" title="${t||'Elegir color'}"></span>`;
+    const draw=()=>{W.sort((a,b)=>a.localeCompare(b,'es'));
+      L.innerHTML=W.length?W.map((n,i)=>`<div class="insbox" data-i="${i}" style="${colorStyle(C.colors[n]||C.av)}">${ed?`<input type="text" value="${esc(n)}" data-ren>`:`<span>${esc(n)}</span>`}${ed?`${sw('i'+i,C.colors[n],'Color de este ítem')}<span class="insx" data-del title="Eliminar ítem">✕</span>`:''}</div>`).join(''):'<div class="muted" style="padding:10px 0">Todavía no hay ítems cargados.</div>';
+      CF.innerHTML=`Ítems disponibles ${sw('av',C.av)}<span class="rqb rqpv" style="${colorStyle(C.av)}">Ítem</span><span style="width:18px"></span>Ítems pedidos ${sw('sel',C.sel)}<span class="rqb sel rqpv" style="${colorStyle(C.sel)}">Ítem pedido</span>`};draw();
+    const addName=v=>{v=String(v).trim();if(!v)return;if(!W.some(x=>x.toLowerCase()===v.toLowerCase())){W.push(v);OPS.add.push(v);OPS.del=OPS.del.filter(x=>x.toLowerCase()!==v.toLowerCase())}};
+    const add=()=>{const v=N.value.trim();if(!v)return;const had=W.length;addName(v);N.value='';draw();N.focus();if(W.length>had)persist({add:[v]})};
+    if(N){N.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};setTimeout(()=>N.focus(),30)}
+    let renFrom=null;
+    L.addEventListener('focusin',e=>{const r=e.target.closest('[data-ren]');if(r)renFrom=W[+r.closest('[data-i]').dataset.i]});
+    L.addEventListener('input',e=>{const r=e.target.closest('[data-ren]');if(!r)return;const i=+r.closest('[data-i]').dataset.i,old=W[i];W[i]=r.value;if(C.colors[old]!==undefined){C.colors[r.value]=C.colors[old];delete C.colors[old]}});
+    L.addEventListener('change',e=>{const r=e.target.closest('[data-ren]');if(!r)return;const nv=r.value.trim();const from=renFrom;renFrom=null;draw();if(from&&nv&&from!==nv)persist({ren:{[from]:nv}})});
+    m.onclick=async e=>{const t=e.target;if(t.closest('[data-add]')){add();return}
+      const dl=t.closest('[data-del]');if(dl){const i=+dl.closest('[data-i]').dataset.i;const n=W[i];
+        if(await confirmBox(`¿Eliminar el ítem <b>${esc(n)}</b> de la lista de insumos?`,'Eliminar')){W.splice(i,1);delete C.colors[n];draw();persist({del:[n]})}return}
+      if(t.closest('[data-rec]')){const cand=(await insCandidates()).filter(c=>!W.some(x=>x.toLowerCase()===c.n.toLowerCase()));
+        if(!cand.length){toast('No se encontraron ítems para recuperar');return}
+        modal(`<h3>Recuperar ítems</h3><div class="muted" style="margin-bottom:8px">Encontrados en versiones anteriores de la lista, en la copia de este equipo y en pedidos ya hechos. Marcá los que querés volver a agregar.</div>
+          <div class="inslist">${cand.map((c,i)=>`<label class="insbox" style="cursor:pointer"><input type="checkbox" data-ci="${i}" checked style="flex:none;width:auto"><span style="flex:1">${esc(c.n)}</span><span class="muted" style="font-size:11px;flex:none">${esc(c.src)}</span></label>`).join('')}</div>
+          <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Agregar seleccionados</button></div>`,(m2,close2)=>{
+          m2.querySelector('[data-x]').onclick=close2;
+          m2.querySelector('[data-ok]').onclick=()=>{const ad=[];m2.querySelectorAll('[data-ci]').forEach(x=>{if(x.checked){const n=cand[+x.dataset.ci].n;ad.push(n);addName(n)}});close2();draw();if(ad.length)persist({add:ad}).then(()=>toast('Ítems recuperados y guardados'))}});return}
+      const s_=t.closest('[data-pe]');if(s_&&ed){const key=s_.dataset.pe;const isI=/^i\d+$/.test(key);const nm=isI?W[+key.slice(1)]:null;const cur=isI?C.colors[nm]:C[key];
+        pickColor(s_,cur,col_=>{if(isI){if(col_&&col_!==NONE)C.colors[nm]=col_;else delete C.colors[nm]}else C[key]=col_&&col_!==NONE?col_:'';draw();persist({})});return}
+      if(t.closest('[data-x]')){
+        if(N&&N.value.trim()){const v=N.value.trim();N.value='';addName(v);draw();persist({add:[v]})}
+        const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('[data-ren]'))ae.blur();
+        await q;await q;close();return}}})})()}
 
 (async function boot(){
   const cfg=supaCfg();
