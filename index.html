@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v29 (visto en el chat) -->
+<!-- PLANIFICACION - LASER · v34 (chat: colores de la lista de usuarios) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -861,6 +861,45 @@ body.dark #ucard{background:var(--hd,#26282e);color:#e4e4ea;border:1px solid var
 .tb.hist{background:#7b2ff0;color:#fff!important;font-weight:600;border-radius:6px}
 .tb.hist:hover{filter:brightness(1.1)}
 body.dark .tb.hist{background:var(--ac,#7b2ff0)}
+
+/* v31 — chat */
+.cht .chclr{margin-left:4px!important;color:#9aa0a6!important;text-decoration:none!important;font-weight:500}
+.cht .chclr:hover{color:#6b7078!important}body.dark .cht .chclr:hover{color:var(--tx)!important}
+.sdot{width:7px;height:7px;border-radius:50%;background:#e5484d;flex:none;display:inline-block;align-self:center}.sdot.on{background:#3ec46d}
+.chlog{padding:10px 8px!important}
+.cm{max-width:86%}.cm.me{text-align:right}
+.cmh{display:flex;align-items:center;gap:7px;margin:0 2px 3px;font-size:11px}
+.cm.me .cmh{justify-content:flex-end}
+.cmnm{font-weight:700;color:#8a8f98;font-size:11.5px}body.dark .cmnm{color:var(--tx2)}
+.cmh .cmd{margin:0;font-size:10.5px}
+.cmh .fav{font-size:12.5px}
+.cmb2 .tick{float:right;margin:7px -3px -3px 10px;font-size:10.5px;letter-spacing:-2px;color:#9aa0a6;font-weight:700;line-height:1}
+.cmb2 .tick.seen{color:#34b7f1}
+.chi .chsend{background:#8a8f98!important;border-color:#8a8f98!important;color:#fff!important;transition:background .15s}
+body.dark .chi .chsend{background:#5b5f66!important;border-color:#5b5f66!important}
+.chi .chsend:active,.chi .chsend.flash,body.dark .chi .chsend:active,body.dark .chi .chsend.flash{background:var(--ac,#7b2ff0)!important;border-color:var(--ac,#7b2ff0)!important}
+
+/* v32 — chat */
+.cm.me .cmh{justify-content:flex-end}.cm.me .cmh .cmd{order:1}.cm.me .cmh .fav{order:2}.cm.me .cmnm{order:3}
+.cmb2{position:relative}
+.cm.me .cmb2 .tick{position:absolute;left:-17px;bottom:0;float:none;margin:0;cursor:default}
+.chhl{display:flex;align-items:center;gap:9px}
+.chfav{cursor:pointer;color:#8a8f98;font-size:15px;line-height:1;opacity:.9}.chfav:hover,.chfav.on{color:#c4c8cf;opacity:1}
+.chc .odot{background:#e5484d}.chc .odot.on{background:#3ec46d}
+
+/* v33 — chat: colores y usuarios */
+.chpref{cursor:pointer;color:#8a8f98;display:inline-flex}.chpref svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chpref:hover{color:#c4c8cf}
+.chc .chu{background:#d6d9de;color:#7a7f87;font-weight:500}.chc .chu.on{background:var(--ac,#7b2ff0);color:#fff}
+body.dark .chc .chu{background:#3f4248;color:#8a8f98}body.dark .chc .chu.on{background:var(--ac);color:#fff}
+body .cm.cm .cmb2.cbc.cbc,body.dark .cm.cm .cmb2.cbc.cbc{background:var(--cb)!important;color:var(--cf)!important;border-color:transparent!important}
+body .cm.cm .cmb2.cbr.cbr,body.dark .cm.cm .cmb2.cbr.cbr{background:transparent!important;color:#1e2024!important;border-color:transparent!important;position:relative;isolation:isolate}
+.cmb2 .cbrad{position:absolute;inset:0;border-radius:inherit;z-index:-1}
+.cpv{display:inline-block;margin-left:8px;font-size:12px;padding:4px 9px;border-radius:10px;border:1px solid rgba(127,127,127,.25);background:var(--card,#fff);color:var(--tx,#222)}
+.cpv.cbc{background:var(--cb)!important;color:var(--cf)!important}.cpv.cbr{position:relative;isolation:isolate;background:transparent!important;color:#1e2024}
+.sw.nocol{background:repeating-linear-gradient(45deg,#aaa 0 3px,transparent 3px 6px)!important}
+
+.cpvu{margin-left:8px}.chc .chu{position:relative;isolation:isolate}
+body .cpvu.chu:not(.on){background:#3f4248;color:#8a8f98}body:not(.dark) .cpvu.chu:not(.on){background:#d6d9de;color:#7a7f87}
 </style>
 </head>
 <body>
@@ -2224,7 +2263,7 @@ function markRead(conv){const m=readMap();m[conv]=Date.now();try{localStorage.se
 const convOf=x=>x.to==='grupo'?'grupo':(x.from===USER.u?x.to:x.from);
 const mineMsg=x=>!!USER&&x.to!=='masivo'&&(x.to==='grupo'||x.to===USER.u||x.from===USER.u);
 const cutOf=conv=>new Date((UP.cut||{})[conv]||0).getTime();
-const visibleMsg=x=>mineMsg(x)&&new Date(x.t).getTime()>cutOf(convOf(x));
+const visibleMsg=x=>mineMsg(x)&&(new Date(x.t).getTime()>cutOf(convOf(x))||isFav(x.id));
 const isFav=id=>(UP.fav||[]).some(f=>f.id===id);
 function unread(conv){const rm=readMap();return MSGS.filter(x=>visibleMsg(x)&&x.from!==USER.u&&(!conv||convOf(x)===conv)&&new Date(x.t).getTime()>(rm[convOf(x)]||0)).length}
 function updateChatBadge(){if(!USER)return;const n=unread();['chatBadge','menuBadge'].forEach(id=>{const b=document.getElementById(id);if(b){b.textContent=n>99?'99+':n||'';b.style.display=n?'inline-flex':'none'}});
@@ -2238,10 +2277,10 @@ async function loadUP(){UP={fav:[],cut:{}};try{const l=JSON.parse(localStorage.g
 async function saveUP(){try{localStorage.setItem(UPK(),JSON.stringify(UP))}catch(e){}
   if(SB&&USER){try{await SB.from('planif_docs').upsert({base:BASE_ID,id:'upref:'+USER.u,kind:'upref',table_id:null,data:UP,updated_by:USER.u,updated_at:new Date().toISOString()},{onConflict:'base,id'})}catch(e){}}}
 function onUP(rec){if(USER&&rec.id==='upref:'+USER.u){const old_=UP;UP=rec.data||{fav:[],cut:{}};if(old_&&Date.now()-(window._upLocalT||0)<4000){UP.ui=old_.ui;UP.pv=old_.pv;UP.pc=old_.pc}UP.fav=UP.fav||[];UP.cut=UP.cut||{};if(typeof onUIRemote==='function')onUIRemote();if(applyPersonal())scheduleRender(true);updateChatBadge();if(chatOpen)drawChat()}}
-function saveGroupLocal(){try{localStorage.setItem(GLK(),JSON.stringify(MSGS.filter(x=>x.to==='grupo').slice(-300)))}catch(e){}}
+function saveGroupLocal(){try{localStorage.setItem(GLK(),JSON.stringify(MSGS.filter(x=>x.to==='grupo').slice(-1000)))}catch(e){}}
 function onMsg(m,fromRemote){
   if(!m||m.to==='masivo'||(m.to==='grupo'&&fromRemote==='db'))return;   // el grupal ya no se guarda en la base
-  if(MSGS.some(x=>x.id===m.id))return;MSGS.push(m);MSGS.sort((a,b)=>a.t<b.t?-1:1);if(MSGS.length>1000)MSGS=MSGS.slice(-1000);
+  if(MSGS.some(x=>x.id===m.id))return;MSGS.push(m);MSGS.sort((a,b)=>a.t<b.t?-1:1);if(MSGS.length>3000)MSGS=MSGS.slice(-3000);
   if(m.to==='grupo')saveGroupLocal();
   if(!USER||!mineMsg(m))return;
   if(fromRemote&&m.from!==USER.u){chatIncoming(m);beep(1)}
@@ -2257,37 +2296,41 @@ function toggleFav(id){const i=(UP.fav||[]).findIndex(f=>f.id===id);
   saveUP();drawChat()}
 async function clearChats(all){
   const convs=all?['grupo',...new Set(MSGS.filter(mineMsg).map(convOf))]:[chatConv];
-  if(!await confirmBox(all?'¿Vaciar <b>todos</b> los chats? Los mensajes favoritos se conservan.':'¿Vaciar este chat? Los mensajes favoritos se conservan.','Vaciar'))return;
+  if(!await confirmBox(all?'¿Vaciar <b>todo tu historial</b> de chats? Solo se borra para vos: los demás conservan el suyo. Los mensajes con ★ se conservan.':'¿Vaciar tu historial de este chat? Solo se borra para vos: los demás conservan el suyo. Los mensajes con ★ se conservan.','Vaciar'))return;
   const now=new Date().toISOString();convs.forEach(c=>{if(c!=='fav')UP.cut[c]=now});
-  if(all||chatConv==='grupo'){MSGS=MSGS.filter(x=>x.to!=='grupo');saveGroupLocal()}
+  if(all||chatConv==='grupo'){MSGS=MSGS.filter(x=>x.to!=='grupo'||isFav(x.id));saveGroupLocal()}
   await saveUP();toast(all?'Chats vaciados':'Chat vaciado');if(chatOpen)drawChat();updateChatBadge()}
 function chatPanel(){let P=document.getElementById('chatp');if(P){P.remove();chatOpen=false;return}
   P=document.createElement('div');P.id='chatp';P.className='chatp';document.body.appendChild(P);chatOpen=true;if(chatConv!=='fav')markRead(chatConv);drawChat();updateChatBadge();const t_=P.querySelector('textarea');if(t_)t_.focus()}
 function msgHTML(x,inFav){const me=x.from===USER.u,f=isFav(x.id);
   const ctx=inFav?`<div class="cmctx">${x.to==='grupo'?'Grupal':me?'Para '+esc(nameOf(x.to)):'Privado'}</div>`:'';
-  return `<div class="cm ${me?'me':''}">${me&&!inFav?'':`<div class="cmn">${av(nameOf(x.from))}</div>`}${ctx}<div class="cmrow"><div class="cmb2">${esc(x.x).replace(/\n/g,'<br>')}</div><span class="fav ${f?'on':''}" data-fav="${esc(x.id)}" title="${f?'Quitar de favoritos':'Marcar como favorito'}">★</span></div><div class="cmd">${esc(fmtDate(x.t))}</div></div>`}
+  return `<div class="cm ${me?'me':''}"><div class="cmh"><b class="cmnm">${esc(nameOf(x.from))}</b><span class="cmd">${esc(fmtDate(x.t))}</span><span class="fav ${f?'on':''}" data-fav="${esc(x.id)}" title="${f?'Quitar de favoritos':'Marcar como favorito'}">★</span></div>${ctx}<div class="cmb2">${esc(x.x).replace(/\n/g,'<br>')}<!--tk--></div></div>`}
 function drawChat0(){const P=document.getElementById('chatp');if(!P||!USER)return;
   const on=onlineUsers().filter(x=>x.u!==USER.u);const onSet=new Set(on.map(x=>x.u));
-  const dm=new Set(on.map(x=>x.u));MSGS.forEach(x=>{if(visibleMsg(x)&&x.to!=='grupo')dm.add(convOf(x))});
-  const conv=[{k:'grupo',l:'Grupal'},{k:'fav',l:'<span class="favi">★</span> Favoritos',n:(UP.fav||[]).length},...[...dm].map(u=>({k:u,l:av(nameOf(u)),on:onSet.has(u)}))];
-  if(!conv.some(c=>c.k===chatConv))chatConv='grupo';
+  const dm=new Set([...(S.auth&&S.auth.users||[]).filter(x=>x.u!==USER.u&&x.active!==false).map(x=>x.u),...on.map(x=>x.u)]);MSGS.forEach(x=>{if(visibleMsg(x)&&x.to!=='grupo')dm.add(convOf(x))});
+  const conv=[{k:'grupo',l:'Grupal'},...[...dm].map(u=>({k:u,l:`<span class="pill chu ${onSet.has(u)?'on':''}">${esc(nameOf(u))}</span>`,on:onSet.has(u)}))];
+  if(chatConv!=='fav'&&!conv.some(c=>c.k===chatConv))chatConv='grupo';
   const isF=chatConv==='fav';
-  const list=isF?[...(UP.fav||[])].sort((a,b)=>a.t<b.t?-1:1):MSGS.filter(x=>visibleMsg(x)&&convOf(x)===chatConv).slice(-300);
-  const title=chatConv==='grupo'?`Chat grupal <span class="chsub">· solo lo reciben los conectados (${on.length+1})</span>`:isF?'Mensajes favoritos <span class="chsub">· no se borran al vaciar</span>':'Chat con '+esc(nameOf(chatConv))+(onSet.has(chatConv)?'':' <span class="chsub">· desconectado</span>');
+  const list=isF?[...(UP.fav||[])].sort((a,b)=>a.t<b.t?-1:1):(()=>{const a=MSGS.filter(x=>visibleMsg(x)&&convOf(x)===chatConv),ids=new Set(a.map(x=>x.id));
+    (UP.fav||[]).forEach(x=>{if(x&&!ids.has(x.id)&&mineMsg(x)&&convOf(x)===chatConv)a.push(x)});return a.sort((p,q)=>p.t<q.t?-1:1).slice(-500)})();
+  const title=chatConv==='grupo'?`Chat grupal <span class="chsub">· solo lo reciben los conectados (${on.length+1})</span>`:isF?'Mensajes favoritos <span class="chsub">· no se borran al vaciar</span>':'Chat con '+esc(nameOf(chatConv));
+  const sdot=chatConv==='grupo'||isF?'':`<span class="sdot ${onSet.has(chatConv)?'on':''}" title="${onSet.has(chatConv)?'Conectado':'Desconectado'}"></span>`;
   const ta=P.querySelector('textarea'),draft=ta?ta.value:'';
-  P.innerHTML=`<div class="chh"><span>Chat</span><span class="chacts"><span class="chclr" data-clrall title="Vaciar todos los chats (los favoritos se conservan)">Vaciar todo</span><span class="chx" data-close title="Cerrar">✕</span></span></div><div class="chb">
+  P.innerHTML=`<div class="chh"><span class="chhl"><span>Chat</span><span class="chfav ${isF?'on':''}" data-favv title="Mensajes favoritos">★</span><span class="chpref" data-cpref title="Preferencias del chat: colores de los mensajes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span></span><span class="chacts"><span class="chx" data-close title="Cerrar">✕</span></span></div><div class="chb">
     <div class="chl">${conv.map(c=>{const n=c.k==='fav'?0:unread(c.k);return `<div class="chc ${c.k===chatConv?'act':''}" data-k="${esc(c.k)}">${c.l}${c.on!==undefined?`<span class="odot ${c.on?'on':''}" title="${c.on?'Conectado':'Desconectado'}"></span>`:''}${n?`<b class="cbd">${n}</b>`:''}${c.k==='fav'&&c.n?`<span class="fcnt">${c.n}</span>`:''}</div>`}).join('')}
-      <div class="chs">${on.length?on.length+' conectado(s)':'Nadie más conectado'}</div></div>
-    <div class="chm"><div class="cht"><span>${title}</span>${isF?'':`<span class="chclr" data-clr title="Vaciar este chat">Vaciar</span>`}</div>
+</div>
+    <div class="chm"><div class="cht"><span>${title}</span>${sdot}${isF?'':`<span class="chclr" data-clr title="Vaciar tu historial de este chat (los demás conservan el suyo)">Vaciar</span>`}</div>
       <div class="chlog">${list.map(x=>msgHTML(x,isF)).join('')||`<div class="muted" style="padding:20px;text-align:center">${isF?'Tocá la ★ de un mensaje para guardarlo acá.':'Sin mensajes'}</div>`}</div>
-      ${isF?'':`<div class="chi"><textarea rows="2" placeholder="${chatConv==='grupo'?'Mensaje para los conectados ahora… (Enter envía)':'Escribí un mensaje… (Enter envía)'}"></textarea><button class="btn pri" data-send>Enviar</button></div>`}</div></div>`;
+      ${isF?'':`<div class="chi"><textarea rows="2"></textarea><button class="btn chsend" data-send>Enviar</button></div>`}</div></div>`;
   const log=P.querySelector('.chlog');log.scrollTop=1e6;const t2=P.querySelector('textarea');if(t2)t2.value=draft;
   P.querySelector('[data-close]').onclick=()=>{P.remove();chatOpen=false};
-  P.querySelector('[data-clrall]').onclick=()=>clearChats(true);const cl=P.querySelector('[data-clr]');if(cl)cl.onclick=()=>clearChats(false);
+  P.querySelector('[data-cpref]').onclick=()=>chatPrefs();
+  P.querySelector('[data-favv]').onclick=()=>{chatConv=chatConv==='fav'?'grupo':'fav';drawChat();updateChatBadge()};
+  const cl=P.querySelector('[data-clr]');if(cl)cl.onclick=()=>clearChats(false);
   P.querySelectorAll('.chc').forEach(el=>el.onclick=()=>{chatConv=el.dataset.k;if(chatConv!=='fav')markRead(chatConv);drawChat();updateChatBadge();const t=P.querySelector('textarea');t&&t.focus()});
   log.onclick=e=>{const f=e.target.closest('[data-fav]');if(f)toggleFav(f.dataset.fav)};
   if(t2){const send=()=>{const v=t2.value;if(!v.trim())return;t2.value='';sendMsg(chatConv,v)};
-    P.querySelector('[data-send]').onclick=send;t2.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}}
+    P.querySelector('[data-send]').onclick=e=>{const b=e.currentTarget;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),260);send()};t2.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}}
 
 /* ---- menú lateral (☰) ---- */
 function closeDrawer(){const D=document.getElementById('drawer'),B=document.getElementById('drawerbg');if(D){D.classList.remove('open');setTimeout(()=>D.remove(),180)}if(B)B.remove()}
@@ -3168,7 +3211,7 @@ async function sbInit(cfg){
     docs.filter(d=>d.kind==='row').forEach(d=>{const t=S.tables.find(x=>x.id===d.table_id);if(t)t.rows.push({id:d.id,v:d.data.v||{},m:d.data.m,_o:d.data.o??0})});
     S.tables.forEach(t=>t.rows.sort((a,b)=>a._o-b._o));recordShared(base.tables||[]);SHNEU=base.neuAlpha;S.sharedThemes=base.sharedThemes||S.sharedThemes||[];applyPersonal();if(!S.tables.some(t=>t.id===S.activeTable))S.activeTable=S.tables[0]&&S.tables[0].id;
     docs.forEach(d=>{if(d.kind!=='msg'&&d.kind!=='upref')lastSent.set(d.id,canon({kind:d.kind,table_id:d.table_id||null,data:d.data}))});SBREADY=true}
-  MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m.to!=='grupo'&&m.to!=='masivo').sort((a,b)=>a.t<b.t?-1:1).slice(-800);
+  MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m.to!=='grupo'&&m.to!=='masivo'&&(!USER||mineMsg(m))).sort((a,b)=>a.t<b.t?-1:1).slice(-2000);
   if(!S.auth)S.auth={users:[]};if(!S.collaborators)S.collaborators=[];
   CH=SB.channel('planif-'+BASE_ID,{config:{presence:{key:'u'+Math.random().toString(36).slice(2,8)}}});
   CH.on('postgres_changes',{event:'*',schema:'public',table:'planif_docs'},p=>{try{applyRemote(p)}catch(e){console.error(e)}})
@@ -3226,7 +3269,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v29';
+const APP_VER='v34';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3452,7 +3495,7 @@ async function sbInit(cfg){
     docs.filter(d=>d.kind==='row').forEach(d=>{const t=S.tables.find(x=>x.id===d.table_id);if(!t)return;const r={id:d.id,v:clone(d.data.v||{}),m:clone(d.data.m),_o:typeof d.data.o==='number'?d.data.o:null};if(d.data.cm&&d.data.cm.length)r.cm=clone(d.data.cm);t.rows.push(r)});
     S.tables.forEach(t=>{t.rows.sort((a,b)=>(a._o??1e15)-(b._o??1e15));fixOrder(t)});
     docs.forEach(d=>{if(['row','base','users'].includes(d.kind))SRV.set(d.id,{kind:d.kind,table_id:d.table_id||null,data:clone(d.data),at:d.updated_at})});SBREADY=true}
-  MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m&&m.to!=='grupo'&&m.to!=='masivo').sort((a,b)=>a.t<b.t?-1:1).slice(-800);
+  MSGS=docs.filter(d=>d.kind==='msg').map(d=>d.data).filter(m=>m&&m.to!=='grupo'&&m.to!=='masivo'&&(!USER||mineMsg(m))).sort((a,b)=>a.t<b.t?-1:1).slice(-2000);
   if(!S.auth)S.auth={users:[]};if(!S.collaborators)S.collaborators=[];
   CH=SB.channel('planif-'+BASE_ID,{config:{presence:{key:'u'+Math.random().toString(36).slice(2,8)}}});
   CH.on('postgres_changes',{event:'*',schema:'public',table:'planif_docs'},onPg)
@@ -4074,7 +4117,7 @@ async function saveInsumos(){INSUMOS=[...new Set(INSUMOS.map(s=>String(s).trim()
   if(SB){await SB.from('planif_docs').upsert({base:BASE_ID,id:'insumos',kind:'insumos',table_id:null,data:{items:INSUMOS},updated_by:USER?USER.u:null,updated_at:new Date().toISOString()},{onConflict:'base,id'})}
   else try{localStorage.setItem('dw_insumos',JSON.stringify(INSUMOS))}catch(e){}}
 /* apartado INSUMOS: acá se cargan los ítems que después se piden */
-function insumosModal(){if(!USER)return;const ed=canWrite();let W=[...INSUMOS];
+function insumosModal(){if(!USER)return;const ed=!!adminOK;let W=[...INSUMOS];
   modal(`<h3>Insumos</h3><div class="muted" style="margin-bottom:8px">Ítems que se pueden pedir con el botón «+».${ed?'':' Solo los editores pueden modificar la lista.'}</div>
     ${ed?`<div class="insadd"><input type="text" data-new placeholder="Nombre del ítem (ej.: Chapa DD 1.25)"><button class="btn pri" data-add>Agregar</button></div>`:''}
     <div class="inslist" data-list></div><div class="mbtns"><button class="btn" data-x>${ed?'Cancelar':'Cerrar'}</button>${ed?'<button class="btn pri" data-ok>Guardar</button>':''}</div>`,(m,close)=>{
@@ -4211,14 +4254,70 @@ function seenBy(x){const conv=convOf(x),t=new Date(x.t).getTime();
   return seenTs(conv,USER.u)>=t?[nameOf(conv)]:[]}
 {const _mh=msgHTML;msgHTML=function(x,inFav){let h=_mh(x,inFav);
   if(!h||inFav||!x||x.rq||x.rqc||!USER||x.from!==USER.u)return h;
-  const who=seenBy(x),seen=who.length>0;
-  const tick=`<span class="tick ${seen?'seen':''}" title="${seen?'Visto':'Enviado'}">${seen?'✓✓':'✓'}</span>`;
-  h=h.replace(/<div class="cmd">([^<]*)<\/div>(\s*<\/div>)$/,(m0,d,end)=>`<div class="cmd">${d} ${tick}</div>${end}`);
-  const conv=convOf(x);const mine=MSGS.filter(m=>m.from===USER.u&&!m.rq&&!m.rqc&&visibleMsg(m)&&convOf(m)===conv);
-  if(mine.length&&mine[mine.length-1].id===x.id&&seen){
-    const txt=conv==='grupo'?`Visto por ${who.map(esc).join(', ')}`:`Visto ${(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(seenTs(conv,USER.u)))}`;
-    h=h.replace(/(\s*<\/div>)$/,`<div class="seenl">${txt}</div>$1`)}
+  const who=seenBy(x),seen=who.length>0,conv=convOf(x);
+  const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const tt=!seen?'Enviado':conv==='grupo'?'Visto por '+who.join(', '):'Visto '+hm(new Date(seenTs(conv,USER.u)));
+  h=h.replace('<!--tk-->',`<span class="tick ${seen?'seen':''}" title="${esc(tt)}">${seen?'✓✓':'✓'}</span>`);
   return h}}
+
+/* ============================================================
+   v30 — Insumos: solo el administrador (con contraseña) edita la lista
+   ============================================================ */
+(function(){const x=document.querySelector('#mstrip [data-ma="insumos"]');if(x)x.remove()})();
+function adminPass(cb){if(adminOK){cb();return}
+  modal(`<h3>Administrar insumos</h3><div class="muted">Ingresá la contraseña de administrador.</div><input type="password" class="minp" data-p autocomplete="off"><div class="lerr" data-e></div>
+    <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Entrar</button></div>`,(m,close)=>{
+    const p=m.querySelector('[data-p]');setTimeout(()=>p.focus(),30);
+    const ok=()=>{if(caseVariants(p.value).some(x=>sha256(x)===ADMIN_HASH)){adminOK=true;close();cb()}else{m.querySelector('[data-e]').textContent='Contraseña incorrecta';p.select()}};
+    m.querySelector('[data-ok]').onclick=ok;m.querySelector('[data-x]').onclick=close;p.onkeydown=e=>{if(e.key==='Enter')ok()}})}
+{const _im=insumosModal;insumosModal=function(){if(!USER)return;adminPass(()=>_im())}}
+async function saveInsumos(){if(!adminOK){toast('Solo el administrador puede modificar los insumos');return}
+  INSUMOS=[...new Set(INSUMOS.map(s=>String(s).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  if(SB){await SB.from('planif_docs').upsert({base:BASE_ID,id:'insumos',kind:'insumos',table_id:null,data:{items:INSUMOS},updated_by:USER?USER.u:null,updated_at:new Date().toISOString()},{onConflict:'base,id'})}
+  else try{localStorage.setItem('dw_insumos',JSON.stringify(INSUMOS))}catch(e){}}
+
+
+/* ============================================================
+   v33 — Chat: colores de los mensajes por usuario (personal, como reglas)
+   ============================================================ */
+function chatCfg(){const c=(UP&&UP.chatc)||{};return {me:c.me||'',def:c.def||'',on:c.on||'',off:c.off||'',rules:Array.isArray(c.rules)?c.rules:[]}}
+function bubbleColor(x){if(!USER||!x)return '';const c=chatCfg();if(x.from===USER.u)return c.me||'';const r=c.rules.find(r=>r.u===x.from&&r.color);return r?r.color:(c.def||'')}
+function bubbleAttr(col_){if(!col_||col_===NONE)return '';
+  if(isRad(col_))return {cls:'cbr',inner:`<span class="cbrad" style="${colorStyle(col_)}"></span>`,st:''};
+  const st=colorStyle(col_);const bg=(st.match(/background:([^;]+)/)||[])[1]||'',fg=(st.match(/color:([^;]+)/)||[])[1]||'';
+  return {cls:'cbc',inner:'',st:`--cb:${bg};--cf:${fg}`}}
+{const _mh=msgHTML;msgHTML=function(x,inFav){let h=_mh(x,inFav);if(!h||!x||x.rq||x.rqc)return h;
+  const a=bubbleAttr(bubbleColor(x));if(!a)return h;
+  return h.replace('<div class="cmb2">',`<div class="cmb2 ${a.cls}"${a.st?` style="${a.st}"`:''}>${a.inner}`)}}
+function chatPrefs(){if(!USER)return;const c0=chatCfg();let W={me:c0.me,def:c0.def,on:c0.on,off:c0.off,rules:c0.rules.map(r=>({...r}))};
+  const others=(S.auth.users||[]).filter(u=>u.u!==USER.u&&u.active!==false);
+  modal(`<h3>Preferencias del chat — colores de los mensajes</h3><div class="muted" style="margin-bottom:10px">Solo lo ves vos. Tocá cada muestra para elegir el color (también Radioactivo). Sin color = el del tema.</div><div data-body></div>
+    <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Guardar</button></div>`,(m,close)=>{
+    const B=m.querySelector('[data-body]');
+    const sw=(key,colr)=>`<span class="sw plzsw ${colr?'':'nocol'}" data-pe="${key}" style="${colorStyle(colr)}" title="Elegir color"></span>`;
+    const pv=(colr,t)=>{const a=bubbleAttr(colr);return `<span class="cmb2 cpv ${a?a.cls:''}" ${a&&a.st?`style="${a.st}"`:''}>${a?a.inner:''}${esc(t)}</span>`};
+    const rs=(key)=>`<span class="x" data-rs="${key}" title="Volver al color del tema">↺</span>`;
+    const draw=()=>{B.innerHTML=`      <div class="ccrule plzrow">Mis mensajes ${sw('me',W.me)}${pv(W.me,'Hola, ¿cortaste la 15340?')}${W.me?rs('me'):''}</div>
+      <div class="lbl" style="margin-top:12px">Mensajes de los demás (reglas por usuario)</div>
+      ${W.rules.map((r,i)=>`<div class="ccrule plzrow" data-i="${i}">Si escribe <select data-u>${others.map(u=>`<option value="${esc(u.u)}" ${u.u===r.u?'selected':''}>${esc(u.n||u.u)}</option>`).join('')}</select> ${sw('r'+i,r.color)}${pv(r.color,'Sí, ya está lista')}<span class="x" data-del title="Quitar regla">✕</span></div>`).join('')}
+      ${others.length?'<span class="addlink" data-add>+ Agregar regla</span>':''}
+      <div class="ccrule plzrow" style="margin-top:8px">Resto de los usuarios ${sw('def',W.def)}${pv(W.def,'Mensaje de otro usuario')}${W.def?rs('def'):''}</div>
+      <div class="lbl" style="margin-top:12px">Lista de usuarios (izquierda)</div>
+      <div class="ccrule plzrow">Conectados ${sw('on',W.on)}<span class="pill chu on cpvu" style="${colorStyle(W.on)}">RRE</span>${W.on?rs('on'):''}</div>
+      <div class="ccrule plzrow">Desconectados ${sw('off',W.off)}<span class="pill chu cpvu" style="${colorStyle(W.off)}">MGO</span>${W.off?rs('off'):''}</div>`};draw();
+    m.addEventListener('change',e=>{const u=e.target.closest('[data-u]');if(u){W.rules[+u.closest('[data-i]').dataset.i].u=u.value}});
+    m.onclick=e=>{const t_=e.target;if(t_.closest('[data-x]')){close();return}
+      if(t_.closest('[data-ok]')){UP.chatc={me:W.me||'',def:W.def||'',on:W.on||'',off:W.off||'',rules:W.rules.filter(r=>r.u&&r.color).map(r=>({u:r.u,color:r.color}))};saveUP();close();if(chatOpen)drawChat();toast('Colores del chat guardados');return}
+      if(t_.closest('[data-add]')){const used=new Set(W.rules.map(r=>r.u));const u=(others.find(o=>!used.has(o.u))||others[0]).u;W.rules.push({u,color:'#c9f1d5'});draw();return}
+      if(t_.closest('[data-del]')){W.rules.splice(+t_.closest('[data-i]').dataset.i,1);draw();return}
+      const r_=t_.closest('[data-rs]');if(r_){W[r_.dataset.rs]='';draw();return}
+      const s_=t_.closest('[data-pe]');if(s_){const key=s_.dataset.pe;const isR=/^r\d+$/.test(key);const cur=isR?W.rules[+key.slice(1)].color:W[key];
+        pickColor(s_,cur,col_=>{if(isR)W.rules[+key.slice(1)].color=col_;else W[key]=col_;draw()})}}})}
+
+
+/* v34 — colores de la lista de usuarios del chat */
+{const _dc=drawChat;drawChat=function(){const r=_dc.apply(this,arguments);try{const c=chatCfg();
+  document.querySelectorAll('#chatp .chc .chu').forEach(el=>{const col_=el.classList.contains('on')?c.on:c.off;if(col_)el.style.cssText=colorStyle(col_)})}catch(e){}return r}}
 
 (async function boot(){
   const cfg=supaCfg();
