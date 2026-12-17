@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLANIFICACION - LASER · v34 (chat: colores de la lista de usuarios) -->
+<!-- PLANIFICACION - LASER · v35 (chat en vivo: escribiendo…, lista ordenada · insumos con botones) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -900,6 +900,41 @@ body .cm.cm .cmb2.cbr.cbr,body.dark .cm.cm .cmb2.cbr.cbr{background:transparent!
 
 .cpvu{margin-left:8px}.chc .chu{position:relative;isolation:isolate}
 body .cpvu.chu:not(.on){background:#3f4248;color:#8a8f98}body:not(.dark) .cpvu.chu:not(.on){background:#d6d9de;color:#7a7f87}
+
+/* v35 — chat: líneas de estado, divisor, escribiendo… */
+.chc .odot,.sdot{width:13px!important;height:4px!important;border-radius:3px!important}
+.cbar.fb .fbdot{width:14px;height:5px;border-radius:3px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.chdiv{height:1px;background:rgba(127,127,127,.35);margin:6px 6px}
+.tdots{display:inline-flex;gap:3px;align-items:center;flex:none}
+.tdots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.35;animation:tdot 1.2s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.2s}.tdots i:nth-child(3){animation-delay:.4s}
+.tdots.big{gap:4px}.tdots.big i{width:6px;height:6px;background:#fff}
+@keyframes tdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.chc .tdots{color:var(--ac,#7b2ff0)}.chc.typing .odot{display:none}
+.chtyp{display:flex;align-items:center;gap:7px;padding:4px 12px 5px;font-size:11.5px;color:#9aa0a6;font-style:italic}
+.chtyp .tdots{color:var(--ac,#7b2ff0)}
+.ntfrow{margin:-2px 0 10px;font-size:12.5px}.ntfok{color:#3ec46d;font-weight:600}.ntfno{color:#e5484d}
+/* v35 — insumos con botones */
+.reqpick{min-width:360px!important;max-width:min(92vw,820px)!important;width:max-content}
+.reqq{width:100%;box-sizing:border-box;margin:2px 0 8px}
+.reqav{display:flex;flex-direction:column;gap:5px;max-height:44vh;overflow:auto;padding:1px}
+.rqb{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:7px;background:rgba(127,127,127,.13);border:1px solid rgba(127,127,127,.18);font-size:13px;line-height:1.3;cursor:pointer;white-space:nowrap;user-select:none;transition:filter .12s}
+.reqav .rqb:hover{filter:brightness(1.12)}
+body:not(.dark) .reqav .rqb:hover{filter:brightness(.95)}
+.rqb.sel{cursor:default;background:var(--ac,#7b2ff0);border-color:transparent;color:#fff;font-weight:600}
+.rqb.sel .rn{flex:1;white-space:nowrap}
+.reqdiv{height:1px;background:rgba(127,127,127,.35);margin:10px 2px}
+.reqsel{display:flex;flex-direction:column;gap:5px}
+.rqqty{width:54px!important;flex:none;text-align:center;font:inherit;font-weight:700;padding:4px 6px!important;border-radius:7px!important;border:1px solid rgba(255,255,255,.08)!important;background:rgba(0,0,0,.28)!important;color:inherit!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.35);outline:none}
+.rqqty:focus{border-color:rgba(255,255,255,.35)!important}
+.insx{cursor:pointer;opacity:.65;font-size:12px;padding:0 2px;flex:none}.insx:hover{opacity:1}
+.rqpv{display:inline-flex;margin-left:6px;cursor:default}
+.inslist{display:flex;flex-direction:column;gap:5px;min-width:min(520px,82vw)}
+.insbox{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 4px;border-radius:7px;background:rgba(127,127,127,.13);border:1px solid rgba(127,127,127,.18)}
+.insbox input{flex:1;background:transparent!important;border:none!important;color:inherit!important;font:inherit;padding:3px 6px;outline:none;box-shadow:none!important}
+.insbox input:focus{background:rgba(0,0,0,.12)!important;border-radius:5px}
+.insbox span:first-child{flex:1;padding:3px 6px}
+.modal:has(.inslist){max-width:min(900px,94vw)!important;width:max-content}.inslist{min-width:min(700px,86vw)!important}
 </style>
 </head>
 <body>
@@ -3215,7 +3250,7 @@ async function sbInit(cfg){
   if(!S.auth)S.auth={users:[]};if(!S.collaborators)S.collaborators=[];
   CH=SB.channel('planif-'+BASE_ID,{config:{presence:{key:'u'+Math.random().toString(36).slice(2,8)}}});
   CH.on('postgres_changes',{event:'*',schema:'public',table:'planif_docs'},p=>{try{applyRemote(p)}catch(e){console.error(e)}})
-    .on('presence',{event:'sync'},updateOnline).on('broadcast',{event:'alert'},m=>onAlert(m.payload)).on('broadcast',{event:'gchat'},m=>onMsg(m.payload,true)).on('broadcast',{event:'ack'},m=>onAck(m.payload))
+    .on('presence',{event:'sync'},updateOnline).on('broadcast',{event:'alert'},m=>onAlert(m.payload)).on('broadcast',{event:'gchat'},m=>onMsg(m.payload,true)).on('broadcast',{event:'typing'},m=>onTyping(m.payload)).on('broadcast',{event:'ack'},m=>onAck(m.payload))
     .subscribe(st=>{if(st==='SUBSCRIBED'){subscribed=true;setSync('✓ Guardado automáticamente');trackPresence()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){subscribed=false;tracked=false;setSync('⚠ Reconectando…')}});
   window.addEventListener('online',()=>schedulePush());
   setSync('✓ En línea')}
@@ -3269,7 +3304,7 @@ $('#btnTheme').onclick=toggleTheme;applyTheme();
    · Comentarios de fila guardados en la base.
    · Permisos reforzados y freno a borrados masivos no confirmados.
    ============================================================ */
-const APP_VER='v34';
+const APP_VER='v35';
 const VSH=['rowRules','rowSpan','rowColor'];          // partes de la vista que son UNIVERSALES
 const CK=['colorRules','colorScale','colorFilled','colorEmpty']; // colores de celda (universales)
 const SRV=new Map();      // última versión conocida del servidor: id -> {kind,table_id,data,at}
@@ -3499,7 +3534,7 @@ async function sbInit(cfg){
   if(!S.auth)S.auth={users:[]};if(!S.collaborators)S.collaborators=[];
   CH=SB.channel('planif-'+BASE_ID,{config:{presence:{key:'u'+Math.random().toString(36).slice(2,8)}}});
   CH.on('postgres_changes',{event:'*',schema:'public',table:'planif_docs'},onPg)
-    .on('presence',{event:'sync'},updateOnline).on('broadcast',{event:'alert'},m=>onAlert(m.payload)).on('broadcast',{event:'gchat'},m=>onMsg(m.payload,true)).on('broadcast',{event:'ack'},m=>onAck(m.payload))
+    .on('presence',{event:'sync'},updateOnline).on('broadcast',{event:'alert'},m=>onAlert(m.payload)).on('broadcast',{event:'gchat'},m=>onMsg(m.payload,true)).on('broadcast',{event:'typing'},m=>onTyping(m.payload)).on('broadcast',{event:'ack'},m=>onAck(m.payload))
     .subscribe(st=>{if(st==='SUBSCRIBED'){subscribed=true;setSync('✓ Guardado automáticamente');trackPresence();if(wasDown){wasDown=false;resync()}}
       else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){subscribed=false;tracked=false;wasDown=true;setSync('⚠ Reconectando…')}});
   window.addEventListener('online',()=>{resync();schedulePush()});
@@ -4291,9 +4326,9 @@ function bubbleAttr(col_){if(!col_||col_===NONE)return '';
   return h.replace('<div class="cmb2">',`<div class="cmb2 ${a.cls}"${a.st?` style="${a.st}"`:''}>${a.inner}`)}}
 function chatPrefs(){if(!USER)return;const c0=chatCfg();let W={me:c0.me,def:c0.def,on:c0.on,off:c0.off,rules:c0.rules.map(r=>({...r}))};
   const others=(S.auth.users||[]).filter(u=>u.u!==USER.u&&u.active!==false);
-  modal(`<h3>Preferencias del chat — colores de los mensajes</h3><div class="muted" style="margin-bottom:10px">Solo lo ves vos. Tocá cada muestra para elegir el color (también Radioactivo). Sin color = el del tema.</div><div data-body></div>
+  modal(`<h3>Preferencias del chat — colores de los mensajes</h3><div class="muted" style="margin-bottom:10px">Solo lo ves vos. Tocá cada muestra para elegir el color (también Radioactivo). Sin color = el del tema.</div><div class="ntfrow" data-ntf></div><div data-body></div>
     <div class="mbtns"><button class="btn" data-x>Cancelar</button><button class="btn pri" data-ok>Guardar</button></div>`,(m,close)=>{
-    const B=m.querySelector('[data-body]');
+    const B=m.querySelector('[data-body]');drawNtf(m.querySelector('[data-ntf]'));
     const sw=(key,colr)=>`<span class="sw plzsw ${colr?'':'nocol'}" data-pe="${key}" style="${colorStyle(colr)}" title="Elegir color"></span>`;
     const pv=(colr,t)=>{const a=bubbleAttr(colr);return `<span class="cmb2 cpv ${a?a.cls:''}" ${a&&a.st?`style="${a.st}"`:''}>${a?a.inner:''}${esc(t)}</span>`};
     const rs=(key)=>`<span class="x" data-rs="${key}" title="Volver al color del tema">↺</span>`;
@@ -4318,6 +4353,127 @@ function chatPrefs(){if(!USER)return;const c0=chatCfg();let W={me:c0.me,def:c0.d
 /* v34 — colores de la lista de usuarios del chat */
 {const _dc=drawChat;drawChat=function(){const r=_dc.apply(this,arguments);try{const c=chatCfg();
   document.querySelectorAll('#chatp .chc .chu').forEach(el=>{const col_=el.classList.contains('on')?c.on:c.off;if(col_)el.style.cssText=colorStyle(col_)})}catch(e){}return r}}
+
+
+/* ============================================================
+   v35 — Chat en vivo: "está escribiendo…", lista ordenada (conectados /
+   desconectados) y avisos fuera de la página · Insumos con botones
+   ============================================================ */
+const TYP=new Map();let _typSent=0,_typTo=null;
+const tdots=(big)=>`<span class="tdots${big?' big':''}"><i></i><i></i><i></i></span>`;
+function onTyping(p){if(!USER||!p||!p.from||p.from===USER.u)return;if(p.to!=='grupo'&&p.to!==USER.u)return;
+  const conv=p.to==='grupo'?'grupo':p.from,key=conv+'|'+p.from;
+  if(p.stop)TYP.delete(key);else TYP.set(key,{u:p.from,conv,until:Date.now()+4500});refreshTyping()}
+function typingIn(conv){const now=Date.now();return [...TYP.values()].filter(x=>x.conv===conv&&x.until>now).map(x=>x.u)}
+function sendTyping(to,stop){if(!CH||!USER||!to||to==='fav')return;try{CH.send({type:'broadcast',event:'typing',payload:{from:USER.u,to,stop:!!stop}})}catch(e){}}
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('#chatp .chi textarea'))return;
+  const now=Date.now();if(!t.value.trim()){if(_typTo){sendTyping(_typTo,true);_typTo=null;_typSent=0}return}
+  if(_typTo!==chatConv||now-_typSent>1500){_typSent=now;_typTo=chatConv;sendTyping(chatConv,false)}},true);
+{const _sm=sendMsg;sendMsg=async function(to,x){if(_typTo){sendTyping(_typTo,true);_typTo=null;_typSent=0}return _sm.apply(this,arguments)}}
+{const _om=onMsg;onMsg=function(m,fr){try{if(m&&m.from){const conv=m.to==='grupo'?'grupo':m.from;if(TYP.delete(conv+'|'+m.from))setTimeout(refreshTyping,0)}}catch(e){}return _om.apply(this,arguments)}}
+setInterval(()=>{let ch=false;const now=Date.now();TYP.forEach((v,k)=>{if(v.until<=now){TYP.delete(k);ch=true}});if(ch)refreshTyping()},1000);
+function typingBar(conv,on){let W=document.getElementById('chatbars');let it=CBARS.get(conv);
+  if(on&&!it){if(chatOpen&&chatConv===conv)return;if(!W){W=document.createElement('div');W.id='chatbars';document.body.appendChild(W)}
+    const el=document.createElement('div');el.className='cbar fb';el.dataset.conv=conv;W.appendChild(el);it={el,n:0,tmp:true};CBARS.set(conv,it);
+    el.onclick=e=>{if(e.target.closest('.cbx')){e.stopPropagation();closeCBar(conv);return}closeCBar(conv);openChatConv(conv)};
+    const nm=conv==='grupo'?'Grupal':nameOf(conv);el.innerHTML=`<span class="fbdot on"></span><span class="fbn">${esc(nm)}</span><span class="fbc" style="display:none">0</span><span class="cbx" title="Cerrar">✕</span>`;placeBars()}
+  if(!it)return;
+  if(!on&&it.tmp&&!it.n){closeCBar(conv);placeBars();return}
+  const dot=it.el.querySelector('.fbdot,.tdots');if(!dot)return;
+  if(on&&!dot.classList.contains('tdots')){dot.outerHTML=tdots(true)}
+  else if(!on&&dot.classList.contains('tdots')){const o=conv==='grupo'||onlineUsers().some(x=>x.u===conv);dot.outerHTML=`<span class="fbdot ${o?'on':''}"></span>`}}
+{const _cp=chatPop;chatPop=function(m){const it0=CBARS.get(convOf(m));if(it0&&it0.tmp){it0.tmp=false;const c=it0.el.querySelector('.fbc');if(c)c.style.display=''}const r=_cp.apply(this,arguments);try{refreshTyping()}catch(e){}return r}}
+function refreshTyping(){if(!USER)return;
+  const convs=new Set([...TYP.values()].map(x=>x.conv));CBARS.forEach((v,k)=>convs.add(k));
+  convs.forEach(c=>typingBar(c,typingIn(c).length>0&&!(chatOpen&&chatConv===c)));
+  const P=document.getElementById('chatp');if(!P)return;
+  P.querySelectorAll('.chc').forEach(el=>{const k=el.dataset.k;const on=k&&k!=='grupo'?typingIn(k).length>0:typingIn('grupo').length>0&&k==='grupo';
+    el.classList.toggle('typing',on);let t=el.querySelector('.tdots');if(on&&!t){(el.querySelector('.odot')||el.querySelector('.chu')).insertAdjacentHTML('afterend',tdots(false))}else if(!on&&t)t.remove()});
+  const chm=P.querySelector('.chm'),chi=P.querySelector('.chi');if(!chm)return;let ty=P.querySelector('.chtyp');
+  const who=chatConv&&chatConv!=='fav'?typingIn(chatConv):[];
+  if(!who.length){if(ty)ty.remove();return}
+  const names=who.map(u=>esc(nameOf(u)));const txt=names.length===1?`${names[0]} está escribiendo`:`${names.slice(0,-1).join(', ')} y ${names[names.length-1]} están escribiendo`;
+  if(!ty){ty=document.createElement('div');ty.className='chtyp';if(chi)chm.insertBefore(ty,chi);else chm.appendChild(ty)}
+  const h=`<span>${txt}</span>${tdots(false)}`;if(ty.dataset.h!==txt){ty.innerHTML=h;ty.dataset.h=txt}}
+/* lista de usuarios: conectados arriba, divisor, desconectados abajo */
+{const _dc=drawChat;drawChat=function(){const r=_dc.apply(this,arguments);try{const L=document.querySelector('#chatp .chl');if(L){
+  const items=[...L.querySelectorAll('.chc')];const g=items.filter(e=>e.dataset.k==='grupo'),rest=items.filter(e=>e.dataset.k!=='grupo');
+  const nm=e=>(e.textContent||'').toLowerCase();const on=rest.filter(e=>e.querySelector('.odot.on')).sort((a,b)=>nm(a).localeCompare(nm(b),'es')),off=rest.filter(e=>!e.querySelector('.odot.on')).sort((a,b)=>nm(a).localeCompare(nm(b),'es'));
+  L.querySelectorAll('.chdiv').forEach(x=>x.remove());[...g,...on].forEach(e=>L.appendChild(e));if(off.length){const d=document.createElement('div');d.className='chdiv';L.appendChild(d);off.forEach(e=>L.appendChild(e))}}
+  refreshTyping()}catch(e){}return r}}
+/* notificaciones del sistema (fuera de la página) */
+function drawNtf(el){if(!el)return;const has='Notification' in window;const p=has?Notification.permission:'na';
+  el.innerHTML=p==='granted'?'<span class="ntfok">🔔 Avisos fuera de la página: activados</span> <span class="addlink" data-ntftest>Probar</span>':
+    p==='denied'?'<span class="ntfno">🔕 El navegador tiene bloqueados los avisos de esta página. Habilitalos desde el candado de la barra de direcciones → Notificaciones → Permitir.</span>':
+    p==='na'?'<span class="ntfno">Este navegador no permite avisos del sistema.</span>':'<button class="btn pri" data-ntfon>🔔 Activar avisos fuera de la página</button>';
+  const b=el.querySelector('[data-ntfon]');if(b)b.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}drawNtf(el)};
+  const t=el.querySelector('[data-ntftest]');if(t)t.onclick=()=>{try{const n=new Notification('💬 Prueba de aviso',{body:'Así te van a llegar los mensajes cuando no estés en la página. Tocá el aviso para abrir el chat.',requireInteraction:true,icon:_favOrig||undefined});n.onclick=()=>{try{window.focus()}catch(e){}n.close();if(!chatOpen)chatPanel()}}catch(e){toast('No se pudo mostrar el aviso')}}}
+
+/* ---------- Insumos: datos con colores ---------- */
+let INSCFG={av:'',sel:'',colors:{}};
+function setInsData(d){d=d||{};INSUMOS=Array.isArray(d.items)?d.items:[];const c=d.cfg||{};INSCFG={av:c.av||'',sel:c.sel||'',colors:c.colors&&typeof c.colors==='object'?c.colors:{}}}
+async function loadInsumos(){try{if(SB){const {data}=await SB.from('planif_docs').select('data').eq('base',BASE_ID).eq('id','insumos').maybeSingle();setInsData(data&&data.data)}
+  else setInsData(JSON.parse(localStorage.getItem('dw_insumos_v35')||'null')||{items:JSON.parse(localStorage.getItem('dw_insumos')||'[]')})}catch(e){}}
+{const _op=onPg;onPg=function(p){try{const rec=p.new||{};if(rec.kind==='insumos'&&p.new)setInsData(p.new.data)}catch(e){}return _op(p)}}
+async function saveInsumos(){if(!adminOK){toast('Solo el administrador puede modificar los insumos');return}
+  INSUMOS=[...new Set(INSUMOS.map(s=>String(s).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const colors={};INSUMOS.forEach(n=>{if(INSCFG.colors[n])colors[n]=INSCFG.colors[n]});INSCFG.colors=colors;
+  const data={items:INSUMOS,cfg:{av:INSCFG.av||'',sel:INSCFG.sel||'',colors}};
+  if(SB){const {error}=await SB.from('planif_docs').upsert({base:BASE_ID,id:'insumos',kind:'insumos',table_id:null,data,updated_by:USER?USER.u:null,updated_at:new Date().toISOString()},{onConflict:'base,id'});if(error)toast('No se pudo guardar la lista de insumos')}
+  else try{localStorage.setItem('dw_insumos_v35',JSON.stringify(data))}catch(e){}}
+const insColor=n=>INSCFG.colors[n]||INSCFG.av||'';
+/* administrar (solo admin, con contraseña — ver v30) */
+function insumosModal(){if(!USER)return;const ed=!!adminOK;let W=[...INSUMOS];let C={av:INSCFG.av,sel:INSCFG.sel,colors:{...INSCFG.colors}};
+  modal(`<h3>Administrar insumos</h3><div class="muted" style="margin-bottom:8px">Ítems que se pueden pedir con el botón «+». Los colores solo se configuran acá.</div>
+    ${ed?`<div class="insadd"><input type="text" data-new placeholder="Nombre del ítem (ej.: 19596 - Lente de protección)"><button class="btn pri" data-add>Agregar</button></div>`:''}
+    <div class="inslist" data-list></div>
+    <div class="lbl" style="margin-top:12px">Colores</div>
+    <div class="ccrule plzrow" data-cfgrow></div>
+    <div class="mbtns"><button class="btn" data-x>${ed?'Cancelar':'Cerrar'}</button>${ed?'<button class="btn pri" data-ok>Guardar</button>':''}</div>`,(m,close)=>{
+    const L=m.querySelector('[data-list]'),N=m.querySelector('[data-new]'),CF=m.querySelector('[data-cfgrow]');
+    const sw=(key,colr,t)=>`<span class="sw plzsw ${colr?'':'nocol'}" data-pe="${esc(key)}" style="${colorStyle(colr)}" title="${t||'Elegir color'}"></span>`;
+    const draw=()=>{W.sort((a,b)=>a.localeCompare(b,'es'));
+      L.innerHTML=W.length?W.map((n,i)=>`<div class="insbox" data-i="${i}" style="${colorStyle(C.colors[n]||C.av)}">${ed?`<input type="text" value="${esc(n)}" data-ren>`:`<span>${esc(n)}</span>`}${ed?`${sw('i'+i,C.colors[n],'Color de este ítem')}<span class="insx" data-del title="Eliminar ítem">✕</span>`:''}</div>`).join(''):'<div class="muted" style="padding:10px 0">Todavía no hay ítems cargados.</div>';
+      CF.innerHTML=`Ítems disponibles ${sw('av',C.av)}<span class="rqb rqpv" style="${colorStyle(C.av)}">Ítem</span><span style="width:18px"></span>Ítems pedidos ${sw('sel',C.sel)}<span class="rqb sel rqpv" style="${colorStyle(C.sel)}">Ítem pedido</span>`};draw();
+    const add=()=>{const v=N.value.trim();if(!v)return;if(!W.some(x=>x.toLowerCase()===v.toLowerCase()))W.push(v);N.value='';draw();N.focus()};
+    if(N){N.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};setTimeout(()=>N.focus(),30)}
+    L.addEventListener('focusin',e=>{const r=e.target.closest('[data-ren]');if(r)r.dataset.old=W[+r.closest('[data-i]').dataset.i]});
+    L.addEventListener('input',e=>{const r=e.target.closest('[data-ren]');if(!r)return;const i=+r.closest('[data-i]').dataset.i,old=W[i];W[i]=r.value;if(C.colors[old]!==undefined){C.colors[r.value]=C.colors[old];delete C.colors[old]}});
+    L.addEventListener('change',e=>{if(e.target.closest('[data-ren]'))draw()});
+    m.onclick=async e=>{const t=e.target;if(t.closest('[data-add]')){add();return}
+      const dl=t.closest('[data-del]');if(dl){const i=+dl.closest('[data-i]').dataset.i;const n=W[i];
+        if(await confirmBox(`¿Eliminar el ítem <b>${esc(n)}</b> de la lista de insumos?`,'Eliminar')){W.splice(i,1);delete C.colors[n];draw()}return}
+      const s_=t.closest('[data-pe]');if(s_&&ed){const key=s_.dataset.pe;const isI=/^i\d+$/.test(key);const nm=isI?W[+key.slice(1)]:null;const cur=isI?C.colors[nm]:C[key];
+        pickColor(s_,cur,col_=>{if(isI){if(col_&&col_!==NONE)C.colors[nm]=col_;else delete C.colors[nm]}else C[key]=col_&&col_!==NONE?col_:'';draw()});return}
+      if(t.closest('[data-x]')){close();return}
+      if(t.closest('[data-ok]')){INSUMOS=W.map(s=>s.trim()).filter(Boolean);INSCFG={av:C.av||'',sel:C.sel||'',colors:C.colors};await saveInsumos();close();toast('Lista de insumos guardada')}}})}
+/* pedir insumos: ítems como botones; los elegidos van abajo con su cantidad */
+function reqPicker(anchor){let rows=[];
+  const d=openPop(anchor,`<div class="pbox reqpick"><h4>Pedir insumos</h4>
+    <input type="text" class="reqq" data-q placeholder="Buscar ítem…" autocomplete="off">
+    <div class="reqav" data-sug></div><div class="reqdiv" data-div></div><div class="reqsel" data-rows></div><div class="lerr" data-e></div>
+    <div style="display:flex;gap:6px;margin-top:10px;align-items:center"><span class="addlink" data-ins>Administrar insumos</span><span style="flex:1"></span><button class="btn" data-x>Cancelar</button><button class="btn pri" data-go>SOLICITAR</button></div></div>`);
+  const Q=d.querySelector('[data-q]'),SG=d.querySelector('[data-sug]'),RW=d.querySelector('[data-rows]'),DV=d.querySelector('[data-div]');
+  const drawSug=()=>{const q=Q.value.trim().toLowerCase();const have=new Set(rows.map(r=>r.n.toLowerCase()));
+    const list=INSUMOS.filter(n=>!have.has(n.toLowerCase())&&(!q||n.toLowerCase().includes(q))).slice(0,80);
+    SG.innerHTML=list.map(n=>`<div class="rqb" data-n="${esc(n)}" style="${colorStyle(insColor(n))}">${esc(n)}</div>`).join('')||
+      `<div class="muted" style="padding:6px 2px">${INSUMOS.length?(rows.length&&!q?'Ya elegiste todos los ítems.':'Sin coincidencias.'):'No hay ítems cargados. El administrador los carga en «Administrar insumos».'}</div>`};
+  const drawRows=()=>{DV.style.display=rows.length?'':'none';
+    RW.innerHTML=rows.map((r,i)=>`<div class="rqb sel" data-i="${i}" style="${colorStyle(INSCFG.sel)}"><span class="rn">${esc(r.n)}</span><input type="text" inputmode="numeric" class="rqqty" value="${r.q}" data-qty title="Cantidad"><span class="insx" data-rm title="Quitar">✕</span></div>`).join('')};
+  const add=n=>{if(!rows.some(r=>r.n===n))rows.push({n,q:1});Q.value='';drawRows();drawSug();const last=RW.querySelector('.rqb:last-child [data-qty]');if(last){last.focus();last.select()}};
+  drawSug();drawRows();setTimeout(()=>Q.focus(),30);
+  Q.oninput=drawSug;Q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=SG.querySelector('.rqb');if(f)add(f.dataset.n)}};
+  RW.addEventListener('input',e=>{const q=e.target.closest('[data-qty]');if(!q)return;const v=q.value.replace(/\D/g,'').slice(0,5);if(v!==q.value)q.value=v;rows[+q.closest('[data-i]').dataset.i].q=Math.max(1,Number(v)||1)});
+  RW.addEventListener('focusout',e=>{const q=e.target.closest('[data-qty]');if(q&&!q.value)q.value='1'});
+  RW.addEventListener('keydown',e=>{const q=e.target.closest('[data-qty]');if(!q)return;if(e.key==='Enter'){e.preventDefault();Q.focus()}
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const i=+q.closest('[data-i]').dataset.i;rows[i].q=Math.max(1,rows[i].q+(e.key==='ArrowUp'?1:-1));q.value=rows[i].q}});
+  d.addEventListener('click',async e=>{const t=e.target;
+    if(t.closest('[data-qty]'))return;
+    if(t.closest('[data-rm]')){rows.splice(+t.closest('[data-i]').dataset.i,1);drawRows();drawSug();return}
+    const s=t.closest('.reqav .rqb');if(s){add(s.dataset.n);return}
+    if(t.closest('[data-ins]')){closePop();insumosModal();return}
+    if(t.closest('[data-x]')){closePop();return}
+    if(t.closest('[data-go]')){if(!rows.length){d.querySelector('[data-e]').textContent='Elegí al menos un ítem';return}closePop();await reqCreate(rows)}})}
 
 (async function boot(){
   const cfg=supaCfg();
